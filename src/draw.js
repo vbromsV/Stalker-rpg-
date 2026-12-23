@@ -11,11 +11,13 @@ import { CROPART, trainCar } from './art/props.js';
 import { icons } from './art/icons.js';
 import { DOMO } from './art/props2.js';
 import { wants, NEED } from './home.js';
+import { wants as roadWants } from './roads.js';
+import { carArt, leverArt, cartArt } from './art/props3.js';
 import { sprite, canvas, text, textW, tint } from './art/kit.js';
 import { view, sx, gx, beginLight, drawLight, cast, present } from './render.js';
 
 export const ICON = icons();
-const DM = DOMO(), CR = creatures(), CAR = trainCar(), crop = {}, soilArt = {}, white = new Map();
+const DM = DOMO(), CR = creatures(), CAR = trainCar(), CART = cartArt(), crop = {}, soilArt = {}, white = new Map();
 const cropArt = (id, s) => ((crop[id] ||= [0, 1, 2, 3].map(i => CROPART[id](i)))[s]);
 const whiteOf = s => { let w = white.get(s); if (!w) { w = tint(s, '#f4ead2', 0.85); white.set(s, w); } return w; };
 function soil(mask, wet) { // mask: which neighbours are also turned
@@ -37,10 +39,11 @@ export function draw() {
   water(t); const ms = mapState(m.id);
   for (const k in ms.soil) { const [x, y] = k.split(',').map(Number); if (x * T < cx - 16 || y * T < cy - 16 || x * T > cx + view.w || y * T > cy + view.h) continue; const n = (a, b) => (ms.soil[x + a + ',' + (y + b)] ? 1 : 0); put(soil(n(0, -1) | (n(1, 0) << 1) | (n(0, 1) << 2) | (n(-1, 0) << 3), ms.soil[k].w), x * T, y * T); }
   const list = [];
-  for (const q of G.props) { const a = q.art[0]; if (q.x + a.width < cx || q.x - a.width > cx + view.w || q.y < cy - 8 || q.y - a.height - 40 > cy + view.h) { if (!q.light) continue; } if (q.def.flat) propDraw(q, t); else list.push([q.def.hang ? q.y + 9000 : q.y, () => propDraw(q, t)]); }
+  for (const q of G.props) { const a = q.art[0]; if (q.x + a.width < cx || q.x - a.width > cx + view.w || q.y < cy - 8 || q.y - a.height - 40 > cy + view.h) { if (!q.light) continue; } if (q.def.flat) propDraw(q, t); else list.push([q.def.hang ? q.y + 9000 : q.y, () => (q.p === 'car' ? carDraw(q, t) : propDraw(q, t))]); }
+  for (const c of G.carts) list.push([c.y, () => cartDraw(c, t)]);
   for (const d of G.drops) list.push([d.y, () => { shadow(d.x, d.y + 1, 5); const ic = ICON[{ caps: 'cap' }[d.id] || d.id]; sx.drawImage(ic, Math.round(d.x - 6 - cx), Math.round(d.y - 11 - d.z - Math.sin(t * 4 + d.x) * 1.2 - cy), 12, 12); }]);
   for (const k in ms.soil) { const so = ms.soil[k]; if (!so.crop) continue; const [x, y] = k.split(',').map(Number), c = CROPS[so.crop], st = ripe(so) ? 3 : Math.min(2, Math.floor((so.d / c.days) * 3)), a = cropArt(so.crop, st); list.push([y * T + 13, () => { put(a, x * T, y * T + 15 - a.height); if (ripe(so) && Math.sin(t * 3 + x) > 0.96) { gx.fillStyle = '#fff2c4'; gx.fillRect(Math.round(x * T + 8 - cx), Math.round(y * T - 2 - cy), 1, 1); } }]); if (c.glow && st > 0) drawLight(x * T + 8, y * T + 6, 20 + st * 11, C[4], 0.2 + st * 0.11); }
-  for (const n of G.npcs) list.push([n.y, () => npcDraw(n, t)]); for (const f of G.foes) list.push([f.kind === 'moth' ? f.y + 20 : f.y, () => foeDraw(f, t)]); if (!G.title) list.push([G.p.y, () => playerDraw(t)]);
+  for (const n of G.npcs) list.push([n.y + (n.carried ? 1 : 0), () => npcDraw(n, t)]); for (const f of G.foes) list.push([f.kind === 'moth' ? f.y + 20 : f.y, () => foeDraw(f, t)]); if (!G.title && !G.p.ride) list.push([G.p.y, () => playerDraw(t)]);
   const tr = G.train; if (tr && tr.st === 'run') for (let i = 0; i < 6; i++) list.push([m.train + 15, () => put(CAR, tr.x + i * 186, m.train + 17 - 60)]);
   for (const g of G.globs) list.push([g.y + 10, () => { shadow(g.x, g.y, 4); sx.fillStyle = X[0]; sx.fillRect(Math.round(g.x - 3 - cx), Math.round(g.y - g.z - 3 - cy), 6, 6); sx.fillStyle = X[1]; sx.fillRect(Math.round(g.x - 2 - cx), Math.round(g.y - g.z - 3 - cy), 3, 3); drawLight(g.x, g.y - g.z, 26, X[1], 0.6); }]);
   list.sort((a, b) => a[0] - b[0]); for (const l of list) l[1]();
@@ -63,16 +66,26 @@ function water(t) {
 }
 function npcDraw(n, t) {
   if (n.domo) { const a = DM.r[(t * 3 | 0) % 4]; shadow(n.x, n.y, 6); put(a, n.x - 8, n.y - 16); gx.fillStyle = '#efb85a'; for (const e of [5, 10]) gx.fillRect(Math.round(n.x - 8 + e - view.cx), Math.round(n.y - 9 - view.cy), 2, 1); return; }
-  if (n.guard) { guardDraw(n, t); return; }
-  if (n.cat) { const set = n.go ? CR.cat.walk : CR.cat.sit, a = (n.face === 3 ? set.l : set.r)[(n.fr | 0) % 4]; shadow(n.x, n.y, 7); put(a, n.x - 9, n.y - 13); return; } const a = person(LOOKS[n.id])[n.face][n.go ? (n.fr | 0) % 4 : 0], small = LOOKS[n.id].small; shadow(n.x, n.y, 6);
-  if (small) { const X = Math.round(n.x - 7 - view.cx), Y = Math.round(n.y - 21 - view.cy); sx.drawImage(a, X, Y, 15, 22); } else put(a, n.x - 9, n.y - 25 + (!n.go && Math.sin(t * 1.6 + n.ax) > 0.4 ? 0 : 0));
+  if (n.guard || (n.own && n.hp <= 0)) { guardDraw(n, t); return; }
+  if (n.cat) { const set = n.go ? CR.cat.walk : CR.cat.sit, a = (n.face === 3 ? set.l : set.r)[(n.fr | 0) % 4]; shadow(n.x, n.y, 7); put(a, n.x - 9, n.y - 13); return; } const a = person(lookOf(n))[n.face][n.go ? (n.fr | 0) % 4 : 0], small = LOOKS[n.id].small, ghost = n.id === 'soldier'; if (ghost) { const d = dist(n.x, n.y, G.p.x, G.p.y); sx.globalAlpha = clamp(0.35 + d / 260, 0, 0.8); } else shadow(n.x, n.y, 6);
+  if (small) { const X = Math.round(n.x - 7 - view.cx), Y = Math.round(n.y - 21 - view.cy); sx.drawImage(a, X, Y, 15, 22); } else put(n.hit > 0 ? whiteOf(a) : a, n.x - 9, n.y - 25); sx.globalAlpha = 1; if (n.own && !n.walk && n.hp < n.max) { const X = Math.round(n.x - view.cx), Y = Math.round(n.y - view.cy); gx.fillStyle = '#1b2a20'; gx.fillRect(X - 8, Y - 32, 16, 2); gx.fillStyle = '#73935c'; gx.fillRect(X - 8, Y - 32, Math.round((16 * n.hp) / n.max), 2); }
   if (G.S && wantsYou(n.id)) { const y = n.y - 37 + Math.sin(t * 3) * 1.5; gx.fillStyle = R[5]; gx.fillRect(Math.round(n.x - 1 - view.cx), Math.round(y - view.cy), 2, 5); gx.fillRect(Math.round(n.x - 1 - view.cx), Math.round(y + 6 - view.cy), 2, 2); }
 }
+const masked = {}, lookOf = n => (n.mask ? (masked[n.id] ||= { ...LOOKS[n.id], mask: 1 }) : LOOKS[n.id]);
+function cartDraw(c, t) { // a caravan's cart, with its lantern
+  const gone = c.hp <= 0, a = CART[(c.r | 0) % 4], X = Math.round(c.x - view.cx), Y = Math.round(c.y - view.cy), bob = c.v > 6 && Math.sin(t * 11) > 0.6 ? 1 : 0; shadow(c.x, c.y, 24); sx.save(); sx.translate(X, Y); if (c.dir < 0) sx.scale(-1, 1); if (gone) sx.rotate(0.22); sx.drawImage(a, -27, -39 - bob); sx.restore(); if (gone) return;
+  const k = 0.88 + Math.sin(t * 9 + c.x) * 0.08, lx = c.x - c.dir * 21; gx.globalAlpha = 0.6 * k; gx.fillStyle = R[6]; gx.fillRect(Math.round(lx - 2 - view.cx), Y - 33 - bob, 3, 4); gx.globalAlpha = 1; drawLight(lx, c.y - 26, 82, R[5], 0.62 * k);
+}
+let carDir = 1;
+function carDraw(q, t) { // the handcar, whoever stands on it, and the lever between them
+  const c = G.S.car, a = carArt(c), sp = Math.abs(c.v || 0), ride = G.p.ride, X = q.x - 30, Y = q.y - 39 - (sp > 90 && Math.sin(t * 38) > 0.55 ? 1 : 0); if (c.v) carDir = Math.sign(c.v); shadow(q.x, q.y, 27); put(a, X, Y); if (!c.ok) return; const k = c.hp > 0 ? Math.round(Math.sin(c.ph || 0) * 2) : 2;
+  if (ride) playerDraw(t); put(leverArt[k + 2], X + 11, Y + 6); if (c.lamp && c.hp > 0) { const h = c.plate ? 7 : 19; for (const s of ride ? [carDir] : [-1, 1]) { const x = q.x + s * 27, y = Y + h; gx.globalAlpha = 0.8; gx.fillStyle = '#fff0c0'; gx.fillRect(Math.round(x - 1 - view.cx), Math.round(y - 1 - view.cy), 2, 2); gx.globalAlpha = 1; if (!ride) drawLight(x, q.y - 12, 58, '#ffe2a8', 0.32); else for (const [w, r, l] of [[0.34, 250, 0.4], [0.17, 380, 0.62]]) { const m = s > 0 ? 0 : Math.PI; drawLight(x, q.y - 9, r, '#ffe2a8', l, cast(G.world, x, q.y - 9, r, m - w, m + w, 22), true); } } }
+}
 function guardDraw(n, t) { // somebody from home with a gun in their hands
-  const a = person(LOOKS[n.id])[n.face][0], X = Math.round(n.x - view.cx), Y = Math.round(n.y - view.cy); if (n.hp <= 0) { sx.save(); sx.translate(X, Y - 5); sx.rotate(-Math.PI / 2); sx.drawImage(a, -9, -13); sx.restore(); return; }
+  const a = person(LOOKS[n.id])[n.face][0], X = Math.round(n.x - view.cx), Y = Math.round(n.y - view.cy) - (n.carried ? 22 : 0); if (n.hp <= 0) { sx.save(); sx.translate(X, Y - 5); sx.rotate(-Math.PI / 2); sx.drawImage(a, -9, -13); sx.restore(); return; }
   shadow(n.x, n.y, 6); if (n.face === 1) weapon('nagan', n.x, n.y, n.aim, true, 0); put(n.hit > 0 ? whiteOf(a) : a, n.x - 9, n.y - 25); if (n.face !== 1) weapon('nagan', n.x, n.y, n.aim, false, 0); if (n.hp < n.max) { gx.fillStyle = '#1b2a20'; gx.fillRect(X - 8, Y - 32, 16, 2); gx.fillStyle = '#73935c'; gx.fillRect(X - 8, Y - 32, Math.round((16 * n.hp) / n.max), 2); }
 }
-function wantsYou(id) { const { q, flags: f } = G.S; return wants(id) || (id === 'zoya' && !q.soil) || (id === 'matvei' && (!f.armed || (q.air === 2 && !q.west) || (q.west === 1 && G.westReady()))) || (id === 'vesna' && (!q.quiet || (q.quiet === 1 && f.tape))) || (id === 'anya' && f.sawtrain && !f.anya); }
+function wantsYou(id) { const { q, flags: f } = G.S; return wants(id) || roadWants(id) || (id === 'zoya' && !q.soil) || (id === 'matvei' && (!f.armed || (q.air === 2 && !q.west) || (q.west === 1 && G.westReady()))) || (id === 'vesna' && (!q.quiet || (q.quiet === 1 && f.tape))) || (id === 'anya' && f.sawtrain && !f.anya); }
 function foeDraw(f, t) {
   if (f.kind === 'vod' && f.hidden) { if (f.seen) { sx.fillStyle = C[4]; for (let i = 0; i < 3; i++) { const r = ((t * 18 + i * 9) % 27) + 4; for (let a = 0; a < 6.28; a += 0.35) if (Math.sin(a * 3 + i) > -0.2) sx.fillRect(Math.round(f.x + Math.cos(a) * r - view.cx), Math.round(f.y + Math.sin(a) * r * 0.45 - view.cy), 2, 1); } } return; }
   let a, w, dy = 0; const fr = (f.fr | 0) % 4; if (f.kind === 'bandit') { a = f.look[f.dir][f.fr % 4 | 0]; if (f.st === 'hunt') weapon(f.gun, f.x, f.y, f.aim, f.dir === 1, 0); } else { const c = CR[f.kind], set = f.kind === 'blind' ? (f.st === 'sleep' ? c.sleep : f.wind > 0 || f.rec > 0.35 ? c.attack : c.walk) : f.kind === 'vod' ? (f.st === 'rise' ? c.rise : f.atk > 0 ? c.attack : c.walk) : c.walk; a = (f.face > 0 ? set.r : set.l)[fr]; } if (f.kind === 'moth') dy = 14 + Math.sin(t * 5 + f.hx) * 3;
@@ -84,9 +97,9 @@ function foeDraw(f, t) {
 }
 function weapon(id, x, y, a, behind, kick = 0, rot = 0) { const ic = ICON[id]; sx.save(); sx.translate(Math.round(x + Math.cos(a) * (6 - kick) - view.cx), Math.round(y - 9 + Math.sin(a) * (4 - kick) - view.cy)); sx.rotate(a + rot); if (Math.cos(a) < 0) sx.scale(1, -1); sx.drawImage(ic, -5, -8); sx.restore(); }
 function playerDraw(t) {
-  const p = G.p, s = G.S, a = person(look())[p.dir][p.moving ? (p.fr | 0) % 4 : 0], h = held(), it = h && ITEMS[h.id], y = p.y + (p.inWater ? 3 : 0); shadow(p.x, p.y, 6); const up = p.dir === 1, gun = it && it.t === 'gun';
+  const p = G.p, s = G.S, a = person(look())[p.dir][p.moving ? (p.fr | 0) % 4 : 0], h = held(), it = h && ITEMS[h.id], y = p.y + (p.inWater ? 3 : 0) - (p.ride ? 19 : 0); if (!p.ride) shadow(p.x, p.y, 6); const up = p.dir === 1, gun = it && it.t === 'gun';
   const hand = () => { if (p.act) { const k = clamp(p.act.t / p.act.dur, 0, 1), ic = ICON[p.act.id], can = p.act.id === 'can', sw = can ? 0.3 : lerp(-1.5, 1.15, k < 0.35 ? 0 : k < 0.65 ? (k - 0.35) / 0.3 : 1), left = Math.cos(p.act.a) < 0; sx.save(); sx.translate(Math.round(p.x + Math.cos(p.act.a) * 6 - view.cx), Math.round(y - 9 + Math.sin(p.act.a) * 5 - view.cy)); sx.rotate(p.act.a + (left ? -sw : sw)); if (left) sx.scale(1, -1); if (!can) sx.rotate(Math.PI / 4); sx.drawImage(ic, -3, -13); sx.restore(); } else if (gun) weapon(h.id, p.x, y, p.aim, up, p.kick > 0 ? 3 : 0, p.reload > 0 ? 0.7 : 0); else if (it && it.t === 'melee') { sx.save(); sx.translate(Math.round(p.x + (p.dir === 3 || p.dir === 1 ? -5 : 5) - view.cx), Math.round(y - 7 - view.cy)); if (p.dir === 3) sx.scale(-1, 1); sx.drawImage(ICON[h.id], -3, -12); sx.restore(); } else if (it && ['seed', 'food', 'place'].includes(it.t) && p.dir !== 1) sx.drawImage(ICON[h.id], Math.round(p.x + (p.dir === 3 ? -13 : p.dir === 2 ? 4 : -5) - view.cx), Math.round(y - 13 - view.cy), 10, 10); };
-  if (up) hand(); const cut = p.inWater ? 21 : 26; if (!(p.inv > 0 && p.hit <= 0 && (t * 18) % 2 < 0.7)) sx.drawImage(p.hit > 0 ? whiteOf(a) : a, 0, 0, 18, cut, Math.round(p.x - 9 - view.cx), Math.round(y - 25 - view.cy), 18, cut); if (!up) hand(); if (p.reload > 0) { const X0 = Math.round(p.x - 9 - view.cx), Y0 = Math.round(p.y - 33 - view.cy); gx.fillStyle = '#29313d'; gx.fillRect(X0, Y0, 18, 2); gx.fillStyle = '#c9a980'; gx.fillRect(X0, Y0, Math.round(18 * (1 - p.reload / p.reloadMax)), 2); }
+  if (up) hand(); const cut = p.inWater ? 21 : 26; if (!(p.inv > 0 && p.hit <= 0 && (t * 18) % 2 < 0.7)) sx.drawImage(p.hit > 0 ? whiteOf(a) : a, 0, 0, 18, cut, Math.round(p.x - 9 - view.cx), Math.round(y - 25 - view.cy), 18, cut); if (!up) hand(); if (p.reload > 0) { const X0 = Math.round(p.x - 9 - view.cx), Y0 = Math.round(y - 33 - view.cy); gx.fillStyle = '#29313d'; gx.fillRect(X0, Y0, 18, 2); gx.fillStyle = '#c9a980'; gx.fillRect(X0, Y0, Math.round(18 * (1 - p.reload / p.reloadMax)), 2); }
 }
 function target() { // the soft outline round the tile in front of you
   if (!G.target) return; const [tx, ty] = G.target, X0 = tx * T - view.cx, Y0 = ty * T - view.cy, h = held(), it = h && ITEMS[h.id]; if (!it) return; const cx = tx * T + 8, cy = ty * T + 8, so = mapState(G.map.id).soil[tx + ',' + ty]; let ok = false; if (it.act === 'till') ok = matAt(cx, cy) === M.DIRT && !so; else if (it.act === 'water') ok = so && !so.w; else if (it.t === 'seed') ok = so && !so.crop; else if (it.act === 'mine') ok = G.props.some(q => (q.def.use === 'mine' || q.placed) && Math.abs(q.x - cx) < 22 && Math.abs(q.y - 7 - cy) < 18); else if (it.t === 'place') ok = G.map.id === 'home' && !!matAt(cx, cy);
@@ -103,5 +116,5 @@ function dust(t) { // motes that only show where there is light
 function labels(t) {
   const who = !G.title && G.map.safe && G.npcs.filter(n => wantsYou(n.id)).sort((a, b) => (b.id === 'zoya') - (a.id === 'zoya'))[0]; // someone with something to say
   if (who) { const x = who.x - view.cx, y = who.y - 20 - view.cy; if (x < 8 || y < 8 || x > view.w - 8 || y > view.h - 8) { const a = Math.atan2(who.y - G.p.y, who.x - G.p.x), r = 32 + Math.sin(t * 4) * 2, c = Math.cos(a), q = Math.sin(a), X = G.p.x + c * r - view.cx, Y = G.p.y - 10 + q * r - view.cy; gx.fillStyle = '#b97b3a'; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const f = i * c + j * q, g = Math.abs(j * c - i * q); if (f < 5 && f > -4 && g < (5 - f) * 0.62) gx.fillRect(Math.round(X) + i, Math.round(Y) + j, 1, 1); } } }
-  for (const f of G.floats) { gx.globalAlpha = clamp(f.life * 2.4, 0, 1); const x = Math.round(f.x - textW(f.t) / 2 - view.cx), y = Math.round(f.y - view.cy); text(gx, f.t, x, y, f.c); gx.globalAlpha = 1; } for (const e of [...G.foes, ...G.npcs]) if (e.bt > 0 && e.bark) { const w = textW(e.bark), x = clamp(Math.round(e.x - w / 2 - view.cx), 3, view.w - w - 3), y = Math.round(e.y - 42 - view.cy); sx.fillStyle = INK; text(gx, e.bark, x, y, '#a89f86'); }
+  for (const f of G.floats) { gx.globalAlpha = clamp(f.life * 2.4, 0, 1); const x = Math.round(f.x - textW(f.t) / 2 - view.cx), y = Math.round(f.y - view.cy); text(gx, f.t, x, y, f.c); gx.globalAlpha = 1; } for (const e of [...G.foes, ...G.npcs]) if (e.bt > 0 && e.bark) { const w = textW(e.bark), x = clamp(Math.round(e.x - w / 2 - view.cx), 3, view.w - w - 3), y = Math.round(e.y - (e.carried ? 62 : 42) - view.cy); sx.fillStyle = INK; text(gx, e.bark, x, y, '#a89f86'); }
 }

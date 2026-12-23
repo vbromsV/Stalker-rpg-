@@ -103,3 +103,6 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin-botto
 }
 @media (max-height: 460px) { .touch #task { display: none; } .touch #menu { top: 72px; } .touch #geiger { bottom: 74px; right: 230px; } .title h1 { font-size: 52px; margin-bottom: 12px; } .touch #pad { top: 110px; } #place { top: 10%; } }
 @media (prefers-reduced-motion: reduce) { .reel i, #toasts div { animation: none; } }
+.roadmap { margin: 0 auto 12px; max-width: 460px; } .roadmap canvas { width: 100%; display: block; border: 3px solid var(--ink); }
+.touch #boss { top: 194px; width: min(300px, 70vw); } @media (max-height: 460px) { .touch #boss { top: 10px; width: 34vw; } }
+@media (max-width: 520px) { .deal:has([data-row2]) { flex-wrap: wrap; justify-content: flex-end; } .deal:has([data-row2]) span { flex: 1 0 calc(100% - 52px); } }

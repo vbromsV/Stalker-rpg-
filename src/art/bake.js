@@ -1,6 +1,6 @@
 // Paints a whole map to one picture. The map is stored as tiles, but edges between dirt, water and rock
 // are bent by noise, so the world does not look like a grid of boxes.
-import { T, NOISE, nz, hash2, bayer, clamp } from '../util.js';
+import { T, NOISE, nz, hash2, bayer, clamp, trackY } from '../util.js';
 import { S, B, R, G, C, E, K, A, U, INK, rgb } from '../palette.js';
 import { canvas, text, textW } from './kit.js';
 
@@ -180,6 +180,7 @@ export function bake(map) {
   }
   x.putImageData(im, 0, 0);
   for (const r of map.rails || []) rails(x, r, solid, w);
+  if (map.track) points(x, map.track, solid, w);
   for (const d of map.decals || []) d(x, map);
   return { canvas: cv, solid, mats, w, h };
 }
@@ -197,6 +198,16 @@ function rails(x, r, solid, w) {
     const n = nz(NOISE.mid, px, r.y + o);
     x.fillStyle = INK; x.fillRect(px, r.y + o + 3, 1, 1); x.fillStyle = n > 0.56 ? R[2] : S[2]; x.fillRect(px, r.y + o + 1, 1, 2);
     x.fillStyle = n > 0.6 ? R[3] : r.shiny ? S[7] : S[5]; x.fillRect(px, r.y + o, 1, 1);
+  }
+}
+
+// Where a track crosses over to the next one.
+function points(x, tr, solid, w) {
+  for (let i = 1; i < tr.length; i++) {
+    const [ax, ay] = tr[i - 1], [bx, by] = tr[i]; if (ay === by) continue; const y = px => Math.round(trackY(tr, px));
+    for (let px = ax + 6; px < bx - 4; px += 11) { const c = y(px + 2), t = hash2(px, 7, 9) < 0.5 ? 0 : 1; if (solid[c * w + px]) continue; x.fillStyle = B[1]; x.fillRect(px, c - 14, 6, 29); x.fillStyle = B[2 + t]; x.fillRect(px, c - 14, 5, 27); x.fillStyle = B[3 + t]; x.fillRect(px, c - 14, 1, 27); }
+    for (const o of [-9, 8]) for (let px = ax; px < bx; px++) { const a = y(px), h = Math.abs(y(px + 1) - a), t = Math.min(a, y(px + 1)); if (solid[(a + o) * w + px]) continue; x.fillStyle = INK; x.fillRect(px, t + o + 3, 1, 1 + h); x.fillStyle = nz(NOISE.mid, px, a) > 0.56 ? R[2] : S[2]; x.fillRect(px, t + o + 1, 1, 2 + h); x.fillStyle = S[6]; x.fillRect(px, t + o, 1, 1 + h); }
+    for (const [px, d] of [[ax - 14, ay < by ? -1 : 1], [bx + 12, ay < by ? 1 : -1]]) { const c = y(px) + d * 19; x.fillStyle = INK; x.fillRect(px - 4, c - 2, 9, 5); x.fillStyle = S[4]; x.fillRect(px - 3, c - 1, 7, 3); x.fillStyle = R[4]; x.fillRect(px, c - 9, 1, 9); x.fillStyle = E[2]; x.fillRect(px - 1, c - 11, 3, 3); }
   }
 }
 

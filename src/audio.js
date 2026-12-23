@@ -86,5 +86,10 @@ export const sfx = {
   static: () => { nz({ dur: 1.3, f: 1900, f2: 2600, g: 0.07, q: 0.6, at: 0.1 }); tn({ t: 0.3, dur: 0.5, f: 870, f2: 640, type: 'sine', g: 0.02, wet: 0.8 }); },
   waltz: () => { if (!ac) return; const m = [[329.6, 110], [440, 0], [523.3, 0], [493.9, 164.8], [440, 0], [415.3, 0], [440, 110], [523.3, 0], [659.3, 0], [587.3, 146.8], [523.3, 0], [493.9, 0], [523.3, 130.8], [440, 0], [329.6, 0], [349.2, 146.8], [440, 0], [415.3, 164.8], [440, 110]]; m.forEach(([a, b], i) => { pluck(a, i * 0.34, 0.24); if (b) { pluck(b, i * 0.34, 0.3); } else pluck(a / 2, i * 0.34, 0.08); }); nz({ dur: m.length * 0.34, f: 3200, g: 0.012, q: 0.4 }); },
   pig: () => { for (let i = 0; i < 3; i++) tn({ t: i * 0.13, dur: 0.11, f: 150 + Math.random() * 50, f2: 95, type: 'sawtooth', g: 0.08 }); nz({ dur: 0.3, f: 500, g: 0.07, q: 2 }); },
+  pump: () => { nz({ dur: 0.09, f: 420, f2: 260, g: 0.12, q: 1.4 }); tn({ dur: 0.09, f: 210 + Math.random() * 30, f2: 150, type: 'sawtooth', g: 0.018, wet: 0.3 }); },
+  clack: k => { for (const t of [0, 0.09]) nz({ t, dur: 0.045, f: 1100, f2: 500, g: 0.06 + 0.12 * k, q: 1.2, wet: 0.5 }); },
+  squeal: () => { tn({ dur: 0.55, f: 1450, f2: 1180, type: 'sawtooth', g: 0.022, wet: 0.8 }); nz({ dur: 0.5, f: 2900, g: 0.05, q: 5 }); },
+  crash: () => { nz({ dur: 0.4, f: 700, f2: 120, type: 'lowpass', g: 0.8, q: 0.4, wet: 0.7 }); for (let i = 0; i < 4; i++) nz({ t: 0.06 + i * 0.07, dur: 0.06, f: 900 + Math.random() * 900, g: 0.2, wet: 0.4 }); sfx.clang(); },
+  creak: () => tn({ dur: 0.2, f: 300 + Math.random() * 80, f2: 240, type: 'sawtooth', g: 0.008, wet: 0.5 }),
   meow: () => tn({ dur: 0.28, f: 620, f2: 440, type: 'triangle', g: 0.07 }),
 };

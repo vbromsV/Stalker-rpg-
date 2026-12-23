@@ -8,6 +8,11 @@ export const pick = (arr, r = Math.random) => arr[(r() * arr.length) | 0];
 export const range = (a, b, r = Math.random) => a + (b - a) * r();
 export const irange = (a, b, r = Math.random) => Math.floor(a + (b - a + 1) * r());
 
+// The height of a track at x. A track is a list of corners; where two differ in height it bends softly between them.
+export function trackY(tr, x) {
+  for (let i = 1; i < tr.length; i++) if (x <= tr[i][0] || i === tr.length - 1) { const [a, b] = tr[i - 1], [c, d] = tr[i], t = clamp((x - a) / (c - a), 0, 1); return b + (d - b) * t * t * (3 - 2 * t); }
+}
+
 // Repeatable random numbers, so a map looks the same every time it is built.
 export function rng(seed) {
   let s = seed >>> 0;

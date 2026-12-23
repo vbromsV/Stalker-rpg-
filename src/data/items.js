@@ -30,6 +30,7 @@ export const ITEMS = {
   potato: { n: 'Potato', t: 'food', val: 12, st: 50, heal: 4, en: 8, meal: 2, d: 'It needs light, and light needs power. Worth it.' },
   wormwood: { n: 'Wormwood', t: 'mat', val: 18, st: 50, d: 'Polyn. The bitter herb the station is named after. It draws radiation out of the body.' },
   skewer: { n: 'Mushroom Skewer', t: 'food', val: 18, st: 20, meal: 3, heal: 28, en: 20, d: 'Charred outside, soft inside.' },
+  smoked: { n: 'Smoked Blindfish', t: 'food', val: 22, meal: 4, heal: 26, en: 30, d: 'It has no eyes and tastes of tar and salt. Two bites and you are a better person.' },
   bakedpot: { n: 'Baked Potato', t: 'food', val: 28, st: 20, meal: 3, heal: 30, en: 45, buff: ['warm', 150], d: 'Smells like before. Energy returns slowly for a while.' },
   stew: { n: 'Platform Stew', t: 'food', val: 48, st: 20, meal: 7, heal: 70, en: 60, buff: ['strong', 150], d: 'Zoya will not say what the meat is. +25% damage for a while.' },
   broth: { n: 'Glowcap Broth', t: 'food', val: 40, st: 20, meal: 3, heal: 10, en: 25, buff: ['eyes', 180], d: 'Your eyes open to the dark for a few minutes.' },
@@ -108,6 +109,11 @@ export const ITEMS = {
   m_fish: { n: 'Blind Fish', t: 'place', prop: 'fish', val: 210, cosy: 5, d: 'A tank with one pale fish. It turns towards you all the same. Uses 1 power.' },
   m_pclock: { n: 'Platform Clock', t: 'place', prop: 'pclock', val: 85, cosy: 2, d: 'It shows ten past four. Twice a day it is right.' },
   m_drawing: { n: "Anya's Drawing", t: 'place', prop: 'drawing', val: 20, cosy: 2, d: 'A train with yellow windows. Everyone in it is waving.' },
+  m_net: { n: 'Net from Rybachya', t: 'place', prop: 'net', val: 90, cosy: 4, d: 'Hung up to dry. It has caught one fish, and nobody has the heart to take it down.' },
+  m_loco: { n: 'Locomotive Plate', t: 'place', prop: 'loco', val: 120, cosy: 5, d: 'P36. Brass and red enamel. Matvei touches it when he thinks nobody sees.' },
+  m_orchid: { n: 'Cave Orchid', t: 'place', prop: 'orchid', val: 160, cosy: 6, d: 'From the hothouses at Botanicheskaya. It turns towards whoever is speaking.' },
+  axle: { n: 'Handcar Axle', t: 'quest', d: 'Heavy as a child and straight as a ruler. The handcar at home needs one.' },
+  letter: { n: 'Old Letter', t: 'quest', d: 'Twenty-three years late. The name is somebody at Polynnaya.' },
   m_bluerug: { n: 'Blue Rug', t: 'place', prop: 'bluerug', val: 75, cosy: 3, d: 'From a hotel. It still smells of the hotel.' },
 };
 export const nameOf = id => ITEMS[id].n;
@@ -183,6 +189,7 @@ export const RECIPES = [
 
 // What containers and creatures may hold: [item, chance, min, max]. "round" and "caps" go to the purse.
 export const LOOT = {
+  barricade: [['wood', 1, 2, 4], ['scrap', 0.6, 1, 2]],
   crate: [['scrap', 0.8, 2, 5], ['wood', 0.6, 1, 4], ['cloth', 0.5, 1, 3], ['wire', 0.45, 1, 3], ['glass', 0.35, 1, 2], ['bottle', 0.4, 1, 2], ['caps', 0.6, 3, 14]],
   ammobox: [['rev', 0.95, 5, 12], ['shell', 0.55, 2, 6], ['powder', 0.5, 1, 4], ['round', 0.35, 1, 2]],
   locker: [['oldcoat', 0.4, 1, 1], ['filter', 0.28, 1, 1], ['bandage', 0.35, 1, 1], ['tushonka', 0.3, 1, 1], ['clock', 0.25, 1, 1], ['elec', 0.3, 1, 2], ['caps', 0.7, 4, 18], ['chem', 0.3, 1, 2], ['cloth', 0.3, 1, 3]],

@@ -21,7 +21,8 @@ export const settled = () => [...(S().flags.west ? ['ilya'] : []), ...H().folk.m
 export const people = () => ['zoya', 'matvei', 'anya', 'yegor', ...settled()];
 const name = id => PEOPLE[id].n, first = id => name(id).split(' ')[0], tale = id => H().tales[id] || 0;
 const lvl = f => (f.need ? 2 : 1), jobOf = f => (f.id === 'ilya' ? 'hand' : f.duty || FOLK[f.id].job);
-export const workers = job => (H().mood < 25 ? [] : H().folk.filter(f => jobOf(f) === job));
+export const workers = job => (H().mood < 25 ? [] : H().folk.filter(f => !f.away && jobOf(f) === job));
+export const here = () => settled().filter(id => !who(id)?.away); // not out guarding a caravan
 const work = (job, a, b) => workers(job).reduce((n, f) => n + (lvl(f) > 1 ? b : a), 0);
 const has = (p, on) => (home().placed || []).some(m => m.p === p && (!on || G.station().run.has(m.id)));
 const placed = p => home().placed.filter(m => m.p === p).length;
@@ -41,10 +42,10 @@ export function moodWhy() { // [reason, amount]: shown on the Station page exact
 }
 export const moodGoal = () => clamp(moodWhy().reduce((n, [, a]) => n + a, 0), 0, 100);
 export const moodWord = m => (m >= 85 ? 'People sing while they work' : m >= 70 ? 'People are content and work harder' : m >= 50 ? 'People get on' : m >= 25 ? 'People are quiet' : 'Nobody wants to get up');
-const mood = n => (H().mood = clamp(H().mood + n, 0, 100));
+export const mood = n => (H().mood = clamp(H().mood + n, 0, 100));
 
 // Put things in the crates at home. What does not fit lies by the wagon in the morning.
-function stow(id, n) { const st = home().store; for (const k in st) { const c = st[k], m = ST.stackMax(id); for (let i = 0; i < c.length && n > 0; i++) if (c[i] && c[i].id === id && c[i].n < m) { const q = Math.min(n, m - c[i].n); c[i].n += q; n -= q; } for (let i = 0; i < c.length && n > 0; i++) if (!c[i]) { const q = Math.min(n, m); c[i] = { id, n: q }; n -= q; } } if (n > 0) (G.morning ||= []).push([id, n]); }
+export function stow(id, n) { const st = home().store; for (const k in st) { const c = st[k], m = ST.stackMax(id); for (let i = 0; i < c.length && n > 0; i++) if (c[i] && c[i].id === id && c[i].n < m) { const q = Math.min(n, m - c[i].n); c[i].n += q; n -= q; } for (let i = 0; i < c.length && n > 0; i++) if (!c[i]) { const q = Math.min(n, m); c[i] = { id, n: q }; n -= q; } } if (n > 0) (G.morning ||= []).push([id, n]); }
 
 // ---------- somebody at the gate ----------
 const pool = () => Object.keys(FOLK).filter(id => !H().used.includes(id));
@@ -146,7 +147,7 @@ function decide(c, win, n, mine, fill) {
 export function radio() {
   const s = S(), h = H(), o = []; if (!h.mast) { const ok = G.count('elec') >= 2 && G.count('wire') >= 3; o.push([ok ? 'Mend the transmitter (2 Electronics, 3 Copper Wire)' : 'The transmitter is dead. It needs 2 Electronics and 3 Copper Wire', ok ? () => { G.takeItem('elec', 2); G.takeItem('wire', 3); h.mast = 1; sfx.build(); G.xp(30); G.finish('mast'); record(0, []); } : null]); if (!s.q.mast) G.quest('mast'); } else o.push([h.radio ? 'Record a new message' : 'Record a message', () => record(0, [])]);
   if (h.radio) o.push(['Hear your own message', () => { sfx.static(); G.ui.ask('Polynnaya, every hour', '"' + h.radio.map((c, i) => AIRWAVES[i][1][c][0]).join(' ') + '"\n\nIt sounds like somebody older than you.', [['Turn it off', null]]); }]);
-  o.push(['Turn it off', null]); sfx.static(); G.ui.ask('Radio', h.answer && h.radio ? h.answer : 'Static. Then, for a second, something that is almost a tune. It has a cassette deck, and under the lid a transmitter.', o);
+  if (h.mast && s.flags.marfa) o.push(['Call Marfa about the caravans', () => { sfx.static(); G.caravans(); }]); o.push(['Turn it off', null]); sfx.static(); G.ui.ask('Radio', h.answer && h.radio ? h.answer : 'Static. Then, for a second, something that is almost a tune. It has a cassette deck, and under the lid a transmitter.', o);
 }
 function record(i, got) { const [q, o] = AIRWAVES[i]; G.ui.ask(q, i ? '"' + got.map((c, k) => AIRWAVES[k][1][c][0]).join(' ') + '"' : 'The red lamp comes on. Everything within forty kilometres that has a wire and an ear can hear you now.\n\nThink about who you want to come. And who you do not.', o.map(([t], k) => [t, () => { const g = [...got, k]; if (i < 2) { record(i + 1, g); return; } const h = H(); h.radio = g; h.answer = ''; sfx.static(); h.come = Math.min(h.come, S().day + 2); const w = waves(); G.toast(w.craft > w.lost ? 'The message goes out. Somebody with a trade might listen.' : w.lost > 1 ? 'The message goes out. Hungry people will hear it.' : 'The message goes out.'); if (w.raid > 1) G.toast('You may have said too much about the soup.'); }])); }
 export function names() {
@@ -233,8 +234,11 @@ function raid(dt) {
   const r = G.raid, foes = G.foes.filter(f => f.raid); r.t += dt; r.hp = r.left + foes.length;
   if (r.left > 0 && (r.wave === 0 ? r.t > 2.5 : foes.length === 0 || r.t > 24 * r.wave)) { sfx.gate(); wave(r.wave === 0 ? Math.ceil(r.max * 0.6) : r.left); }
   for (const f of foes) { let b = G.p, bd = dist(f.x, f.y, G.p.x, G.p.y); for (const n of G.npcs) if (n.guard && n.hp > 0) { const d = dist(f.x, f.y, n.x, n.y); if (d < bd * 0.8) { bd = d; b = n; } } f.at = b; f.glare = 0; f.slow = Math.max(0, (f.slow || 0) - dt); for (const q of G.props) { if (q.p === 'flood' && q.on) { const a = Math.atan2(f.y - q.y, f.x - q.x); if (dist(f.x, f.y, q.x, q.y) < 240 && Math.abs(angDiff(a, 0)) < 0.5) f.glare = 1; } if (q.p === 'trap' && f.slow <= 0 && Math.abs(f.x - q.x) < 9 && Math.abs(f.y - q.y + 4) < 7) { f.slow = 2.2; hurtFoe(f, 15, 0, 20); const m = home().placed.find(m => m.id === q.id); if (m && (m.uses = (m.uses ?? 6) - 1) <= 0) G.scrapProp(q, m); } } }
-  for (const n of G.npcs) { if (!n.guard) continue; if (n.hp <= 0) { if (!n.down) { n.down = 1; r.down.push(n.id); bark(n, 'I am hit!', 3); } continue; } n.cd -= dt; let b = null, bd = 200; for (const f of foes) { const d = dist(n.x, n.y, f.x, f.y); if (d < bd && sees(n.x, n.y - 4, f.x, f.y - 4)) { bd = d; b = f; } } if (!b) continue; n.aim = Math.atan2(b.y - n.y, b.x - n.x); n.face = Math.abs(Math.cos(n.aim)) > 0.7 ? (Math.cos(n.aim) > 0 ? 2 : 3) : Math.sin(n.aim) > 0 ? 0 : 1; if (n.cd <= 0) { const l = H().law.spirit, sp = (who(n.id)?.need || H().done.key ? 0.09 : 0.14) * (l === 0 ? 0.6 : l === 1 ? 1.5 : 1), a = n.aim + range(-sp, sp); n.cd = range(1.2, 2.3); G.shots.push({ x: n.x + Math.cos(a) * 9, y: n.y + Math.sin(a) * 6, a, v: 400, dmg: 9, life: 0.75, me: 1, ally: 1 }); flash(n.x + Math.cos(a) * 12, n.y + Math.sin(a) * 8, 90, '#efb85a', 0.9, 0.08); sfx.shot(); } }
+  for (const n of G.npcs) { if (!n.guard) continue; if (n.hp <= 0) { if (!n.down) { n.down = 1; r.down.push(n.id); bark(n, 'I am hit!', 3); } continue; } shootAt(n, foes, dt); }
   if (r.left <= 0 && !foes.length && r.wave) { const hit = r.down.filter(id => FOLK[id]).length, lines = aftermath(true, hit ? 0.3 : 0, r.down.length ? `The gate held. ${r.down.map(first).join(' and ')} ${r.down.length > 1 ? 'were' : 'was'} hit.` : 'The gate held. Nobody was hit.'); G.ui.summary('Quiet again', lines, () => { populate(); G.paused = false; }); }
+}
+export function shootAt(n, foes, dt) { // somebody from home with a gun, choosing for themselves
+  n.cd -= dt; let b = null, bd = 200; for (const f of foes) { const d = dist(n.x, n.y, f.x, f.y); if (d < bd && sees(n.x, n.y - 4, f.x, f.y - 4)) { bd = d; b = f; } } if (!b) return; n.aim = Math.atan2(b.y - n.y, b.x - n.x); n.face = Math.abs(Math.cos(n.aim)) > 0.7 ? (Math.cos(n.aim) > 0 ? 2 : 3) : Math.sin(n.aim) > 0 ? 0 : 1; if (n.cd <= 0) { const l = H().law.spirit, sp = (who(n.id)?.need || H().done.key ? 0.09 : 0.14) * (l === 0 ? 0.6 : l === 1 ? 1.5 : 1), a = n.aim + range(-sp, sp); n.cd = range(1.2, 2.3); G.shots.push({ x: n.x + Math.cos(a) * 9, y: n.y + Math.sin(a) * 6, a, v: 400, dmg: 9, life: 0.75, me: 1, ally: 1 }); flash(n.x + Math.cos(a) * 12, n.y + Math.sin(a) * 8, 90, '#efb85a', 0.9, 0.08); sfx.shot(); }
 }
 export function raidLost() { return H().raid && G.raid ? aftermath(false, 0.55, 'The gate did not hold.') : null; }
 export const fightGoing = () => !!G.raid;
@@ -247,7 +251,7 @@ function spot(id) { const all = settled(), i = all.indexOf(id), t = slotNow(); i
 function put(id, x, y, o = {}) { const n = { id, x: x * T, y: y * T, ax: x * T, ay: y * T, face: irange(0, 3), fr: 0, t: range(0, 4), roam: 26, ...o }; for (let r = 0; r < 60 && !free(n.x, n.y); r += 4) for (let a = 0; a < 6.28; a += 0.5) if (free(x * T + Math.cos(a) * r, y * T + Math.sin(a) * r)) { n.x = n.ax = x * T + Math.cos(a) * r; n.y = n.ay = y * T + Math.sin(a) * r; break; } G.npcs.push(n); return n; }
 export function populate() { // called every time you come home
   const h = H(), s = S(); G.npcs = G.npcs.filter(n => ['zoya', 'matvei', 'anya', 'yegor', 'cat'].includes(n.id) && !n.guard); if (!G.npcs.some(n => n.id === 'yegor')) for (const n of G.map.npcs) if (['yegor', 'matvei', 'anya', 'zoya', 'cat'].includes(n.id) && !G.npcs.some(o => o.id === n.id)) G.npcs.push({ ...n, ax: n.x, ay: n.y, face: 0, fr: 0, t: 1, cat: n.id === 'cat' });
-  h.slot = slotNow(); if (h.slot === 'bed' && !s.flags.nobed) { for (const id of settled()) if (jobOf(who(id) || { id }) === 'guard') put(id, ...spot(id)); } else for (const id of settled()) put(id, ...spot(id));
+  h.slot = slotNow(); if (h.slot === 'bed' && !s.flags.nobed) { for (const id of here()) if (jobOf(who(id) || { id }) === 'guard') put(id, ...spot(id)); } else for (const id of here()) put(id, ...spot(id));
   if (h.gate) put(h.gate.id, 58.8, 29.4, { guest: 1, roam: 0, face: 3, dir: 3 }); if (h.pedlar) { stock(); put('dyoma', 38.6, 26, { roam: 10 }); } if (G.morning) { for (const [id, n] of G.morning) drop(id, n, 21.4 * T, 19.2 * T); G.morning = null; }
 }
 export function walkTo(n, [x, y]) { // find a way round pillars and furniture
@@ -259,7 +263,7 @@ export function tick(dt) { // every frame at home
   const s = S(), h = H(); const st = (G.stT = (G.stT || 0) - dt) <= 0 ? ((G.stT = 0.5), G.station()) : null; if (st) for (const q of G.props) { if (q.placed) { q.on = st.run.has(q.id) || !(NEED[q.p] || q.p === 'dieselgen'); if (PROC[q.p]) { q.job = home().placed.find(m => m.id === q.id)?.job || 0; q.on = q.job === 1; } } if (q.p === 'plate') q.full = h.wall.on ? 1 : 0; }
   if (G.raid) { raid(dt); return; }
   if (tonight()) { if (s.min >= 1200 && h.rung !== s.day) { h.rung = s.day; sfx.bell(); G.toast('Yegor rings the bell. One hour.'); } if (s.min >= 1260) { begin(); return; } }
-  if (h.slot !== slotNow()) { h.slot = slotNow(); for (const id of settled()) { const n = G.npcs.find(n => n.id === id); if (n) n.wait = range(0, 9); else if (h.slot !== 'bed') put(id, ...spot(id)); } }
+  if (h.slot !== slotNow()) { h.slot = slotNow(); for (const id of here()) { const n = G.npcs.find(n => n.id === id); if (n) n.wait = range(0, 9); else if (h.slot !== 'bed') put(id, ...spot(id)); } }
   for (const n of [...G.npcs]) { if (n.wait != null && (n.wait -= dt) <= 0) { n.wait = null; walkTo(n, spot(n.id)); } if (h.slot === 'bed' && FOLK[n.id] && !n.guest && !n.path && n.wait == null && jobOf(who(n.id) || { id: n.id }) !== 'guard' && dist(n.x, n.y, G.p.x, G.p.y) > 30) G.npcs.splice(G.npcs.indexOf(n), 1); }
   G.gossip = (G.gossip ?? 12) - dt; if (G.gossip <= 0) { G.gossip = range(14, 30); const n = pick(G.npcs.filter(n => FOLK[n.id] && !n.guest && dist(n.x, n.y, G.p.x, G.p.y) < 170)); if (n) bark(n, pick(h.hungry ? ['Is there any bread?', 'I am fine. I am fine.', 'Water it is, then.'] : h.raid ? ['Did you hear that?', 'Where do I stand?', 'Three days. Two. One.'] : h.slot === 'eve' ? ['Move up a bit.', 'Sing the other one.', 'Who had my glass?', 'Tell it again.'] : ['Mind your feet.', 'Who moved my chair?', 'Is it Tuesday?', 'Pass me that. No, that.', 'Somebody is humming.']), 3); }
   // it comes out when the lamps are low, if it likes you

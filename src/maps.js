@@ -1,7 +1,8 @@
 // The places in the game. Each map is painted with a few brushes: floors, walls, rails and props.
 import { T, rng, hash2 } from './util.js';
 import { M, W, sign, poster, mosaic, stain, scrawl, cable } from './art/bake.js';
-import { S, B, R, G, U, E, K, A, C } from './palette.js';
+import { S, B, R, G, U, E, K, A, C, X } from './palette.js';
+import { ROUTES, WALKERS, CREW } from './data/roads.js';
 
 class Map0 {
   constructor(id, w, h, seed) {
@@ -72,8 +73,9 @@ function home(state) {
   m.put('workbench', 50.4, 6.7).put('pedalgen', 41, 7, { fixed: 1 }).put('purifier', 45.4, 6.6, { fixed: 1 }).put('locker', 53.6, 6.2, { id: 'hl1', loot: 'locker' }).put('tube', 50, 8, { flick: 1 }).put('tube', 42, 8);
   m.put('bulb', 23.5, 7.6).put('barrel', 30.7, 5.9).put('barrel', 31.6, 6.4).put('scrap', 17, 6.3, { id: 'hs1' }).put('puffs', 16.6, 9.6, { id: 'hp1' });
   m.put('bunk', 40, 39.4).put('bunk', 43, 39.4).put('bunk', 50, 39.4).put('locker', 52.3, 38.8, { id: 'hl2', loot: 'locker' }).put('shelf', 46.6, 38.8, { id: 'hsh', loot: 'shelf' }).put('table', 47, 42.4).put('bulb', 46, 41.5).put('rug', 42, 42.6);
-  m.put('gate', 61, 33.05, {}).put('sandbags', 57.4, 30.2).put('handcar', 49, 31.4).put('redlamp', 59.5, 29).put('bulb', 18, 30.6).put('bulb', 27, 30.6).put('bulb', 53, 30.4);
-  m.npc('zoya', 43.6, 21.6).npc('matvei', 48.2, 7.6).npc('anya', 55.6, 29.7).npc('yegor', 59, 30.8).npc('cat', 37, 24.8);
+  m.put('gate', 61, 33.05, {}).put('sandbags', 57.4, 29.3).put('jack', 41.6, 33.05).put('redlamp', 59.5, 29).put('bulb', 18, 30.6).put('bulb', 27, 30.6).put('bulb', 53, 30.4);
+  m.npc('zoya', 43.6, 21.6).npc('matvei', 48.2, 7.6).npc('anya', 55.6, 27.4).npc('yegor', 58.8, 28.9).npc('cat', 37, 24.8);
+  m.track = [[39 * T, 30.5 * T], [63.5 * T, 30.5 * T]]; m.carAt = { bed: 49, start: 49, east: 59.4 };
   m.exit(62, 28, 2, 5, 'line4', 'west', 'the tunnel');
   m.dec(sign(26, 14 * T, 'POLYNNAYA'), sign(48.5, 14 * T, 'POLYNNAYA'), mosaic(33 * T, 14 * T, 54), poster(38.7 * T, 14 * T, 0), poster(56 * T, 14 * T, 2), poster(20 * T, 4 * T, 1), poster(52 * T, 37 * T, 2), stain(47 * T, 24 * T, 18, B[1], 0.3), stain(29 * T, 26 * T, 22, S[0], 0.35, 3), cable(39.5 * T, 6.6 * T, 45 * T, 6.4 * T), cable(46 * T, 7 * T, 46 * T, 14 * T), scrawl(30 * T + 6, 4 * T, 'SOIL IS LIFE', G[4]));
   return m;
@@ -95,7 +97,9 @@ function line4() {
   m.floor(104, 30, 18, 8, M.CONC).floor(111, 25, 4, 6, M.CONC); m.paint(106, 32, 7, 4, M.WOOD); m.style(102, 26, 22, 5, W.BRICK); m.blob(120, 34, 4, 3, M.CONC);
   // fungus corner
   m.blob(133, 13, 6, 4, M.MOSS).blob(136, 10, 4, 3, M.MOSS);
-  m.rails.push({ y: 18.4 * T, x0: 0, x1: 150 * T, worn: 0.2, gap: x => x > 900 && x < 980 }, { y: 23.4 * T, x0: 0, x1: 150 * T, worn: 0.03, shiny: 1 });
+  m.rails.push({ y: 18.4 * T, x0: 0, x1: 150 * T, worn: 0.2, gap: x => x > 830 && x < 1010 }, { y: 23.4 * T, x0: 0, x1: 150 * T, worn: 0.03, shiny: 1 });
+  // The handcar's way through: round the two wagons on the south track, where something else also runs.
+  { const n = 18.4 * T, q = 23.4 * T; m.track = [[0, n], [37 * T, n], [49 * T, q], [64.5 * T, q], [76.5 * T, n], [96.5 * T, n], [108.5 * T, q], [123 * T, q], [135 * T, n], [150 * T, n]]; m.carAt = { west: 3.2, east: 145.6 }; }
   m.put('wagon', 57, 19.7).put('wagon', 116, 19.7).put('rubble', 50.5, 19, { id: 'r1' }).put('rubble', 63.7, 18.2, { id: 'r2' });
   for (const x of [8, 20, 34, 78, 99, 128, 144]) m.put('redlamp', x, 17.2, { flick: x % 3 === 0 ? 1 : 0 });
   m.put('lamp', 31, 11.4).put('ammobox', 26, 7.4, { id: 'a1' }).put('locker', 34, 8, { id: 'l1', loot: 'locker' }).put('table', 29.5, 9).put('corpse', 33, 11.5, { id: 'c1', loot: 'corpse' }).put('sandbags', 27, 17.3).put('crate', 24.9, 12.6, { id: 'cr1', loot: 'crate' });
@@ -104,20 +108,20 @@ function line4() {
   m.put('radbarrel', 88, 13.4).put('radbarrel', 90, 14.4).put('barrel', 85, 12.4).put('suitcase', 92.4, 11, { id: 'sc1', loot: 'suitcase' }).put('corpse', 83, 13.6, { id: 'c2', loot: 'corpse' });
   m.put('crack', 71, 16.1, { id: 'crack' }).put('hatch', 71, 10.9, { to: 'ducts', at: 'up', label: 'the service duct' }).put('redlamp', 68.6, 11);
   m.put('fire', 112, 34.4).put('bench', 109, 34.2).put('crate', 105.4, 32.2, { id: 'cr2', loot: 'crate' }).put('ammobox', 107.2, 32, { id: 'a2' }).put('ammobox', 121.4, 33.4, { id: 'a3' }).put('suitcase', 119.4, 36.4, { id: 'sc2', loot: 'suitcase' }).put('bunk', 116, 32.4).put('sandbags', 109.6, 26.4).put('sandbags', 117, 26.4).put('locker', 118.6, 32.2, { id: 'l2', loot: 'locker', always: 'barrel_long' });
-  m.put('crate', 60, 24.9, { id: 'cr3', loot: 'crate' }).put('barrel', 40, 17.2).put('barrel', 41, 17.4).put('handcar', 101, 19.3);
+  m.put('crate', 60, 24.9, { id: 'cr3', loot: 'crate' }).put('barrel', 40, 17.2).put('barrel', 41, 17.4).put('wreck', 100.6, 17.9, { id: 'wreck' });
   m.foe('rat', 17, 24).foe('rat', 40, 20).foe('rat', 42, 22).foe('rat', 46, 31).foe('rat', 47.4, 29.6).foe('rat', 76, 19).foe('rat', 78, 21).foe('rat', 80, 24).foe('rat', 97, 21).foe('rat', 126, 18);
   m.foe('blind', 62, 21.5).foe('blind', 89, 12.6).foe('blind', 130, 13.2).foe('moth', 87, 10).foe('moth', 133, 9.6).foe('moth', 135, 12);
   m.foe('bandit', 110, 33.2).foe('bandit', 114.6, 35).foe('bandit', 107, 35.6).foe('bandit', 113, 27.4);
   m.rad(89, 13, 6, 5).rad(88, 18.6, 5, 2.2);
   m.exit(0, 16, 1.2, 10, 'home', 'east', 'Polynnaya').exit(148.8, 16, 1.2, 10, 'market', 'west', 'Rynochnaya');
-  m.dec(sign(4, 16 * T, 'POLYNNAYA 200 M'), sign(134, 16 * T, 'RYNOCHNAYA'), scrawl(38 * T, 16 * T, 'WALK ON THE LEFT SIDE'), scrawl(76.4 * T, 16 * T, 'IT DOES NOT STOP'), scrawl(103 * T, 16 * T, 'TOLL AHEAD'), poster(31.6 * T, 6 * T, 1), stain(62 * T, 21 * T, 20, E[0], 0.5), stain(33 * T, 11 * T, 14, E[1], 0.4, 2), stain(112 * T, 27 * T, 15, E[0], 0.5, 4), cable(40 * T, 16.2 * T, 52 * T, 16.4 * T));
+  m.dec(sign(4, 16 * T, 'POLYNNAYA 200 M'), sign(134, 16 * T, 'RYNOCHNAYA'), scrawl(38 * T, 16 * T, 'WALK ON THE LEFT SIDE'), scrawl(76.4 * T, 16 * T, 'IT DOES NOT STOP'), scrawl(104 * T, 16 * T, 'TOLL AHEAD'), poster(31.6 * T, 6 * T, 1), stain(62 * T, 21 * T, 20, E[0], 0.5), stain(33 * T, 11 * T, 14, E[1], 0.4, 2), stain(112 * T, 27 * T, 15, E[0], 0.5, 4), cable(40 * T, 16.2 * T, 52 * T, 16.4 * T));
   return m;
 }
 
 function market() {
   const m = new Map0('market', 64, 40, 303);
-  Object.assign(m, { name: 'Rynochnaya', sub: 'Amber Line. The market station.', safe: 1, amb: [0.19, 0.18, 0.23], tone: 'market', spawn: { west: [5.5, 30.5] } });
-  m.floor(6, 13, 52, 4, M.GRAV).floor(7, 17, 50, 11, M.MARB).floor(1, 28, 57, 5, M.GRAV);
+  Object.assign(m, { name: 'Rynochnaya', sub: 'Amber Line. The market station.', safe: 1, amb: [0.19, 0.18, 0.23], tone: 'market', spawn: { west: [5.5, 30.5], marfa: [18.6, 30.4] } });
+  m.floor(6, 13, 52, 4, M.GRAV).floor(7, 17, 50, 11, M.MARB).floor(0, 28, 58, 5, M.GRAV);
   m.style(3, 8, 58, 5, W.RED); m.style(3, 33, 58, 3, W.RED); m.style(0, 24, 7, 4, W.LINING); m.style(0, 33, 7, 3, W.LINING);
   m.open = (x, y) => x < 2 && y >= 28 && y < 33;
   m.floor(24, 3, 14, 7, M.TILE).floor(29, 8, 4, 6, M.TILE); m.style(21, 0, 20, 4, W.TEAL); m.style(26, 8, 10, 5, W.TEAL);
@@ -126,9 +130,13 @@ function market() {
   for (const x of [11, 18, 25, 38, 45, 52]) m.put('column', x, 19.4).put('column', x, 26.4);
   for (const x of [14.5, 21.5, 31.5, 41.5, 48.5]) m.put('bulb', x, 20.6).put('bulb', x, 26.8);
   m.put('stall', 14.5, 21.4).put('stall', 21.6, 21.4).put('stall', 41.6, 21.4).put('stall', 48.6, 21.4).put('fire', 31.5, 23.2).put('bench', 28.6, 23.2).put('bench', 34.4, 23.2).put('table', 35, 26.4).put('bench', 31, 26.6);
-  m.put('crate', 11.6, 21.4, { deco: 1 }).put('crate', 38.4, 21.8, { deco: 1 }).put('barrel', 45, 21.6).put('tent', 54, 24.8).put('tent', 9.4, 25.4).put('board', 28.6, 18.9).put('turnstile', 8, 28.4).put('sandbags', 8, 30).put('sandbags', 8, 33).put('redlamp', 6, 29.4).put('collapse', 57, 16.8).put('collapse', 57, 31.6).put('collapse', 56.6, 33);
+  m.put('crate', 11.6, 21.4, { deco: 1 }).put('crate', 38.4, 21.8, { deco: 1 }).put('barrel', 45, 21.6).put('tent', 54, 24.8).put('tent', 9.4, 25.4).put('board', 28.6, 18.9).put('turnstile', 8, 28.4).put('sandbags', 8, 29.4).put('sandbags', 8, 33).put('redlamp', 6, 29.4).put('collapse', 57, 16.8).put('collapse', 57, 31.6).put('collapse', 56.6, 33);
   m.put('bunk', 26, 6.4).put('bunk', 29, 6.4).put('shelf', 34, 5.9, { deco: 1 }).put('table', 36, 7.6).put('tube', 31, 6.4).put('stove', 53.4, 20.3).put('workbench', 45.6, 27.2);
-  m.npc('gleb', 14.5, 20.3, { dir: 0 }).npc('faina', 21.6, 20.3, { dir: 0 }).npc('mint', 41.6, 20.3, { dir: 0 }).npc('seed', 48.6, 20.3, { dir: 0 }).npc('osip', 33, 7.6).npc('vesna', 29, 24.6).npc('crowd1', 17.6, 23.4).npc('crowd2', 37.2, 24.4).npc('crowd3', 50.4, 24).npc('crowd4', 24.6, 24.2).npc('guard', 9.4, 31.6);
+  m.npc('gleb', 14.5, 20.3, { dir: 0 }).npc('faina', 21.6, 20.3, { dir: 0 }).npc('mint', 41.6, 20.3, { dir: 0 }).npc('seed', 48.6, 20.3, { dir: 0 }).npc('osip', 33, 7.6).npc('vesna', 29, 24.6).npc('crowd1', 17.6, 23.4).npc('crowd2', 37.2, 24.4).npc('crowd3', 50.4, 24).npc('crowd4', 24.6, 24.2).npc('guard', 9.4, 32.2);
+  // Marfa's corner: where the caravans load
+  m.put('chalk', 17.6, 33.05).put('cart', 22.4, 33).put('bales', 26.6, 33).put('bales', 13.4, 33.02).put('lamp', 15.4, 33);
+  m.npc('marfa', 17.4, 29.3, { dir: 0 }).npc('porter1', 24.6, 32.4, { dir: 3 }).npc('porter2', 20, 32.6, { dir: 2 });
+  m.track = [[0, 30.5 * T], [53 * T, 30.5 * T]]; m.carAt = { west: 3.2 };
   m.exit(0, 28, 1.2, 5, 'line4', 'east', 'the tunnel');
   m.dec(sign(28, 13 * T, 'RYNOCHNAYA'), sign(38, 13 * T, 'TRADE UNDER TRUCE', E[1]), poster(9 * T, 13 * T, 0), poster(36 * T, 13 * T, 1), poster(23 * T, 13 * T, 2), stain(20 * T, 24 * T, 24, B[1], 0.3), stain(44 * T, 25 * T, 20, S[0], 0.3, 2));
   return m;
@@ -163,7 +171,32 @@ function tikhaya() {
   m.dec(sign(23, 12 * T, 'TIKHAYA'), sign(43, 12 * T, 'TIKHAYA'), mosaic(32 * T, 12 * T, 54), scrawl(17 * T, 12 * T, 'IT LIVES UNDER'), poster(48.6 * T, 12 * T, 0), poster(37 * T, 12 * T, 1), stain(31 * T, 23 * T, 14, E[0], 0.6), stain(47 * T, 22 * T, 14, E[0], 0.5, 3));
   return m;
 }
-export const MAPS = { home, line4, market, ducts, tikhaya };
+
+// The stretch you walk with a caravan. Built anew for every journey, from its route and what is waiting on the way.
+export const ROAD_W = 132, evAt = i => 27 + i * 24;
+function road(state) {
+  const tr = state.trek || { route: 'zav', seed: 1, ev: [] }, r = ROUTES[tr.route], w = ROAD_W, m = new Map0('road', w, 29, 900 + tr.seed * 7), rnd = m.rnd, y0 = 14.4;
+  const th = { dry: [W.LINING, M.CONC, [0.19, 0.205, 0.255]], amber: [W.LINING, M.CONC, [0.2, 0.198, 0.245]], blue: [W.TEAL, M.CONC, [0.175, 0.21, 0.25]], rust: [W.METAL, M.CONC, [0.2, 0.19, 0.24]], green: [W.ROCK, M.MOSS, [0.18, 0.212, 0.225]] }[r.th];
+  Object.assign(m, { name: r.n, sub: 'With the caravan to ' + r.via[r.via.length - 1], amb: th[2], tone: 'tunnel', spawn: { west: [5, 16.6] }, key: 'road' + tr.route + tr.seed });
+  m.floor(0, 10, w, 9, M.GRAV); m.style(0, 0, w, 29, W.ROCK).style(0, 6, w, 4, th[0]).style(0, 19, w, 4, th[0]); m.open = (x, y) => y >= 10 && y < 19;
+  for (let x = 6; x < w; x += 9 + rnd() * 8) { const up = rnd() < 0.5; m.blob(x, up ? 9.6 : 19.2, 3 + rnd() * 3, 1.6 + rnd() * 1.6, rnd() < 0.5 ? th[1] : M.DIRT); }
+  const pockets = tr.ev.map((_, i) => evAt(i)); for (const x of pockets) { m.blob(x + 1, 7.4, 5.4, 3.4, th[1]).blob(x - 2, 21.4, 5, 3, r.th === 'green' ? M.MOSS : M.DIRT); }
+  if (r.th === 'blue') for (let x = 14; x < w - 8; x += 15 + rnd() * 9) m.blob(x, 11.4 + rnd() * 6, 6 + rnd() * 4, 1.6 + rnd() * 1.6, rnd() < 0.75 ? M.WATER : M.SLUDGE, 1);
+  if (r.th === 'green') for (let x = 9; x < w - 6; x += 12 + rnd() * 8) m.blob(x, 10 + rnd() * 9, 4 + rnd() * 4, 1.4 + rnd() * 1.6, M.MOSS, 1);
+  m.rails.push({ y: y0 * T, x0: 0, x1: w * T, worn: r.th === 'green' ? 0.3 : 0.1 }); const clear = x => pockets.every(p => Math.abs(p - x) > 5); let id = 0;
+  for (let x = 9; x < w - 4; x += 15) if (clear(x)) r.th === 'amber' ? m.put('bulb', x, 11.4, { flick: rnd() < 0.3 ? 1 : 0 }) : r.th !== 'green' && m.put('redlamp', x, 11.3, { flick: rnd() < 0.4 ? 1 : 0 });
+  for (let x = 13; x < w - 6; x += 10 + rnd() * 6) { const south = rnd() < 0.5, y = south ? 18.5 : 11.4, k = { dry: ['scrap', 'barrel', 'rubble'], amber: ['crate', 'barrel', 'scrap'], blue: ['scrap', 'puffs', 'barrel'], rust: ['scrap', 'scrap', 'barrel', 'ammobox'], green: ['glows', 'puffs', 'worms', 'glows'] }[r.th]; const p = k[(rnd() * k.length) | 0]; if (clear(x)) m.put(p, x, y, { id: 'p' + id++, ...(p === 'crate' ? { loot: 'crate' } : {}) }); }
+  tr.ev.forEach((e, i) => { const x = evAt(i); if (rnd() < 0.8) { const p = ['locker', 'suitcase', 'corpse', 'crate'][(rnd() * 4) | 0]; m.put(p, x + 2, 6.9, { id: 'e' + i, loot: p }); }
+    if (e === 'rubble') m.put('rubble', x, 14.3, { id: 'er' + i }).put('rubble', x + 0.7, 15.6, { id: 'es' + i });
+    if (e === 'toll') m.put('barricade', x, 15.6, { id: 'bar' + i }).put('sandbags', x + 3.4, 12.6).put('sandbags', x + 3.4, 18.2).put('fire', x - 1.4, 8.2);
+    if (e === 'gas') { m.rad(x, 14, 7.5, 3.6); m.put('radbarrel', x - 1, 7.4).put('radbarrel', x - 3, 21.4); m.dec(stain(x * T, 14 * T, 34, X[0], 0.3, i)); }
+    if (e === 'moths') m.put('glows', x + 3.6, 8, { id: 'eg' + i }); if (e === 'blind') m.foe('blind', x - 1.4, 11.8, { sleep: 1 }).foe('blind', x + 3.6, 17.9, { sleep: 1 }).foe('blind', x + 8, 11.7, { sleep: 1 }).dec(stain(x * T, 12 * T, 16, E[0], 0.5, i));
+  });
+  const say = { dry: ['COUNT YOUR LAMPS', 'KEEP RIGHT'], amber: ['HONEST WEIGHT', 'TOLL IS THEFT'], blue: ['MIND THE STEP', 'IT IS DEEPER THAN IT WAS'], rust: ['NO CREDIT', 'WOLVES'], green: ['DO NOT EAT', 'IT HEARS WITH ITS ROOTS'] }[r.th]; [0.2, 0.72].forEach((k, i) => m.dec(scrawl(Math.round(w * k) * T, 10 * T, say[i])));
+  m.dec(sign(w - 14, 10 * T, r.via[r.via.length - 1].toUpperCase()), poster(18 * T, 10 * T, tr.seed));
+  m.exit(0, 10, 1.2, 9, r.back, r.back === 'home' ? 'east' : 'marfa', 'back').exit(w - 1.2, 10, 1.2, 9, r.back, r.back === 'home' ? 'east' : 'marfa', 'on'); return m;
+}
+export const MAPS = { home, line4, market, ducts, tikhaya, road };
 
 // How everyone looks.
 export const LOOKS = {
@@ -183,3 +216,4 @@ export const LOOKS = {
   crowd1: { coat: U, ci: 2, hat: 'ushanka' }, crowd2: { coat: B, ci: 3, hair: B[2], beard: B[2] }, crowd3: { coat: R, ci: 1, hat: 'kerchief', hatc: G.slice(1), skirt: 1 }, crowd4: { coat: S, ci: 4, hat: 'hood', skin: 1 },
   bandit: [{ coat: S, ci: 2, hat: 'balaclava', armor: 1 }, { coat: B, ci: 2, hat: 'balaclava', hatc: E.concat(E[3]), scarf: S[3] }, { coat: G, ci: 2, hat: 'hood', beard: B[1], skin: 1 }],
 };
+for (const o of [WALKERS, CREW]) for (const k in o) LOOKS[k] = o[k].look;

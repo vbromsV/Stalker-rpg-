@@ -3,6 +3,7 @@ import { S, B, R, G, C, U, E, K, A, X, INK } from '../palette.js';
 import { sprite, canvas } from './kit.js';
 import { hash2 } from '../util.js';
 import { PROPS2, CROPART2 } from './props2.js';
+import { PROPS3 } from './props3.js';
 
 const frames = (n, w, h, fn, o) => Array.from({ length: n }, (_, i) => sprite(w, h, g => fn(g, i), o));
 const one = (w, h, fn, o) => frames(1, w, h, fn, o);
@@ -53,7 +54,6 @@ export const PROPS = {
   glows: { f: () => one(18, 18, g => { for (const [x, y, r] of [[5, 10, 3.4], [12, 6, 4], [9, 12, 2.4]]) { g.r(x - 1, y, 2, 17 - y, C[3]); g.ball(x, y, r, r * 0.8, [C[2], C[3], C[4], C[5]]); } }), use: 'pick', drop: 'glowcap', soft: 1, light: [0, -8, 46, C[4], 0.6], glow: [8, 3, 8, 5, C[4]] },
   worms: { f: () => one(18, 18, g => { for (let i = 0; i < 5; i++) { g.l(9, 17, 3 + i * 3, 5 + ((i * 5) % 4), G[4]); g.r(2 + i * 3, 4 + ((i * 5) % 4), 2, 2, G[5]); g.p(5 + i * 2, 11, G[5]); } }), use: 'pick', drop: 'wormwood', soft: 1 },
   shelf: { f: () => one(30, 36, g => { g.box(1, 1, 28, 34, B[1], B[2], B[4]); for (const y of [9, 19, 29]) g.r(3, y, 24, 2, B[4]); const c = [E[2], G[3], U[2], A[1], R[3], S[4]]; for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) if (hash2(i, r, 5) > 0.25) g.r(4 + i * 2.5, 3 + r * 10 + (hash2(i, r) > 0.5 ? 1 : 0), 2, 6, c[(hash2(i, r, 8) * 6) | 0]); }), solid: [-14, -9, 28, 9], use: 'loot' },
-  handcar: { f: () => one(40, 28, g => { g.r(3, 14, 34, 6, B[4]); g.r(3, 14, 34, 1, B[5]); g.r(3, 20, 34, 2, S[2]); for (const x of [9, 30]) { g.ball(x, 22, 4, 4, [S[1], S[3], S[5]]); } g.r(18, 6, 3, 9, S[4]); g.l(8, 3, 31, 8, R[3]); g.l(8, 4, 31, 9, R[2]); }), solid: [-17, -12, 34, 12] },
   turnstile: { f: () => one(16, 24, g => { g.box(3, 4, 10, 19, S[1], S[3], S[5]); g.r(5, 7, 6, 3, R[3]); g.r(1, 12, 14, 2, S[6]); }), solid: [-5, -8, 10, 8] },
   board: { f: () => one(34, 34, g => { g.r(4, 4, 2, 29, B[2]); g.r(28, 4, 2, 29, B[2]); g.box(1, 2, 32, 20, B[1], B[3], B[5]); for (const [x, y, w, h, c] of [[4, 5, 7, 8, A[2]], [13, 4, 6, 6, A[1]], [21, 6, 9, 7, A[2]], [12, 12, 8, 8, A[2]], [23, 15, 6, 5, A[1]], [4, 15, 6, 5, A[1]]]) { g.r(x, y, w, h, c); g.p(x + (w >> 1), y, E[3]); for (let i = 2; i < h - 1; i += 2) g.r(x + 1, y + i, w - 2, 1, A[0]); } }), solid: [-14, -5, 28, 5], use: 'board' },
 };
@@ -84,4 +84,4 @@ export const CROPART = {
   potato: s => sprite(16, 20, g => { if (s === 0) { g.p(8, 17, G[4]); g.p(7, 16, G[4]); } else { const n = [0, 3, 5, 7][s], h = [0, 5, 8, 11][s]; for (let i = 0; i < n; i++) { const x = 3 + (i * 10) / (n - 1 || 1); g.l(8, 18, x, 18 - h + ((i * 3) % 4), G[3]); g.ball(x, 18 - h + ((i * 3) % 4), 2.2, 1.8, [G[2], G[3], G[4]]); } if (s === 3) { g.p(6, 8, A[2]); g.p(11, 7, A[2]); g.r(5, 17, 3, 2, R[4]); g.r(10, 17, 3, 2, R[4]); } } }),
   wormwood: s => sprite(16, 22, g => { if (s === 0) { g.p(8, 19, G[5]); g.p(7, 18, G[4]); } else { const n = [0, 2, 4, 5][s], h = [0, 5, 10, 15][s]; for (let i = 0; i < n; i++) { const x = 3 + (i * 10) / (n - 1 || 1), t = 20 - h + ((i * 5) % 4); g.l(8, 20, x, t, G[3]); for (let y = t; y < 17; y += 2) g.p(x + ((y >> 1) & 1 ? 1 : -1) + (8 - x) * ((y - t) / 18), y, G[5]); if (s === 3) g.r(x - 1, t - 1, 2, 2, R[5]); } } }),
 };
-Object.assign(PROPS, PROPS2); Object.assign(CROPART, CROPART2);
+Object.assign(PROPS, PROPS2, PROPS3); Object.assign(CROPART, CROPART2);

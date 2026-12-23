@@ -2,11 +2,11 @@
 
 Arbetsnamn. Hemstationen heter Polynnaya efter *polyn*, malört. I spelet är malört en gröda som drar strålning ur kroppen.
 
-Du styr riktningen. Kapitel 2 är förslagen. Alla 17 är godkända, och hemmet byggs först. Ljuset är godkänt som det är och ska inte ändras.
+Du styr riktningen. Kapitel 2 är förslagen. Alla 17 är godkända. Hemmet, dressinen och karavanerna är klara. Ljuset är godkänt som det är och ska inte ändras.
 
 ## 1. Var spelet är nu
 
-Det finns en spelbar början på alla delar, och hemmet är utbyggt. Så här ligger dina egna idéer till:
+Det finns en spelbar början på alla delar. Hemmet är utbyggt, och i tunnlarna rör sig nu både du och andra. Så här ligger dina egna idéer till:
 
 | Din idé | Nu | Saknas |
 |---|---|---|
@@ -16,7 +16,7 @@ Det finns en spelbar början på alla delar, och hemmet är utbyggt. Så här li
 | Mat som läker och hjälper | 19 sorters mat och medicin, fyra tillfälliga effekter | Fler recept |
 | Hantverk och isärplockning | 56 recept. Skrot, vapen och kläder kan brytas ned | Fler föremål, bygga ihop egna vapen |
 | Utsmyckning | Mattor, ljusslinga, böcker, grammofon, gran, akvarium, schack, klocka och mer. Trivseln höjer stämningen | Måla väggar och golv |
-| Utforska och skjuta | En tunnel, servicegångar och en översvämmad station | Resten av tunnelbanan |
+| Utforska och skjuta | En tunnel, servicegångar, en översvämmad station och fem karavanvägar som byggs om för varje resa | Resten av tunnelbanan |
 | Monster och banditer | Råttor, de blinda, nattfjärilar, banditer och en boss | Fler sorter, en egen för varje linje |
 | Ljus och mörker | Ficklampa med skuggor. Mörkret är grått så att man kan ta sig fram | Lampor som tar slut, facklor, egna lampor i tunneln |
 | Strålning | Mätare, Geigerljud som knastrar tätare, gasmask med filter | Heta fläckar som flyttar sig |
@@ -24,7 +24,8 @@ Det finns en spelbar början på alla delar, och hemmet är utbyggt. Så här li
 | Kulor och kapsyler | Rena kulor är pengar och kan skjutas för drygt dubbel skada. Kapsyler måste växlas | Priser som skiljer sig mellan stationer |
 | Vapen med tillbehör | Tre skjutvapen, fyra tillbehör | Fler vapen, fler platser att fästa delar |
 | Nivåer, egenskaper, perks | Fyra bakgrunder med för- och nackdel, 14 perks | Fler val som ändrar samtal och slut |
-| Karavaner, resenärer, stalkers | Finns bara som figurer och i samtal | Karavaner som faktiskt går i tunnlarna |
+| Karavaner, resenärer, stalkers | Fem karavanvägar att satsa på eller följa med på, egen dressin, sju sorters resande vid km 4 | Banditer och resande på fler ställen |
+| Eget fordon | Dressin på räls mellan hemmet och marknaden med lyktor, lastlåda, pansar, växlar och färg | Räls till fler stationer |
 | Ytan | Nämns bara | Hela ytan |
 
 ## 2. Mina förslag
@@ -51,13 +52,13 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 ### Ute
 
 12. **Årstider under jorden.** Översvämning, torka, sporblom och långa kylan. De ändrar vad som växer och vilka tunnlar som går att gå i. *M*
-13. **Dressin.** Ett eget fordon på rälsen att bygga ut med lampa, last och pansar. *M*
-14. **Karavaner att satsa på.** Lägg in kulor, välj väg, följ med som vakt eller vänta hemma och hoppas. *M*
+13. **Dressin.** Ett eget fordon på rälsen att bygga ut med lampa, last och pansar. *Klart*
+14. **Karavaner att satsa på.** Lägg in kulor, välj väg, följ med som vakt eller vänta hemma och hoppas. *Klart, fem vägar*
 15. **Ytan mot klockan.** Du går upp med tre filter. Det är vackert, ljust och farligt, och varje minut kostar. *S*
 16. **Rykte på varje station.** Hjälper du Gula linjen blir Rostlinjen kallare mot dig. *M*
 17. **Vapen med minne.** Ett vapen du haft länge får ett namn, repor och en egen egenhet. *L*
 
-**Näst på tur: 13 och 14.** De får tunnlarna att leva och ger folket hemma något att skicka dig ut efter.
+**Näst på tur: två nya platser, 16 och 17.** Då finns det någonstans att åka med dressinen, folk som minns vad du gjort och vapen som blir dina.
 
 ## 3. Linjerna
 
@@ -74,7 +75,7 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 ## 4. Ordning framåt
 
 1. **Hemmet blir levande.** Klart.
-2. **Tunnlarna lever.** Karavaner och resenärer som går på riktigt, dressin, två nya platser.
+2. **Tunnlarna lever.** Karavaner, resande och dressin är klara. Två nya platser återstår.
 3. **En hel linje till.** Jag föreslår den blå, för att vatten ändrar hur man rör sig.
 4. **Ytan.**
 5. **Den tysta ringen och Zarya.** Slutet.
@@ -83,6 +84,8 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 
 **Namn och rättigheter.** Spelet lånar stämning från Metro-böckerna men har egna stationer, personer och monster. Det bör det fortsätta med om det någonsin ska säljas. Undvik "Stalker" och "Metro" i titeln: GSC Game World säger att de äger spelmärket S.T.A.L.K.E.R. ([PC Gamer](https://www.pcgamer.com/stalker-acquisition-update-gsc-responds-say-they-remain-sole-owners/), [GSC:s riktlinjer](https://gsc-game.com/guidelines)). Jag har bara gjort en snabb sökning på namnet Wormwood Station, ingen riktig varumärkeskoll.
 
+**Karavanernas siffror.** Väntar du hemma kommer i snitt 10 kulor tillbaka som ungefär 11 på den korta vägen och 15 på den längsta. Följer du med blir risken ungefär en femtedel. Siffrorna kommer från hundratals simulerade resor, inte från riktiga spelare.
+
 **Balansen är gissad.** Priser, skada och hur fort saker växer har jag satt på känsla. De behöver justeras när någon har spelat på riktigt.
 
 ## 6. För den som ska köra eller bygga vidare
@@ -90,4 +93,4 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - Ingen installation: öppna mappen med en enkel webbserver (`npm start`) och gå till `http://localhost:8000`.
 - `npm test` spelar igenom de viktigaste delarna i en webbläsare och säger till om något har gått sönder. Kräver Playwright.
 - All grafik, alla ljud och alla kartor ritas av koden i `src/`. Typsnittet är Jersey 15 (fri licens, se `fonts/OFL.txt`).
-- Föremål, recept, priser och perks ligger i `src/data/items.js`. Personer, samtal, butiker och uppdrag ligger i `src/data/people.js`. De som flyttar in, rådets frågor och radion ligger i `src/data/residents.js`, och reglerna för livet hemma i `src/home.js`. Kartorna ligger i `src/maps.js`.
+- Föremål, recept, priser och perks ligger i `src/data/items.js`. Personer, samtal, butiker och uppdrag ligger i `src/data/people.js`. De som flyttar in, rådets frågor och radion ligger i `src/data/residents.js`, och reglerna för livet hemma i `src/home.js`. Dressinen ligger i `src/car.js`. Karavanernas vägar, risker och resande ligger i `src/data/roads.js`, och reglerna för dem i `src/roads.js`. Kartorna ligger i `src/maps.js`.
