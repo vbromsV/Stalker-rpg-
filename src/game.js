@@ -13,9 +13,12 @@ import * as ST from './state.js';
 import * as HM from './home.js';
 import * as CAR from './car.js';
 import * as RD from './roads.js';
+import * as MEM from './memory.js';
+import * as REP from './repute.js';
+import * as PLC from './places.js';
 
 export const G = {
-  S: null, map: null, world: null, props: [], npcs: [], foes: [], drops: [], shots: [], parts: [], floats: [], flashes: [], globs: [], p: null, time: 0, paused: true, title: true, shake: 0, hurt: 0, fade: 1, fadeTo: 0, onFade: null, radNow: 0, train: null, near: null, target: null, ui: null, pick, car: null, carts: [], walk: [], trek: null,
+  S: null, map: null, world: null, props: [], npcs: [], foes: [], drops: [], shots: [], parts: [], floats: [], flashes: [], globs: [], p: null, time: 0, paused: true, title: true, shake: 0, hurt: 0, fade: 1, fadeTo: 0, onFade: null, radNow: 0, train: null, near: null, target: null, ui: null, pick, car: null, carts: [], walk: [], trek: null, fish: null,
 };
 const S = () => G.S, sprCache = {};
 export const propArt = k => (sprCache[k] ||= PROPS[k].f());
@@ -52,9 +55,10 @@ export function enter(id, at) {
   if ((id === 'home' || id === 'road') && !baked[key]) for (const k in baked) if (k.startsWith(id)) delete baked[k];
   const world = (baked[key] ||= bake(def)); G.map = def; G.world = world; s.map = id;
   world.occ = new Uint8Array(world.w * world.h); for (let i = 0; i < world.occ.length; i++) world.occ[i] = world.solid[i] === 1 ? 1 : 0; world.block = new Uint8Array(world.w * world.h);
+  for (const [X, Y, W, H] of def.deep || []) for (let y = Y * T; y < (Y + H) * T; y++) for (let x = X * T; x < (X + W) * T; x++) if (world.mats[y * world.w + x] === M.WATER) world.block[y * world.w + x] = 1; // too deep to walk in
   G.props = []; G.npcs = []; G.foes = []; G.drops = []; G.shots = []; G.parts = []; G.floats = []; G.flashes = []; G.globs = []; G.train = null; G.raid = null; G.trainWait = range(100, 190);
   const back = { scrap: 4, puffs: 3, glows: 4, worms: 5 };
-  def.props.forEach((d, i) => { const pid = d.id || d.p + i, gone = ms.gone[pid]; if (gone && !(back[d.p] && s.day - gone >= back[d.p])) return; if (gone) delete ms.gone[pid]; if ((d.p === 'gate' && s.flags.gate) || (d.p === 'plate' && !HM.plateOut())) return; if (d.p === 'purifier' && d.fixed) d.run = 1; addProp({ ...d, id: pid }); });
+  def.props.forEach((d, i) => { const pid = d.id || d.p + i, gone = ms.gone[pid]; if (PLC.hide({ ...d, id: pid }, ms)) return; if (ms.gone[pid] && !(back[d.p] && s.day - gone >= back[d.p])) return; if (gone) delete ms.gone[pid]; if ((d.p === 'gate' && s.flags[d.flag || 'gate']) || (d.p === 'plate' && !HM.plateOut())) return; if (d.p === 'purifier' && d.fixed) d.run = 1; addProp({ ...d, id: pid }); });
   for (const d of ms.placed) addProp({ ...d, placed: 1 });
   for (const n of def.npcs) G.npcs.push({ ...n, ax: n.x, ay: n.y, face: n.dir ?? 0, fr: 0, t: range(0, 4), cat: n.id === 'cat' });
   def.foes.forEach((f, i) => { const d = ms.dead[i]; if (d && (f.kind === 'vod' || s.day - d < 3)) return; delete ms.dead[i]; spawnFoe(f.kind, f.x, f.y, { idx: i, sleep: f.sleep }); });
@@ -62,7 +66,7 @@ export function enter(id, at) {
   Object.assign(G.p, { x: s.x, y: s.y, kx: 0, ky: 0, brake: 0 });
   const n = def.w * def.h; G.fog = new Uint8Array(n); if (def.safe) G.fog.fill(1); else for (let i = 0; i < ms.fog.length; i++) { const v = parseInt(ms.fog[i], 16); for (let b = 0; b < 4; b++) if (v & (1 << b)) G.fog[i * 4 + b] = 1; }
   if (!s.flags[id]) { s.flags[id] = 1; s.known[id] = 1; if (id !== 'home') G.xp(25); }
-  if (id === 'home') HM.populate(); CAR.arrive(id, at); RD.arrive(id); if (!G.p.ride) unstick(G.p); setScene(def.tone); G.ui.place(def.name, def.sub); flow.t = 0;
+  if (id === 'home') HM.populate(); CAR.arrive(id, at); RD.arrive(id); PLC.arrive(id); if (!G.p.ride) unstick(G.p); setScene(def.tone); G.ui.place(def.name, def.sub); flow.t = 0;
 }
 export function saveFog() { if (!G.map || G.map.safe) return; let o = ''; for (let i = 0; i < G.fog.length; i += 4) o += (G.fog[i] | (G.fog[i + 1] << 1) | (G.fog[i + 2] << 2) | (G.fog[i + 3] << 3)).toString(16); mapState(G.map.id).fog = o; }
 export function persist() { if (G.title || G.dead || G.onFade || !S()) return; S().x = G.p.x; S().y = G.p.y; saveFog(); ST.save(S()); }
@@ -195,16 +199,16 @@ export function fitFilter() { const s = S(); if (!s.mask) { G.toast('You need a 
 export function toggleMask() { const s = S(); if (!s.mask) { G.toast('You have no gas mask'); return; } if (!s.maskOn && s.filter <= 0 && !fitFilter()) { G.toast('No filter left', 'filter'); return; } s.maskOn = s.maskOn ? 0 : 1; sfx.click(); }
 
 // ---------- fighting ----------
-function swing(it) { if (!spend(0.5)) return; const p = G.p; p.act = { t: 0, dur: it.rate, id: held().id, a: p.aim, fx: () => melee(it, 1) }; p.cd = it.rate + 0.06; sfx.swing(); noise(p.x, p.y, 30); }
+function swing() { if (!spend(0.5)) return; const it = ST.gun(held()), p = G.p; p.act = { t: 0, dur: it.rate, id: held().id, a: p.aim, fx: () => melee(it, 1) }; p.cd = it.rate + 0.06; sfx.swing(); noise(p.x, p.y, 30); }
 function melee(it) {
-  const p = G.p, s = S(); let any = false; for (const f of [...G.foes]) { if (f.hidden) continue; const d = dist(p.x, p.y, f.x, f.y), a = Math.atan2(f.y - p.y, f.x - p.x); if (d < it.reach + f.r && (d < 14 || Math.abs(angDiff(a, p.aim)) < 1.05)) { let dmg = it.dmg * range(0.85, 1.15); if (s.trait === 'garden') dmg *= 0.8; if (s.buffs.strong) dmg *= 1.25; hurtFoe(f, dmg, p.aim, 120); any = true; } }
+  const p = G.p, s = S(); let any = false; for (const f of [...G.foes]) { if (f.hidden) continue; const d = dist(p.x, p.y, f.x, f.y), a = Math.atan2(f.y - p.y, f.x - p.x); if (d < it.reach + f.r && (d < 14 || Math.abs(angDiff(a, p.aim)) < 1.05)) { let dmg = it.dmg * range(0.85, 1.15); if (s.trait === 'garden') dmg *= 0.8; if (s.buffs.strong) dmg *= 1.25; hurtFoe(f, dmg, p.aim, 120, 0, held()); any = true; } }
   if (any) { sfx.hit(); G.shake = 2.5; } return any;
 }
 function shoot(h, first) {
-  const s = S(), p = G.p, g = ST.gun(h); if (!g.auto && !first) return; if (p.reload > 0) return;
-  if (s.burn) { if (s.rounds < 1) { s.burn = 0; G.toast('No clean rounds left'); return; } s.rounds--; } else { if (!(h.a > 0)) { if (!reload(h)) sfx.dry(); return; } h.a--; }
+  const s = S(), p = G.p, g = ST.gun(h); if (!g.auto && !first) return; if (p.reload > 0) return; if (MEM.jams(h)) { sfx.dry(); p.cd = 0.5; G.toast(`${MEM.nameOf(h)} jams. It hates damp.`); return; }
+  if (s.burn) { if (s.rounds < 1) { s.burn = 0; G.toast('No clean rounds left'); return; } if (!MEM.spares(h)) s.rounds--; } else { if (!(h.a > 0)) { if (!reload(h)) sfx.dry(); return; } h.a--; }
   const spread = g.spread * (s.perks.steady ? 0.55 : 1) * (s.buffs.drunk ? 2.6 : 1) * (p.moving ? 1.35 : 1); let dmg = g.dmg * (s.trait === 'soldier' ? 1.2 : 1) * (s.buffs.strong ? 1.25 : 1) * (s.burn ? 2.3 : 1);
-  const mx = p.x + Math.cos(p.aim) * 12, my = p.y + Math.sin(p.aim) * 8; for (let i = 0; i < g.pel; i++) { const a = p.aim + (Math.random() + Math.random() - 1) * spread; G.shots.push({ x: p.x + Math.cos(a) * 9, y: p.y + Math.sin(a) * 6, a, v: range(400, 440), dmg, life: g.pel > 1 ? 0.3 : 0.75, me: 1, gold: s.burn }); }
+  const mx = p.x + Math.cos(p.aim) * 12, my = p.y + Math.sin(p.aim) * 8; for (let i = 0; i < g.pel; i++) { const a = p.aim + MEM.pulls(h) + (Math.random() + Math.random() - 1) * spread; G.shots.push({ x: p.x + Math.cos(a) * 9, y: p.y + Math.sin(a) * 6, a, v: range(400, 440), dmg, life: g.pel > 1 ? 0.3 : 0.75, me: 1, gold: s.burn, w: h }); }
   p.cd = g.rate; p.kick = 0.1; const quiet = g.noise < 100; flash(mx, my - 2, quiet ? 50 : 120, s.burn ? '#fff0b0' : '#efb85a', quiet ? 0.5 : 1.1, 0.08); (s.burn ? sfx.gold : g.pel > 1 ? sfx.boom : () => sfx.shot(quiet))(); G.shake = g.pel > 1 ? 5 : s.burn ? 4 : 2; noise(p.x, p.y, g.noise);
   G.parts.push({ x: p.x, y: p.y, z: 12, vx: -Math.cos(p.aim) * 22 + range(-10, 10), vy: range(-14, 14), vz: 46, g: 190, c: '#d48536', life: 0.7 });
 }
@@ -213,14 +217,14 @@ const FOE = {
   rat: { hp: 14, v: 80, dmg: 6, xp: 6, r: 7, h: 6 }, blind: { hp: 62, v: 96, dmg: 18, xp: 24, r: 10, h: 16 }, moth: { hp: 13, v: 66, dmg: 6, xp: 9, r: 9, h: 18, fly: 1 }, bandit: { hp: 46, v: 52, dmg: 9, xp: 24, r: 8, h: 13 }, vod: { hp: 340, v: 62, dmg: 22, xp: 190, r: 22, h: 24, boss: 'Vodyanoy, the Old Man of the Water' },
 };
 export function spawnFoe(kind, x, y, o = {}) { const d = FOE[kind]; const f = { kind, x, y, hx: x, hy: y, ...d, max: d.hp, st: o.sleep ? 'sleep' : kind === 'vod' ? 'hide' : 'idle', t: range(0, 2), cd: 0, face: 1, a: range(0, 6.28), fr: range(0, 4), kx: 0, ky: 0, idx: o.idx, sum: o.sum }; if (kind === 'bandit') { f.look = person(pick(LOOKS.bandit)); f.dir = 0; f.gun = Math.random() < 0.3 ? 'truba' : 'nagan'; } if (kind === 'vod') f.hidden = 1; if (!f.fly && kind !== 'vod') unstick(f); G.foes.push(f); return f; }
-export function hurtFoe(f, dmg, a, kb = 60, gold) {
-  const s = S(); const unaware = f.st === 'sleep' || f.st === 'idle' || f.st === 'look'; if (unaware && s.perks.dark) dmg *= 2.5; else if (unaware && f.st === 'sleep') dmg *= 1.5;
+export function hurtFoe(f, dmg, a, kb = 60, gold, by) { // by = the weapon in your hand, which remembers this
+  const s = S(); const unaware = f.st === 'sleep' || f.st === 'idle' || f.st === 'look'; if (unaware && s.perks.dark) dmg *= 2.5; else if (unaware && f.st === 'sleep') dmg *= 1.5; if (by) dmg *= MEM.strike(by, f, unaware); f.by = by && { it: by, unaware, gold };
   f.hp -= dmg; f.hit = 0.1; if (f.peace) RD.angry(); if (f.kind !== 'vod') { f.kx += Math.cos(a) * kb; f.ky += Math.sin(a) * kb; } float(f.x + range(-4, 4), f.y - f.h - 12, Math.round(dmg), gold ? '#ffe7a6' : unaware ? '#d4513d' : '#e2e4d4'); burst(f.x, f.y, f.h * 0.6, 6, f.kind === 'moth' ? ['#dccb9e', '#857256'] : f.kind === 'vod' ? ['#5f8f34', '#25403c'] : ['#9c2b2b', '#5e1a21'], 70); if (f.kind !== 'moth') splat(f.x, f.y);
   if (f.st === 'idle' || f.st === 'look' || f.st === 'sleep') { f.st = 'hunt'; f.tx = G.p.x; f.ty = G.p.y; f.t = 5; if (f.kind === 'blind') sfx.blind(); }
   if (f.hp <= 0) killFoe(f);
 }
 function killFoe(f, quiet) {
-  const i = G.foes.indexOf(f); if (i < 0) return; G.foes.splice(i, 1); const s = S(); if (f.idx != null) mapState(G.map.id).dead[f.idx] = s.day; if (quiet) return; s.st.kills++; G.xp(f.xp); spill(f.kind, f.x, f.y); if (f.kind === 'bandit' && Math.random() < 0.12) drop(f.gun, 1, f.x, f.y); for (let k = 0; k < 3; k++) splat(f.x + range(-6, 6), f.y + range(-3, 3)); burst(f.x, f.y, 8, 14, f.kind === 'vod' ? ['#5f8f34', '#a5d852', '#25403c'] : ['#9c2b2b', '#5e1a21', '#2f0f16'], 90);
+  const i = G.foes.indexOf(f); if (i < 0) return; G.foes.splice(i, 1); const s = S(); if (f.idx != null) mapState(G.map.id).dead[f.idx] = s.day; if (quiet) return; s.st.kills++; G.xp(f.xp); if (f.by) MEM.kill(f.by.it, f, f.by.unaware, f.by.gold); if (f.by || f.kind === 'vod') REP.killed(f); spill(f.kind, f.x, f.y); if (f.kind === 'bandit' && Math.random() < 0.12) drop(f.gun, 1, f.x, f.y); for (let k = 0; k < 3; k++) splat(f.x + range(-6, 6), f.y + range(-3, 3)); burst(f.x, f.y, 8, 14, f.kind === 'vod' ? ['#5f8f34', '#a5d852', '#25403c'] : ['#9c2b2b', '#5e1a21', '#2f0f16'], 90);
   if (f.kind === 'vod') { s.flags.vod = 1; sfx.vod(); G.shake = 8; G.toast('The water goes still.'); for (const o of [...G.foes]) if (o.sum) killFoe(o, 1); }
 }
 export function hurt(n, a = 0, kb = 90, why = 'The tunnel took you.') {
@@ -247,7 +251,7 @@ export function sleep(hurtNight) {
     if (s.flags.westSoon && !s.flags.west) { s.flags.west = 1; s.flags.westSoon = 0; G.finish('west'); lines.push('At four there was a bang. The West Gallery is open.'); }
     if (s.day === 3) { const g = pick([['medal', 1], ['tushonka', 1], ['filter', 1], ['matryoshka', 1], ['s_worm', 3], ['clock', 1]]); s.flags.gift = g; lines.push('Something was left on the step of your wagon. A slice of bread is missing.'); }
     if (s.flags.sawtrain && s.day % 3 === 0) lines.push('At 03:00 the loudspeakers chimed. There is no power to the loudspeakers.');
-    if (hurtNight && s.flags.sick) { s.hp = ST.hpCap(s) * 0.85; s.en = 80; lines.push('You woke in the Sick Bay, washed and bandaged.'); } RD.dawn(lines); HM.dawn(lines, hurtNight); CAR.dawn(lines);
+    if (hurtNight && s.flags.sick) { s.hp = ST.hpCap(s) * 0.85; s.en = 80; lines.push('You woke in the Sick Bay, washed and bandaged.'); } RD.dawn(lines); REP.dawn(lines); HM.dawn(lines, hurtNight); CAR.dawn(lines);
     s.map = 'home'; enter('home', 'bed'); if (s.flags.gift) { drop(s.flags.gift[0], s.flags.gift[1], 20.6 * T, 19.6 * T); s.flags.gift = 0; } ST.save({ ...s, x: G.p.x, y: G.p.y });
     G.ui.summary(`Day ${s.day}`, lines, () => { G.fadeTo = 0; G.paused = false; });
   };
@@ -262,7 +266,7 @@ function interactables() {
   for (const q of G.props) {
     const u = q.def.use; if (!u || u === 'mine') continue; if (u === 'car') { out.push(...CAR.near(px, py, 13)); continue; } const r = q.def.solid, dx = r ? Math.max(q.x + r[0] - px, 0, px - q.x - r[0] - r[2]) : Math.abs(px - q.x), dy = r ? Math.max(q.y + r[1] - py, 0, py - q.y) : Math.abs(py - q.y + 3); let d = Math.hypot(dx, dy), label = '', reach = 13;
     if (u === 'crate') { if (q.deco) continue; label = q.loot && !ms.store[q.id] ? 'Search crate' : 'Open crate'; } else if (u === 'loot') { if (q.deco || (ms.looted[q.id] && S().day - ms.looted[q.id] < 6)) continue; label = q.p === 'corpse' ? 'Search body' : 'Search ' + ({ ammobox: 'ammunition box', shelf: 'shelf', locker: 'locker', suitcase: 'suitcase' }[q.p] || ''); reach = 15; }
-    else if (HM_USE[u]) { label = HM_USE[u](q); reach = 16; } else if (u === 'jack') label = S().car.ok ? 'Work on the handcar' : 'The tool board'; else if (u === 'wreck') { label = 'Take the axle'; reach = 16; } else if (u === 'chalk') label = 'Read the caravan board'; else if (u === 'bench') label = 'Use workbench'; else if (u === 'stove') label = 'Cook'; else if (u === 'bed') { d = dist(px, py, q.x - 22, q.y); reach = 20; label = 'Sleep until morning'; } else if (u === 'gate') label = 'Open the gate'; else if (u === 'exit') label = 'Go through: ' + q.label;
+    else if (HM_USE[u]) { label = HM_USE[u](q); reach = 16; } else if (u === 'jack') label = S().car.ok ? 'Work on the handcar' : 'The tool board'; else if (u === 'wreck') { label = 'Take the axle'; reach = 16; } else if (u === 'chalk') label = 'Read the caravan board'; else if (u === 'fish') label = 'Fish here'; else if (u === 'listen') { label = 'Knock on the door'; reach = 16; } else if (u === 'bell') label = 'Ring the bell'; else if (u === 'bench') label = 'Use workbench'; else if (u === 'stove') label = 'Cook'; else if (u === 'bed') { d = dist(px, py, q.x - 22, q.y); reach = 20; label = 'Sleep until morning'; } else if (u === 'gate') label = 'Open the gate'; else if (u === 'exit') label = 'Go through: ' + q.label;
     else if (u === 'radio') label = q.tape ? (S().flags.tape ? '' : 'Take the cassette') : 'Radio'; else if (u === 'board') label = 'Read the notice board'; else if (u === 'pick') { label = 'Gather ' + ({ puffs: 'pale caps', glows: 'glowcaps', worms: 'wormwood' })[q.p]; reach = 15; } else if (u === 'machine') label = { dieselgen: q.fuel ? 'Diesel generator (running)' : 'Fill with fuel', purifier: 'Water purifier', fan: 'Ventilation fan', pedalgen: 'Pedal generator', growlamp: 'Grow lamp', samovar: G.map.id === 'home' && S().min >= 1080 && S().h.sat !== S().day ? 'Sit down for the evening' : 'Samovar', still: q.job === 2 ? 'Collect the spirit' : 'Still', rack: q.job === 2 ? 'Collect the dried caps' : 'Drying rack', press: q.job === 2 ? 'Collect the reloads' : 'Cartridge press', drip: 'Drip pipe', pigpen: 'Marshal the pig', flood: 'Searchlight' }[q.p] || '';
     if (label) out.push([d, reach, { q, label, x: q.x, y: q.y - q.art[0].height - 4 }]);
   }
@@ -273,17 +277,19 @@ function interact(o) {
   const s = S(), ms = mapState(G.map.id); if (o.ride) { CAR.off(); return; } if (o.heal) { RD.heal(o.heal); return; }
   if (o.n) { const n = o.n, dx = G.p.x - n.x, dy = G.p.y - n.y; n.face = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; n.t = 4; G.ui.talk(n.id); return; }
   if (o.soil) { harvest(o.soil, o.tx, o.ty); return; } const q = o.q, u = q.def.use;
-  if (u === 'car') CAR.use(o); else if (u === 'jack') CAR.work(); else if (u === 'wreck') CAR.loot(q); else if (u === 'chalk') { if (s.flags.marfa) RD.board(); else G.ui.talk('marfa'); } else if (u === 'pantry') HM.pantry(); else if (u === 'plate') HM.plate(); else if (u === 'names') HM.names(); else if (u === 'gramo' || (u === 'machine' && q.p === 'samovar' && G.map.id === 'home')) { if (u === 'gramo') HM.machine(q); else HM.samovar(); }
+  if (u === 'car') CAR.use(o); else if (u === 'jack') CAR.work(); else if (u === 'wreck') CAR.loot(q); else if (u === 'chalk') { if (s.flags.marfa) RD.board(); else G.ui.talk('marfa'); } else if (u === 'fish') PLC.cast(q); else if (u === 'listen') PLC.listen(q); else if (u === 'bell') PLC.ring(); else if (u === 'pantry') HM.pantry(); else if (u === 'plate') HM.plate(); else if (u === 'names') HM.names(); else if (u === 'gramo' || (u === 'machine' && q.p === 'samovar' && G.map.id === 'home')) { if (u === 'gramo') HM.machine(q); else HM.samovar(); }
   else if (u === 'crate') { if (!ms.store[q.id]) { const fill = q.store || (q.loot ? rollLoot(q.loot).filter(([id]) => id !== 'caps' && id !== 'round') : []); ms.store[q.id] = Array(18).fill(null); fill.forEach(([id, n], i) => (ms.store[q.id][i] = { id, n })); } sfx.click(); G.ui.openCrate(ms.store[q.id]); }
   else if (u === 'loot') { ms.looted[q.id] = s.day; sfx.click(); const l = rollLoot(q.loot || q.p); if (q.always && !s.flags['al_' + q.id]) { s.flags['al_' + q.id] = 1; l.push([q.always, 1]); } if (!l.length) G.toast('Empty'); for (const [id, n] of l) { if (id === 'caps') { s.caps += n; G.toast(n + ' caps', 'cap'); sfx.coin(); } else if (id === 'round') { s.rounds += n; G.toast(n + ' clean round' + (n > 1 ? 's' : ''), 'round'); sfx.coin(); } else G.give(id, n); } q.open = 1; G.xp(3); }
   else if (u === 'bench') G.ui.open('craft', 'bench'); else if (u === 'stove') G.ui.open('craft', 'stove');
   else if (u === 'bed' && G.raid) G.toast('Not now!'); else if (u === 'bed' && HM.tonight() && s.min < 1260) G.ui.ask('They come tonight', 'You can lie down for a while. Yegor will ring the bell.', [['Rest until the bell', () => { s.min = Math.max(s.min, 1195); s.en = Math.min(100, s.en + 45); s.hp = Math.min(ST.hpCap(s), s.hp + 40); }], ['Stay up', null]]);
   else if (u === 'bed') G.ui.ask('Sleep until morning?', 'Crops grow, the tank fills, and the game saves.', [['Sleep', () => sleep()], ['Stay up', null]]);
+  else if (u === 'gate' && q.flag) G.ui.talk('arkady');
   else if (u === 'gate') { if (!s.flags.armed) { G.ui.talk('yegor'); return; } s.flags.gate = 1; sfx.gate(); G.shake = 4; removeProp(q); G.toast('The gate grinds open. The tunnel breathes in.'); G.quest('road'); }
   else if (u === 'exit') { sfx.clang(); travel(q.to, q.at); }
   else if (u === 'pick') { removeProp(q); ms.gone[q.id] = s.day; const c = CROPS[q.def.drop]; for (let i = 0; i < irange(1, c.n[1]); i++) drop(c.give, 1, q.x, q.y); if (Math.random() < 0.6) drop({ pale: 's_pale', glowcap: 's_glow', wormwood: 's_worm' }[c.give], irange(1, 2), q.x, q.y); sfx.pop(); G.xp(4); }
   else if (u === 'radio') { if (q.tape) { s.flags.tape = 1; G.give('tape', 1); G.quest('dawn'); G.toast('The tape is still warm.'); } else if (G.count('tape') && !s.flags.played) G.ui.tape(); else if (G.map.id === 'home') HM.radio(); else G.ui.ask('Radio', 'Static. Then, for a second, something that is almost a tune. It has a cassette deck.', [['Turn it off', null]]); }
-  else if (u === 'board') G.ui.ask('Notice board', G.map.id === 'home' ? homeBoard() : 'TRUCE until the lamps go out.\n\nWANTED: rat tails. Clean ones.\n\nThe Blue Line caravan is late. The Blue Line caravan is later. (Someone has crossed this out.)', [['Step back', null]]);
+  else if (u === 'board' && G.map.id !== 'home') REP.board({ market: 'amber', rybachya: 'blue', kuzn: 'rust' }[G.map.id]);
+  else if (u === 'board') G.ui.ask('Notice board', homeBoard(), [['Step back', null]]);
   else if (u === 'machine' && G.map.id === 'home' && HM.machine(q)) return;
   else if (u === 'machine') { const st = G.station(), rec = ms.placed.find(m => m.id === q.id); if (q.p === 'dieselgen' && rec && !rec.fuel) { if (ST.remove(s, 'fuel', 1)) { rec.fuel = q.fuel = 1; sfx.build(); G.toast('The generator coughs and catches'); } else { G.toast('You have no Fuel Can', 'fuel'); sfx.no(); } return; } const on = q.fixed || st.run.has(q.id); G.ui.ask(ITEMS['m_' + q.p]?.n || 'Machine', `${ITEMS['m_' + q.p]?.d || ''}\n\n${q.p === 'rug' || q.p === 'samovar' || q.p === 'drip' ? '' : on ? 'It is running.' : 'It stands still. There is not enough power.'}`, [['Leave it', null]]); }
 }
@@ -294,22 +300,22 @@ function homeBoard() { const s = S(), h = s.h, o = ['WATER IS COUNTED. SO ARE YO
 export function update(dt) {
   G.time += dt; if (G.fade !== G.fadeTo) { const d = dt * 2.6; G.fade = Math.abs(G.fadeTo - G.fade) < d ? G.fadeTo : G.fade + Math.sign(G.fadeTo - G.fade) * d; if (G.fade === 1 && G.onFade) { const f = G.onFade; G.onFade = null; f(); } }
   if (!G.map) return; G.shake = Math.max(0, G.shake - dt * 14); G.hurt = Math.max(0, G.hurt - dt * 2.2); effects(dt); if (G.title) { npcs(dt); return; } if (G.paused || G.dead) return;
-  const s = S(), p = G.p; clock(dt); player(dt); npcs(dt); updateFlow(dt); for (const f of [...G.foes]) foe(f, dt); if (G.map.train) night(dt); if (G.map.id === 'home') HM.tick(dt); RD.tick(dt); radiation(dt); reveal(dt);
+  const s = S(), p = G.p; clock(dt); player(dt); npcs(dt); updateFlow(dt); for (const f of [...G.foes]) foe(f, dt); if (G.map.train) night(dt); if (G.map.id === 'home') HM.tick(dt); RD.tick(dt); PLC.tick(dt); radiation(dt); reveal(dt);
   for (const k in s.buffs) { s.buffs[k] -= dt; if (s.buffs[k] <= 0) delete s.buffs[k]; } if (s.buffs.warm) s.en = Math.min(100, s.en + dt * 0.35); const cap = ST.hpCap(s); if (s.hp > cap) s.hp = cap; else if (G.map.safe && !G.raid && s.rad < 60) s.hp = Math.min(cap, s.hp + dt * 0.4);
   for (const d of [...G.drops]) { d.t += dt; d.vz -= 180 * dt; d.z += d.vz * dt; if (d.z < 0) { d.z = 0; d.vz = 0; } const r = dist(d.x, d.y, p.x, p.y); if (d.t > 0.45 && r < 34) { const a = Math.atan2(p.y - d.y, p.x - d.x), v = 150 * dt; d.x += Math.cos(a) * v; d.y += Math.sin(a) * v; if (r < 8) { if (d.id === 'caps') { s.caps += d.n; G.toast(d.n + ' caps', 'cap'); sfx.coin(); } else if (d.id === 'round') { s.rounds += d.n; G.toast(d.n + ' clean rounds', 'round'); sfx.coin(); } else { const left = ST.add(s, d.id, d.n, d.inst); if (left === d.n) { d.t = -2; if (!d.told) { d.told = 1; G.toast('Your pockets are full'); } continue; } G.toast(`${d.n - left > 1 ? d.n - left + ' ' : ''}${ITEMS[d.id].n}`, d.id); sfx.pick(); if (left) { d.n = left; continue; } } G.drops.splice(G.drops.indexOf(d), 1); } } }
   const ex = p.ride ? p.x - 9 + Math.sign(s.car.v || 0) * 31 : p.x;
-  for (const e of G.map.exits) if (ex > e.x && ex < e.x + e.w && p.y > e.y && p.y < e.y + e.h) { if (G.map.id === 'road' && !RD.leave(e)) { p.x = e.x > 99 ? e.x - 8 : e.x + e.w + 10; return; } if (G.raid) { p.x = e.x - 6; G.toast('Not now. They need you here.'); return; } if (e.to === 'line4' && G.map.id === 'home') sfx.gate(); travel(e.to, e.at); return; }
+  for (const e of G.map.exits) if (ex > e.x && ex < e.x + e.w && p.y > e.y && p.y < e.y + e.h) { if (G.map.id === 'road' && !RD.leave(e)) { p.x = e.x > 99 ? e.x - 8 : e.x + e.w + 10; return; } if (e.fork) { PLC.fork(e); return; } if (G.raid) { p.x = e.x - 6; G.toast('Not now. They need you here.'); return; } if (e.to === 'line4' && G.map.id === 'home') sfx.gate(); travel(e.to, e.at); return; }
   G.qt = (G.qt || 0) - dt; if (G.qt <= 0) { G.qt = 0.6; for (const id in QUESTS) if (s.q[id] === 1 && !QUESTS[id].manual && QUESTS[id].steps(G).every(([, a, b]) => a >= b)) G.finish(id); }
   G.sv = (G.sv || 30) - dt; if (G.sv <= 0) { G.sv = 30; persist(); }
 }
 function clock(dt) { const s = S(), b = s.min; s.min += dt * 1.45; if (b < 1440 && s.min >= 1440) G.toast('Midnight. The gate closes at two.'); if (s.min >= 1560 && !G.raid) { s.min = 1559; if (G.map.id === 'home') G.ui.summary('You fell asleep on your feet', ['Someone put a coat over you.'], () => sleep()); else { const l = Math.floor(s.caps * 0.15); s.caps -= l; G.ui.summary('Two in the morning', ['You sat down for a moment by the rails.', `A caravan carried you home. They charged ${l} caps for it.`], () => sleep(1)); } } }
 
 function player(dt) {
-  const p = G.p, s = S(), it = inHand(); p.cd -= dt; p.inv -= dt; p.hit -= dt; p.kick -= dt;
+  const p = G.p, s = S(), it = inHand(); p.cd -= dt; p.inv -= dt; p.hit -= dt; p.kick -= dt; if (G.fish && PLC.fishing(dt)) return;
   for (let i = 0; i < 9; i++) if (hit('Digit' + (i + 1))) { s.hot = i; p.reload = 0; sfx.ui(); } if (G.wheel) { s.hot = (s.hot + G.wheel + 9) % 9; G.wheel = 0; p.reload = 0; sfx.ui(); }
   if (hit('KeyF')) { s.flash = s.flash ? 0 : 1; sfx.click(); } if (hit('KeyG')) toggleMask(); if (hit('KeyR')) reload(); if (hit('KeyB')) { if (!s.rounds) G.toast('You have no clean rounds'); else { s.burn = s.burn ? 0 : 1; sfx.reload(); G.toast(s.burn ? 'Firing clean rounds: 2.3x damage, one round a shot' : 'Back to reloads', s.burn ? 'round' : 'rev'); } }
   const run = (input.keys.has('ShiftLeft') || input.keys.has('ShiftRight') || G.runLock) && s.en > 0, sneak = input.keys.has('ControlLeft') || input.keys.has('KeyC') || (input.stick && Math.hypot(input.mx, input.my) < 0.55);
-  const m = Math.hypot(input.mx, input.my), wet = matAt(p.x, p.y - 2), inWater = wet === M.WATER || wet === M.SLUDGE; let v = sneak ? 40 : run ? 122 : 80; if (inWater) v *= 0.62; if (s.en <= 0) v *= 0.65; if (p.act) v *= it && it.t === 'melee' ? 0.6 : 0.15; if (input.stick && m > 0.05) { v /= m; }
+  const m = Math.hypot(input.mx, input.my), wet = matAt(p.x, p.y - 2), inWater = wet === M.WATER || wet === M.SLUDGE; let v = sneak ? 40 : run ? 122 : 80; if (inWater) v *= 0.62; if (s.en <= 0) v *= 0.65; if (s.body) v *= ITEMS[s.body.id].slow || 1; if (p.act) v *= it && it.t === 'melee' ? 0.6 : 0.15; if (input.stick && m > 0.05) { v /= m; }
   p.moving = m > 0.05; p.inWater = inWater && !p.ride; p.sneak = sneak;
   if (p.ride) CAR.drive(dt); else if (p.moving) { move(p, input.mx * v * dt, input.my * v * dt); if (run && !sneak) s.en = Math.max(0, s.en - dt * 1.3); const o = p.fr; p.fr += dt * (v / 11.5); if ((o | 0) % 2 === 0 && (p.fr | 0) % 2 === 1) { if (!sneak) sfx.step(inWater); let n = sneak ? 14 : run ? 120 : 52; if (inWater) n *= 1.5; if (s.perks.soles) n *= 0.5; noise(p.x, p.y, n); if (inWater) burst(p.x, p.y, 1, 3, ['#58b096', '#2f7672'], 25); } } else p.fr = 0;
   if (Math.abs(p.kx) + Math.abs(p.ky) > 4) { move(p, p.kx * dt, p.ky * dt); p.kx *= 1 - dt * 9; p.ky *= 1 - dt * 9; }
@@ -360,7 +366,7 @@ function bandit(f, dt, d, go, wander) {
   else if (f.raid) { const a = chaseDir(f, G.p.x, G.p.y); go(a, f.v * (f.slow > 0 ? 0.4 : 1)); face(a); f.aimT = 0; }
   else { if (f.t <= 0) { f.st = 'idle'; bark(f, pick(BARKS.lost)); f.hx = f.x; f.hy = f.y; return; } if (dist(f.x, f.y, f.tx, f.ty) > 12) { const a = dist(f.tx, f.ty, p.x, p.y) < 90 ? chaseDir(f, f.tx, f.ty) : Math.atan2(f.ty - f.y, f.tx - f.x); go(a, f.v); face(a); } }
 }
-function alert(f) { f.st = 'hunt'; f.t = 6; f.cd = range(0.4, 0.9); bark(f, pick(BARKS.bandit)); for (const o of G.foes) if (o.kind === 'bandit' && o !== f && dist(o.x, o.y, f.x, f.y) < 130 && o.st !== 'hunt') { o.st = 'look'; o.tx = G.p.x; o.ty = G.p.y; o.t = 6; } }
+function alert(f) { f.st = 'hunt'; f.t = 6; f.cd = range(0.4, 0.9); if (MEM.recognised(f)) f.cd += 1.8; else bark(f, pick(BARKS.bandit)); for (const o of G.foes) if (o.kind === 'bandit' && o !== f && dist(o.x, o.y, f.x, f.y) < 130 && o.st !== 'hunt') { o.st = 'look'; o.tx = G.p.x; o.ty = G.p.y; o.t = 6; } }
 function vod(f, dt, d) {
   const p = G.p, swim = (a, v) => { for (const o of [0, 0.7, -0.7, 1.4, -1.4]) { const x = f.x + Math.cos(a + o) * v * dt, y = f.y + Math.sin(a + o) * v * dt; if (matAt(x, y) === M.WATER && matAt(x + 10, y) === M.WATER && matAt(x - 10, y) === M.WATER) { f.x = x; f.y = y; return; } } };
   f.fr += dt * 3; if (f.st === 'hunt') f.st = f.last || 'up';
@@ -387,7 +393,7 @@ function stopped(b) { // sandbags and people in the way of a raider's bullet
 function effects(dt) {
   for (const a of ['parts', 'floats', 'flashes']) G[a] = G[a].filter(q => (q.life ?? q.t) > 0); for (const q of G.parts) { q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.vz -= q.g * dt; if (q.z < 0) { q.z = 0; q.vz *= -0.3; q.vx *= 0.5; q.vy *= 0.5; } } for (const q of G.floats) { q.life -= dt; q.y -= dt * 16; } for (const q of G.flashes) q.t -= dt; for (const q of G.props) { if (q.jolt > 0) q.jolt -= dt; q.fr += dt; }
   if (G.paused) return; const w = G.world;
-  for (const b of [...G.shots]) { b.life -= dt; const n = 4, k = (b.v * dt) / n; let dead = b.life <= 0; for (let i = 0; i < n && !dead; i++) { b.x += Math.cos(b.a) * k; b.y += Math.sin(b.a) * k; const X = b.x | 0, Y = b.y | 0; if (X < 0 || Y < 0 || X >= w.w || Y >= w.h || w.occ[Y * w.w + X] || (w.solid[Y * w.w + X] === 2 && (Y < 14 || w.solid[(Y - 13) * w.w + X]))) { dead = 1; burst(b.x, b.y, 9, 4, ['#ffe7a6', '#707c84'], 40); break; } if (b.me) { for (const f of G.foes) if (!f.hidden && Math.abs(b.x - f.x) < f.r && Math.abs(b.y - 9 - (f.y - f.h * 0.6)) < f.r + 4) { hurtFoe(f, b.dmg * range(0.9, 1.1), b.a, 45, b.gold); sfx.hit(); dead = 1; break; } } else if ((G.raid || G.trek) && (RD.soak(b) || stopped(b))) { dead = 1; } else if (Math.abs(b.x - G.p.x) < 6 && Math.abs(b.y - G.p.y) < 9 && G.p.inv <= 0) { if (!(G.p.ride && CAR.shield(b))) hurt(b.dmg, b.a, 60, 'Shot dead over a pair of boots.'); dead = 1; } } if (dead) G.shots.splice(G.shots.indexOf(b), 1); }
+  for (const b of [...G.shots]) { b.life -= dt; const n = 4, k = (b.v * dt) / n; let dead = b.life <= 0; for (let i = 0; i < n && !dead; i++) { b.x += Math.cos(b.a) * k; b.y += Math.sin(b.a) * k; const X = b.x | 0, Y = b.y | 0; if (X < 0 || Y < 0 || X >= w.w || Y >= w.h || w.occ[Y * w.w + X] || (w.solid[Y * w.w + X] === 2 && (Y < 14 || w.solid[(Y - 13) * w.w + X]))) { dead = 1; burst(b.x, b.y, 9, 4, ['#ffe7a6', '#707c84'], 40); break; } if (b.me) { for (const f of G.foes) if (!f.hidden && Math.abs(b.x - f.x) < f.r && Math.abs(b.y - 9 - (f.y - f.h * 0.6)) < f.r + 4) { hurtFoe(f, b.dmg * range(0.9, 1.1), b.a, 45, b.gold, b.w); sfx.hit(); dead = 1; break; } } else if ((G.raid || G.trek) && (RD.soak(b) || stopped(b))) { dead = 1; } else if (Math.abs(b.x - G.p.x) < 6 && Math.abs(b.y - G.p.y) < 9 && G.p.inv <= 0) { if (!(G.p.ride && CAR.shield(b))) hurt(b.dmg, b.a, 60, 'Shot dead over a pair of boots.'); dead = 1; } } if (dead) G.shots.splice(G.shots.indexOf(b), 1); }
   for (const g of [...G.globs]) { g.t -= dt; g.x += g.vx * dt; g.y += g.vy * dt; g.z += g.vz * dt; g.vz -= 180 * dt; if (g.t <= 0 || g.z < 0) { G.globs.splice(G.globs.indexOf(g), 1); burst(g.x, g.y, 2, 9, ['#a5d852', '#5f8f34', '#e2f98a'], 60); sfx.splash(); flash(g.x, g.y, 44, '#a5d852', 0.6, 0.25); if (dist(g.x, g.y, G.p.x, G.p.y) < 17) { hurt(11, Math.atan2(g.vy, g.vx), 80, 'The Old Man of the Water kept you a while.'); S().rad = Math.min(100, S().rad + 3); } } }
 }
 export { mapState, SHOPS, PERKS };

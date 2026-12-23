@@ -9,13 +9,14 @@ import { G, addProp, removeProp, bark, burst, drop, free, noise, sees, spawnFoe,
 import { sfx } from './audio.js';
 import * as HM from './home.js';
 import * as CAR from './car.js';
+import * as REP from './repute.js';
 
 const S = () => G.S, R = () => G.S.road, bye = ['Leave', null], many = HM.many, KEYS = Object.keys(ROUTES);
 const goods = (l, k = 1) => l.map(([id, n]) => [id, Math.max(1, Math.round(n * k))]);
 
 // ---------- the roads and what they cost ----------
 export function news(k, day = S().day) { const i = KEYS.indexOf(k), h = hash2(day, i, 77); return h < 0.22 ? { a: 0.14, t: NEWS.bad[(h * 13) % 3 | 0] } : h > 0.78 ? { a: -0.08, t: NEWS.good[(h * 13) % 3 | 0] } : { a: 0, t: '' }; }
-const riskOf = (k, esc) => clamp((ROUTES[k].risk + news(k).a) * (esc ? 0.65 : 1), 0.04, 0.9), pct = r => Math.round(r * 100) + '%', limit = () => LIMIT[Math.min(LIMIT.length - 1, R().wins)];
+const riskOf = (k, esc) => clamp((ROUTES[k].risk + news(k).a + REP.risk(k)) * (esc ? 0.65 : 1), 0.04, 0.9), pct = r => Math.round(r * 100) + '%', limit = () => LIMIT[Math.min(LIMIT.length - 1, R().wins)];
 const out = k => R().vans.find(v => v.id === k), candidates = () => HM.folk().filter(f => !FOLK[f.id].kid && !f.away);
 export function board(far) { // Marfa's chalk board: choose a road
   const r = R(), s = S(); if (r.esc && !candidates().some(f => f.id === r.esc)) r.esc = null;
@@ -39,7 +40,7 @@ export function dawn(lines) {
     const d = ROUTES[v.id]; if (s.day < v.back) { if (s.h.mast && s.day === v.start + Math.ceil(d.days / 2) && d.days > 2) lines.push(`Through the static: the caravan on the ${d.n.replace('The ', '')} has passed ${d.via[(d.via.length - 1) >> 1]}.`); continue; }
     r.vans.splice(r.vans.indexOf(v), 1); let how = Math.random() >= v.risk ? 'ok' : Math.random() < 0.6 ? 'half' : 'lost'; if (how === 'lost' && r.sent < 2) how = 'half'; const k = (how === 'ok' ? 1 : how === 'half' ? 0.5 : 0) * v.cargo * (HM.workers('trade').length ? 1.1 : 1), pay = Math.round(v.stake * d.pay * k), who = v.esc && HM.who(v.esc); if (who) who.away = 0; let t = `${d.n}: the caravan ${pick(TALES[how])}`;
     if (how === 'lost') { r.lost++; t += ` Your ${v.stake} rounds are gone.`; HM.stow('wood', 3); } else { const g = goods(d.goods, how === 'ok' ? 1 : 0.5); for (const [id, n] of g) HM.stow(id, n); s.rounds += pay; r.wins++; G.xp(12 + d.days * 6); t += ` ${pay} clean rounds for your ${v.stake}, and in the crate: ${g.map(([id, n]) => `${n} ${ITEMS[id].n}`).join(', ')}.`; HM.mood(1); }
-    lines.push(t); if (how === 'ok' && d.gift && !r.gifts[v.id]) { r.gifts[v.id] = 1; HM.stow(d.gift, 1); lines.push(`Marfa has sent something extra with them: ${ITEMS[d.gift].n}.`); }
+    REP.van(v.id, how); lines.push(t); if (how === 'ok' && d.gift && !r.gifts[v.id]) { r.gifts[v.id] = 1; HM.stow(d.gift, 1); lines.push(`Marfa has sent something extra with them: ${ITEMS[d.gift].n}.`); }
     if (who) { if (how === 'lost' && Math.random() < 0.4) { HM.bury(v.esc, `${d.n}, day ${s.day}.`); lines.push(`${FOLK[v.esc].n} was with them. The name is on the wall.`); HM.mood(-8); } else lines.push(`${HM.first(v.esc)} is home again${how === 'ok' ? '' : ', on foot, and sleeps until noon'}.`); }
     if (how !== 'lost' && s.q.oboz === 1) G.finish('oboz');
   }

@@ -51,10 +51,10 @@ export const PEOPLE = {
 // [item, how many per purchase, times you may buy it each day]
 export const SHOPS = {
   zoya: { n: "Zoya's shelf", sell: [['s_pale', 5, 4], ['s_onion', 4, 3], ['s_potato', 3, 3], ['s_beet', 4, 3], ['s_glow', 3, 2], ['tea', 1, 2]], cut: 0.55 },
-  gleb: { n: 'The Scale', sell: [['scrap', 5, 6], ['wire', 3, 4], ['wood', 5, 4], ['cloth', 5, 4], ['glass', 4, 3], ['elec', 1, 4], ['fuel', 1, 3], ['bottle', 5, 2], ['filter', 1, 3], ['m_growlamp', 1, 1], ['m_flood', 1, 1]], cut: 0.7 },
-  faina: { n: "Faina's blessing", sell: [['rev', 10, 8], ['shell', 6, 6], ['powder', 5, 4], ['truba', 1, 1], ['tarakan', 1, 1], ['grip', 1, 1], ['barrel_long', 1, 1], ['silencer', 1, 1], ['coat', 1, 1]], cut: 0.6 },
-  seed: { n: "Tamara's sacks", sell: [['s_potato', 4, 5], ['s_worm', 2, 3], ['s_glow', 3, 4], ['s_pale', 6, 4], ['s_beet', 5, 4], ['onion', 2, 3], ['bakedpot', 1, 3], ['stew', 1, 2], ['tushonka', 1, 3]], cut: 0.65 },
-  osip: { n: 'Dispensary', sell: [['bandage', 1, 5], ['wtea', 1, 4], ['filter', 1, 4], ['chem', 3, 4], ['spirit', 1, 4], ['gasmask', 1, 1]], cut: 0.55 },
+  gleb: { n: 'The Scale', sell: [['scrap', 5, 6], ['wire', 3, 4], ['wood', 5, 4], ['cloth', 5, 4], ['glass', 4, 3], ['elec', 1, 4], ['fuel', 1, 3], ['bottle', 5, 2], ['filter', 1, 3], ['m_growlamp', 1, 1], ['m_flood', 1, 1], ['elec', 3, 1, 12], ['m_dieselgen', 1, 1, 40]], cut: 0.7, f: 'amber', likes: { smoked: 1.5, eel: 1.6, carp: 1.4 } },
+  faina: { n: "Faina's blessing", sell: [['rev', 10, 8], ['shell', 6, 6], ['powder', 5, 4], ['truba', 1, 1], ['tarakan', 1, 1], ['grip', 1, 1], ['barrel_long', 1, 1], ['silencer', 1, 1], ['coat', 1, 1], ['drum', 1, 1, 12], ['rig', 1, 1, 40]], cut: 0.6, f: 'amber' },
+  seed: { n: "Tamara's sacks", sell: [['s_potato', 4, 5], ['s_worm', 2, 3], ['s_glow', 3, 4], ['s_pale', 6, 4], ['s_beet', 5, 4], ['onion', 2, 3], ['bakedpot', 1, 3], ['stew', 1, 2], ['tushonka', 1, 3], ['pork', 1, 2, 12]], cut: 0.65, f: 'amber', likes: { smoked: 1.4 } },
+  osip: { n: 'Dispensary', sell: [['bandage', 1, 5], ['wtea', 1, 4], ['filter', 1, 4], ['chem', 3, 4], ['spirit', 1, 4], ['gasmask', 1, 1], ['wormwood', 3, 2, 12]], cut: 0.55, f: 'amber' },
 };
 
 export const QUESTS = {

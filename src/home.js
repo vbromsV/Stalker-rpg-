@@ -1,6 +1,8 @@
 // Life at the station: who lives there, what they do, what they decide, who comes to the gate and who comes over it.
 import { T, dist, range, irange, pick, clamp, hash2, angDiff } from './util.js';
 import { ITEMS, RECIPES } from './data/items.js';
+import { LINE } from './data/places.js';
+import * as REP from './repute.js';
 import { PEOPLE, SHOPS } from './data/people.js';
 import { FOLK, CORE, JOBS, COUNCIL, HEARD, AIRWAVES, NAMES, ROOMS, PEDLAR } from './data/residents.js';
 import { LOOKS } from './maps.js';
@@ -206,7 +208,7 @@ function stock() { const d = S().day, sh = SHOPS.dyoma; if (!H().pedlar) return;
 const raidOn = () => !H().calm && S().flags.gate && settled().length > 0;
 function raidDawn(lines, w) {
   const s = S(), h = H(), r = h.raid; if (!raidOn()) { if (r) { h.raid = null; if (s.q.siege === 1) s.q.siege = 0; } h.next = Math.max(h.next, s.day + 6); return; }
-  if (!r && s.day >= h.next - 3) { const n = clamp(3 + Math.floor(h.raids * 1.4) + Math.max(-1, Math.round(w.raid / 2)) + (h.done.hunt === 1 ? 2 : 0) - (h.done.key ? 1 : 0), 3, 11); h.raid = { day: s.day + 3, n }; if (h.done.hunt === 1) h.done.hunt = 2; lines.push(pick(['A boot hangs from the gate this morning, cut in half. Yegor knows what it means. They come in three days.', 'Somebody has painted a line across the rails, and a number: three.', 'A boy came to the gate, said "three days", and ran.'])); s.q.siege = 0; G.quest('siege'); }
+  if (!r && s.day >= h.next - 3) { const n = clamp(3 + Math.floor(h.raids * 1.4) + Math.max(-1, Math.round(w.raid / 2)) + (h.done.hunt === 1 ? 2 : 0) - (h.done.key ? 1 : 0), 3, 11); h.raid = { day: s.day + 3, n }; const pals = REP.friends().slice(0, Math.max(0, Math.min(2, n - 2))); h.raid.n -= pals.length; for (const f of pals) lines.push(`${LINE[f].n} has sent word: some of theirs will walk the tunnel that night. One raider less to count.`); if (h.done.hunt === 1) h.done.hunt = 2; lines.push(pick(['A boot hangs from the gate this morning, cut in half. Yegor knows what it means. They come in three days.', 'Somebody has painted a line across the rails, and a number: three.', 'A boy came to the gate, said "three days", and ran.'])); s.q.siege = 0; G.quest('siege'); }
   else if (r && r.day - s.day === 2) lines.push('Two days until the raiders come. ' + (h.wall.met ? `Something has laid out ${r.n} buttons in a row on your step.` : 'Yegor is counting cartridges.'));
   else if (r && r.day - s.day === 1) lines.push('Tomorrow evening. Nobody says it out loud.'); else if (r && r.day === s.day) lines.push('They come tonight, at nine. Be home.'); else if (r && r.day < s.day) h.raid = null;
 }
@@ -275,7 +277,7 @@ export function wants(id) { const h = H(); if (!h) return false; if (h.gate?.id 
 for (const id in FOLK) { PEOPLE[id] = { n: FOLK[id].n, r: '', talk: () => { PEOPLE[id].r = who(id) ? JOBS[jobOf(who(id))].n : { varvara: 'Does not say where from', fyodor: 'Says nothing else' }[id] || 'From ' + FOLK[id].from; return resident(id); } }; LOOKS[id] = FOLK[id].look; }
 PEOPLE.domo = { n: 'Someone', r: 'Lives in the wall', talk: () => { const r = meetDomo(); G.npcs = G.npcs.filter(n => n.id !== 'domo'); return r; } };
 PEOPLE.dyoma = { n: PEDLAR.n, r: 'Here today', shop: 'dyoma', talk: () => ({ t: pick(PEDLAR.lines), o: [['Open the pack', () => G.shop('dyoma')], bye] }) }; LOOKS.dyoma = PEDLAR.look; SHOPS.dyoma = { n: "The pedlar's pack", sell: null, cut: 0.6 };
-const extend = (id, fn) => { const t = PEOPLE[id].talk; PEOPLE[id].talk = g => { const n = t(g); if (n && n.o[n.o.length - 1]?.[0] === 'Leave') { const x = fn(); if (x) n.o.splice(n.o.length - 1, 0, ...x); } return n; }; };
+export const extend = (id, fn) => { const t = PEOPLE[id].talk; PEOPLE[id].talk = g => { const n = t(g); if (n && n.o[n.o.length - 1]?.[0] === 'Leave') { const x = fn(); if (x) n.o.splice(n.o.length - 1, 0, ...x); } return n; }; };
 { const t = PEOPLE.zoya.talk; PEOPLE.zoya.talk = g => (councilDue() && S().q.soil === 2 ? { t: 'Everybody is here, and nobody agrees. Good. That is how it should be.\n\nShall we begin?', o: [['Open the council', () => { G.ui.close(); council(); return null; }], ['Something else', () => t(g)]] } : t(g)); }
 extend('matvei', () => (S().q.air === 2 ? [['What more can we open here?', () => { G.ui.close(); rooms(); return null; }]] : null));
 extend('yegor', () => { const h = H(), r = h.raid; return r ? [['How do we stand?', () => { const q = strength(); return { t: `${r.day === S().day ? 'Tonight at nine.' : r.day - S().day === 1 ? 'Tomorrow at nine in the evening.' : 'In ' + (r.day - S().day) + ' days, at nine in the evening.'} I count ${r.n} of them.\n\nOn our side: you, ${many(q.guards, 'guard')}${q.law ? ' and two who were given a gun' : ''}. Sandbags: ${q.bags} of 4. Searchlights that have power: ${q.flood} of 2. Traps: ${q.traps} of 6.\n\nThey come through the gate. Put the bags where you want to stand, and point your mind east.`, o: [bye] }; }]] : null; });

@@ -7,6 +7,8 @@ import { input } from './input.js';
 import { sfx } from './audio.js';
 import { slots } from './state.js';
 import * as HM from './home.js';
+import * as REP from './repute.js';
+import { rammed } from './places.js';
 
 const S = () => G.S, C = () => G.S.car, HOME = 49 * T, has = (id, n) => G.ui.have(id) >= n;
 const mark = on => { const q = G.car; if (q && !!q.marked !== !!on) { markProp(q, on ? 1 : 0); q.marked = on; } }; // solid when it stands, not while you ride it
@@ -37,7 +39,7 @@ export function drive(dt) {
   const v = c.v, sp = Math.abs(v), dir = Math.sign(v) || want; if (want && sp > 4) s.en = Math.max(0, s.en - dt * 0.4);
   const o = c.ph || 0; c.ph = o + dt * (want ? 2.4 + sp / 34 : sp / 60); if (((o / Math.PI) | 0) !== ((c.ph / Math.PI) | 0) && sp > 8) { sfx.pump(); noise(c.x, q.y, c.gear ? 90 : 135); } if (((c.x / 88) | 0) !== (((c.x + v * dt) / 88) | 0)) sfx.clack(sp / max);
   if (sp > 1) {
-    const hit = ahead(dir); if (hit) { if (hit.p === 'barricade' && c.plate && sp > 85) { removeProp(hit); (mapState(G.map.id).gone[hit.id] = s.day); smash(hit.x, hit.y, 30); c.v *= 0.6; damage(5); G.xp(10); if (hit.id === 'ambush') c.load && (c.load.hit = 1); } else { if (sp > 60) { smash(c.x + dir * 28, q.y, 10); damage(hit.p === 'barricade' ? 12 : 6); } else if (!(c.blk > G.time)) G.toast('Something is standing on the rails'); c.blk = G.time + 4; c.v = 0; if (!p.ride) return; } }
+    const hit = ahead(dir); if (hit) { if (hit.p === 'barricade' && c.plate && sp > 85) { removeProp(hit); (mapState(G.map.id).gone[hit.id] = s.day); if (hit.id === 'rustbar') rammed(); smash(hit.x, hit.y, 30); c.v *= 0.6; damage(5); G.xp(10); if (hit.id === 'ambush') c.load && (c.load.hit = 1); } else { if (sp > 60) { smash(c.x + dir * 28, q.y, 10); damage(hit.p === 'barricade' ? 12 : 6); } else if (!(c.blk > G.time)) G.toast('Something is standing on the rails'); c.blk = G.time + 4; c.v = 0; if (!p.ride) return; } }
     c.x = clamp(c.x + c.v * dt, tr[0][0] + 14, tr[tr.length - 1][0] - 14); if (c.x <= tr[0][0] + 14 || c.x >= tr[tr.length - 1][0] - 14) c.v = 0; place();
     // whatever stands on the rails
     for (const f of [...G.foes]) if (!f.fly && !f.hidden && !(f.ram > G.time) && Math.abs(f.x - c.x) < 31 && Math.abs(f.y - q.y + 4) < 15 && sp > 45) { f.ram = G.time + 0.6; hurtFoe(f, sp * (c.plate ? 0.32 : 0.19), v > 0 ? -0.4 : 3.5, 260); sfx.hit(); c.v *= c.plate ? 0.9 : 0.72; damage(c.plate ? 1 : 3); if (!p.ride) return; }
@@ -84,7 +86,7 @@ export function freight() { // Marfa's offer
   if (c.load) return { ...back, t: `You already have ${c.load.n} on it. Go home before it gets cold.` }; if (c.job === s.day) return { ...back, t: 'Nothing more today. Tomorrow somebody will have paid for something stupid again.' }; if (c.map !== 'market' || !(c.hp > 0)) return { ...back, t: `I have ${j.n} for Polynnaya, and ${j.pay} rounds for whoever rolls it there. But I do not see a handcar on my track.` };
   return { t: `I have ${j.n}. Paid for, for Polynnaya. ${j.pay} clean rounds when it stands on your platform, today.\n\nPeople have seen it being loaded. I say that so you know.`, o: [['Load it', () => { c.job = s.day; c.load = { n: j.n, pay: j.pay }; sfx.build(); if (!s.q.freight) G.quest('freight'); return { t: 'Do not stop for anybody. Especially not for the ones who lie down on the track.', o: [bye] }; }], ['Not today', null]] };
 }
-function deliver(k, lines) { const c = C(), s = S(), l = c.load, n = Math.ceil(l.pay * k); c.load = null; c.runs++; s.rounds += n; G.xp(k === 1 ? 30 : 10); const t = `Delivered: ${l.n}. ${n} clean rounds.`; if (lines) lines.push(`Yegor rolled the handcar home in the night, with ${l.n} on it. Late freight: ${n} clean rounds.`); else { sfx.coin(); G.toast(t, 'round'); } if (s.q.freight === 1) G.finish('freight'); }
+function deliver(k, lines) { const c = C(), s = S(), l = c.load, n = Math.ceil(l.pay * k); c.load = null; c.runs++; s.rounds += n; G.xp(k === 1 ? 30 : 10); REP.add('amber', 3); REP.did('freight'); const t = `Delivered: ${l.n}. ${n} clean rounds.`; if (lines) lines.push(`Yegor rolled the handcar home in the night, with ${l.n} on it. Late freight: ${n} clean rounds.`); else { sfx.coin(); G.toast(t, 'round'); } if (s.q.freight === 1) G.finish('freight'); }
 function ambush() { // word gets round when a handcar is loaded
   const c = C(), h = hash2(S().day, 9, 13); if (c.load.met) return; c.load.met = 1; if (h > 0.72) return; const tx = h < 0.36 ? 120 : 30, y = trackY(G.map.track, tx * T), n = 2 + ((h * 100) & 1); addProp({ p: 'barricade', x: tx * T, y: y + 12, id: 'ambush' }); for (let i = 0; i < n; i++) spawnFoe('bandit', (tx - 4 + i * 2.6) * T, y + (i & 1 ? 1.6 : -2.4) * T, { sum: 1 });
 }

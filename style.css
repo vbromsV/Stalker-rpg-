@@ -106,3 +106,7 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin-botto
 .roadmap { margin: 0 auto 12px; max-width: 460px; } .roadmap canvas { width: 100%; display: block; border: 3px solid var(--ink); }
 .touch #boss { top: 194px; width: min(300px, 70vw); } @media (max-height: 460px) { .touch #boss { top: 10px; width: 34vw; } }
 @media (max-width: 520px) { .deal:has([data-row2]) { flex-wrap: wrap; justify-content: flex-end; } .deal:has([data-row2]) span { flex: 1 0 calc(100% - 52px); } }
+.meter.mid { position: relative; margin: 6px 0; } .meter.mid::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #6b6750; } .meter.mid b { margin-left: 50%; background: var(--green); } .meter.mid.neg { transform: scaleX(-1); } .meter.mid.neg b { background: var(--red); }
+.far h3 i { display: inline-block; width: 14px; height: 14px; margin-right: 8px; } .heard { list-style: none; padding: 0; margin-top: 6px; font-size: 18px; } .heard small { color: var(--dim); }
+.past { background: var(--bg2); padding: 8px 12px 10px; margin: 10px 0; } .past h4 { margin: 0 0 4px; } .past p { font-size: 18px; } .quirk { display: block; margin: 6px 0; } .quirk dt { color: var(--amber); } .quirk dd { margin: 0 0 4px; text-align: left; }
+#ammo .own { color: var(--amber); display: block; text-align: center; font-size: 17px; line-height: 1; }

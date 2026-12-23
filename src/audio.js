@@ -18,7 +18,7 @@ export function startAudio() {
 }
 export function setSound(on) { audio.on = on; if (ac) master.gain.setTargetAtTime(on ? audio.vol : 0, ac.currentTime, 0.05); }
 export function setScene(tone) {
-  scene = tone; if (!ac) return; const t = ac.currentTime, cosy = tone === 'home' || tone === 'market' || tone === 'title';
+  scene = tone; if (!ac) return; const t = ac.currentTime, cosy = ['home', 'market', 'title', 'quay', 'forge'].includes(tone);
   amb.gain.setTargetAtTime(cosy ? 0.35 : 1, t, 1.2); music.gain.setTargetAtTime(cosy ? 0.5 : 0, t, 1.5);
 }
 let scene = 'title';
@@ -46,6 +46,9 @@ export function tickAudio(dt, rad, now) {
   if (!ac || !audio.on) return;
   if (scene === 'home' || scene === 'title') { nextBar -= dt; if (nextBar <= 0) { const c = CH[(bar * 5 + ((bar / 4) | 0)) % CH.length]; const pat = [[0, 0], [0.42, 1], [0.84, 2], [1.26, 1], [1.68, 2]]; for (const [t, i] of pat) if (i === 0 || Math.random() < 0.82) pluck(SCALE[c[i]], t + Math.random() * 0.02, 0.2 + (i ? 0 : 0.1)); if (Math.random() < 0.4) pluck(SCALE[6 + ((Math.random() * 5) | 0)], 2.1, 0.16); bar++; nextBar = bar % 8 === 0 ? 6.5 : 2.6; } }
   if (scene === 'tunnel' || scene === 'deep') { nextDrip -= dt; if (nextDrip <= 0) { nextDrip = 1.5 + Math.random() * 6; const r = Math.random(); if (r < 0.6) tn({ f: 900 + Math.random() * 900, f2: 500, dur: 0.07, type: 'sine', g: 0.05, wet: 1.6 }); else if (r < 0.85) tn({ f: 90 + Math.random() * 60, f2: 50, dur: 2.2, type: 'sawtooth', g: 0.012, wet: 1.4 }); else nz({ f: 300, f2: 120, dur: 1.4, g: 0.04, q: 3, wet: 1.2, at: 0.4 }); } }
+  // By the water: slow waves against the piles, and somebody who only knows half a song.
+  if (scene === 'quay') { nextBar -= dt; if (nextBar <= 0) { nextBar = 3.4 + Math.random() * 2; nz({ dur: 1.9, f: 420, f2: 200, g: 0.05, q: 0.7, at: 0.8, wet: 0.5 }); const c = CH[bar++ % CH.length]; if (bar % 5) c.slice().reverse().forEach((i, k) => pluck(SCALE[i] / (k ? 1 : 2), k * 0.7 + Math.random() * 0.04, 0.17)); } }
+  if (scene === 'forge') { nextBar -= dt; if (nextBar <= 0) { nextBar = 5 + Math.random() * 6; nz({ dur: 1.6, f: 500, f2: 900, type: 'lowpass', g: 0.07, at: 0.7 }); if (Math.random() < 0.6) for (const f of [55, 82.4]) tn({ dur: 3, f, type: 'sawtooth', g: 0.012, wet: 0.9 }); } }
   // Geiger counter: random clicks, faster with more radiation.
   if (rad > 0.05) { gei -= dt * (1.2 + rad * rad * 3.4 + rad * 5); while (gei <= 0) { gei += -Math.log(1 - Math.random()); nz({ t: Math.random() * dt, dur: 0.012, f: 3600, q: 0.8, g: 0.26, at: 0.0005 }); tn({ dur: 0.006, f: 2200, g: 0.05 }); } }
 }
@@ -91,5 +94,6 @@ export const sfx = {
   squeal: () => { tn({ dur: 0.55, f: 1450, f2: 1180, type: 'sawtooth', g: 0.022, wet: 0.8 }); nz({ dur: 0.5, f: 2900, g: 0.05, q: 5 }); },
   crash: () => { nz({ dur: 0.4, f: 700, f2: 120, type: 'lowpass', g: 0.8, q: 0.4, wet: 0.7 }); for (let i = 0; i < 4; i++) nz({ t: 0.06 + i * 0.07, dur: 0.06, f: 900 + Math.random() * 900, g: 0.2, wet: 0.4 }); sfx.clang(); },
   creak: () => tn({ dur: 0.2, f: 300 + Math.random() * 80, f2: 240, type: 'sawtooth', g: 0.008, wet: 0.5 }),
+  hammer: k => { nz({ dur: 0.16, f: 260, f2: 70, type: 'lowpass', g: 0.7 * k, q: 0.6, wet: 0.7 }); tn({ dur: 0.2, f: 92, f2: 40, type: 'sine', g: 0.5 * k }); for (const f of [610, 1240]) tn({ dur: 0.3, f, type: 'triangle', g: 0.03 * k, wet: 0.8 }); },
   meow: () => tn({ dur: 0.28, f: 620, f2: 440, type: 'triangle', g: 0.07 }),
 };

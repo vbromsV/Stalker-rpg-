@@ -55,10 +55,10 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 13. **Dressin.** Ett eget fordon på rälsen att bygga ut med lampa, last och pansar. *Klart*
 14. **Karavaner att satsa på.** Lägg in kulor, välj väg, följ med som vakt eller vänta hemma och hoppas. *Klart, fem vägar*
 15. **Ytan mot klockan.** Du går upp med tre filter. Det är vackert, ljust och farligt, och varje minut kostar. *S*
-16. **Rykte på varje station.** Hjälper du Gula linjen blir Rostlinjen kallare mot dig. *M*
-17. **Vapen med minne.** Ett vapen du haft länge får ett namn, repor och en egen egenhet. *L*
+16. **Rykte på varje station.** Hjälper du Gula linjen blir Rostlinjen kallare mot dig. *Klart.*
+17. **Vapen med minne.** Ett vapen du haft länge får ett namn, repor och en egen egenhet. *Klart.*
 
-**Näst på tur: två nya platser, 16 och 17.** Då finns det någonstans att åka med dressinen, folk som minns vad du gjort och vapen som blir dina.
+**Näst på tur: 4, 12 och 1.** Folktrons monster, årstider under jorden och ljus som drar åt båda hållen.
 
 ## 3. Linjerna
 
@@ -75,7 +75,7 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 ## 4. Ordning framåt
 
 1. **Hemmet blir levande.** Klart.
-2. **Tunnlarna lever.** Karavaner, resande och dressin är klara. Två nya platser återstår.
+2. **Tunnlarna lever.** Klart: karavaner, resande, dressin, Rybachya (Blå linjen), Kuznechnaya (Rostlinjen), rykte och vapen med minne.
 3. **En hel linje till.** Jag föreslår den blå, för att vatten ändrar hur man rör sig.
 4. **Ytan.**
 5. **Den tysta ringen och Zarya.** Slutet.
@@ -86,6 +86,10 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 
 **Karavanernas siffror.** Väntar du hemma kommer i snitt 10 kulor tillbaka som ungefär 11 på den korta vägen och 15 på den längsta. Följer du med blir risken ungefär en femtedel. Siffrorna kommer från hundratals simulerade resor, inte från riktiga spelare.
 
+**Ryktet.** Varje linje har ett tal från -100 till 100. Under -40 säljer de inget, från 12 visar de bättre varor, från 40 är de vänner: billigare, säkrare karavaner och en man mindre vid varje räd. Gula linjen och Rostlinjen bevakar varandra, men en gentjänst åt den ena kan aldrig ensam göra den andra fientlig.
+
+**Vapnens minne.** Ett vapen får namn och gåva vid 12 poäng, ett lynne vid 40 och rykte vid 100. Vanliga offer ger 1 poäng, svårare ger mer. Ignat på Kuznechnaya kan byta namn och slipa bort ett lynne, men då kommer ett annat.
+
 **Balansen är gissad.** Priser, skada och hur fort saker växer har jag satt på känsla. De behöver justeras när någon har spelat på riktigt.
 
 ## 6. För den som ska köra eller bygga vidare
@@ -93,4 +97,4 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - Ingen installation: öppna mappen med en enkel webbserver (`npm start`) och gå till `http://localhost:8000`.
 - `npm test` spelar igenom de viktigaste delarna i en webbläsare och säger till om något har gått sönder. Kräver Playwright.
 - All grafik, alla ljud och alla kartor ritas av koden i `src/`. Typsnittet är Jersey 15 (fri licens, se `fonts/OFL.txt`).
-- Föremål, recept, priser och perks ligger i `src/data/items.js`. Personer, samtal, butiker och uppdrag ligger i `src/data/people.js`. De som flyttar in, rådets frågor och radion ligger i `src/data/residents.js`, och reglerna för livet hemma i `src/home.js`. Dressinen ligger i `src/car.js`. Karavanernas vägar, risker och resande ligger i `src/data/roads.js`, och reglerna för dem i `src/roads.js`. Kartorna ligger i `src/maps.js`.
+- Föremål, recept, priser och perks ligger i `src/data/items.js`. Personer, samtal, butiker och uppdrag ligger i `src/data/people.js`. Rybachya och Kuznechnaya ligger i `src/places.js`, `src/maps2.js` och `src/data/places.js`, ryktet i `src/repute.js` och vapnens minne i `src/memory.js` och `src/data/memory.js`. De som flyttar in, rådets frågor och radion ligger i `src/data/residents.js`, och reglerna för livet hemma i `src/home.js`. Dressinen ligger i `src/car.js`. Karavanernas vägar, risker och resande ligger i `src/data/roads.js`, och reglerna för dem i `src/roads.js`. Kartorna ligger i `src/maps.js`.
