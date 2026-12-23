@@ -5,7 +5,7 @@ const KEY = 'wormwood-station-1';
 export function newState(trait) {
   const s = {
     v: 1, trait, day: 1, min: 370, map: 'home', x: 24 * 16, y: 21.5 * 16, hp: 100, en: 100, rad: 0, xp: 0, lvl: 1, pts: 0, perks: {}, rounds: 8, caps: 35, burn: 0,
-    inv: Array(36).fill(null), hot: 0, mask: null, body: null, maskOn: 0, filter: 0, flash: 1, buffs: {}, water: 24, q: {}, flags: {}, known: {}, st: { till: 0, plant: 0, water: 0, harvest: 0, kills: 0, craft: 0 }, maps: {}, wind: 0, bought: {}, log: [], h: homeState(), car: carState(), road: roadState(), rep: repState(), trek: null,
+    inv: Array(36).fill(null), hot: 0, mask: null, body: null, maskOn: 0, filter: 0, flash: 1, buffs: {}, water: 24, q: {}, flags: {}, known: {}, st: { till: 0, plant: 0, water: 0, harvest: 0, kills: 0, craft: 0 }, maps: {}, wind: 0, bought: {}, log: [], h: homeState(), car: carState(), road: roadState(), rep: repState(), lore: loreState(), trek: null,
   };
   s.inv[0] = { id: 'shovel', n: 1 }; s.inv[1] = { id: 'can', n: 1 }; s.inv[2] = { id: 'pickaxe', n: 1 }; s.inv[3] = { id: 'pipe', n: 1 }; s.inv[4] = { id: 's_pale', n: 5 }; s.inv[5] = { id: 'tushonka', n: 1 }; s.inv[6] = { id: 'bandage', n: 2 };
   if (trait === 'night') s.hp = 85;
@@ -18,8 +18,10 @@ export const carState = () => ({ ok: 0, map: 'home', x: 49 * 16, v: 0, hp: 100, 
 export const roadState = () => ({ vans: [], sent: 0, wins: 0, lost: 0, gifts: {}, met: {}, esc: null, boot: 0, walked: 0 });
 // What the other lines think of you, what they have heard, and what is still on its way to them.
 export const repState = () => ({ amber: 0, blue: 0, rust: 0, did: [], said: {}, later: [], notes: { day: 0, done: [] }, trade: { day: 0 }, fish: { day: 0, n: 0, all: 0 } });
+// The four nobody believes in: which of them you have met, and how it ended.
+export const loreState = () => ({ told: {}, met: {}, end: {}, heard: {}, nest: [], stole: { day: 0, n: 0 }, picks: { day: 0, n: 0 } });
 export function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }
-export function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (!s || s.v !== 1) return null; s.h = { ...homeState(s.day), ...s.h }; s.car = { ...carState(), ...s.car, v: 0 }; s.road = { ...roadState(), ...s.road }; s.rep = { ...repState(), ...s.rep }; return s; } catch { return null; } }
+export function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (!s || s.v !== 1) return null; s.h = { ...homeState(s.day), ...s.h }; s.car = { ...carState(), ...s.car, v: 0 }; s.road = { ...roadState(), ...s.road }; s.rep = { ...repState(), ...s.rep }; s.lore = { ...loreState(), ...s.lore }; return s; } catch { return null; } }
 export function wipe() { try { localStorage.removeItem(KEY); } catch { /* private browsing */ } }
 
 export const xpFor = l => Math.round(55 * Math.pow(l, 1.45));

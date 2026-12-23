@@ -26,6 +26,12 @@ export const HEARD = {
   bell_warn: { t: 'You warned Rybachya about the bell.', blue: 'There are two of us by the bell at night now. That is because of you. It is dull, but the tea is good.', rust: 'They had men around the bell when we came to look at it. How strange. As if they knew.' },
   bell_sold: { t: 'You talked Rybachya into selling the bell.', blue: 'It is very quiet here at ten in the evening now. You get used to it. That is what we say to the children.', rust: 'Eleven hundred cartridges we got from that bell. The first box went to the wall guard. They were told whose idea it was.' },
   bell_swap: { t: 'You found the Colonel another bell.', blue: 'I heard you gave the Rust Line a bell with no clapper so that we could keep ours. I do not know if that is clever or stupid. I like it.', rust: 'The Colonel tried to ring it. She stood there with a hammer. That is the closest to a joke we have had in years.' },
+  lesh_peace: { t: 'You left bread in the Low Wood.', amber: "Somebody puts mushrooms outside the west gate at night, good ones, with the best side up. Lukerya says it is because of you. She says it as if it were quite normal." },
+  lesh_dead: { t: 'You killed the one in the Low Wood.', amber: 'We found our way out of the fungus corner for the first time, me and my cousin. Nothing grows there now. I do not know which was worse.' },
+  rus_peace: { t: 'You gave the girl at km 11 her name back.', blue: "It is quiet at km 11. My brother walked there alone, and came home, and was only a little sad. They say you knew her name." },
+  rus_dead: { t: 'You shot the one who sang at km 11.', blue: 'She does not sing any more, no. And we do not catch anything there any more. Lavr has not said a word since. I just wanted you to know both things.' },
+  wolf_peace: { t: 'You pulled out the knife at km 14.', rust: "Zhanna's brother is back. Officially he has been counting stock in the lower hall for a year. The Colonel signed it. She signed it twice, she pressed so hard." },
+  wolf_dead: { t: 'You killed the wolf at km 14.', rust: 'We can walk home after six now. That is your doing. Zhanna at the hatch did not want to hear about it. She counted the whole time.' },
   fish: { t: 'You fish at Rybachya.', blue: 'You sit like a townsman, but you wait like a fisher. That is the hard part.' },
 };
 

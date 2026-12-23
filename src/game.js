@@ -16,6 +16,8 @@ import * as RD from './roads.js';
 import * as MEM from './memory.js';
 import * as REP from './repute.js';
 import * as PLC from './places.js';
+import * as LO from './lore.js';
+import { FOES } from './data/lore.js';
 
 export const G = {
   S: null, map: null, world: null, props: [], npcs: [], foes: [], drops: [], shots: [], parts: [], floats: [], flashes: [], globs: [], p: null, time: 0, paused: true, title: true, shake: 0, hurt: 0, fade: 1, fadeTo: 0, onFade: null, radNow: 0, train: null, near: null, target: null, ui: null, pick, car: null, carts: [], walk: [], trek: null, fish: null,
@@ -58,7 +60,7 @@ export function enter(id, at) {
   for (const [X, Y, W, H] of def.deep || []) for (let y = Y * T; y < (Y + H) * T; y++) for (let x = X * T; x < (X + W) * T; x++) if (world.mats[y * world.w + x] === M.WATER) world.block[y * world.w + x] = 1; // too deep to walk in
   G.props = []; G.npcs = []; G.foes = []; G.drops = []; G.shots = []; G.parts = []; G.floats = []; G.flashes = []; G.globs = []; G.train = null; G.raid = null; G.trainWait = range(100, 190);
   const back = { scrap: 4, puffs: 3, glows: 4, worms: 5 };
-  def.props.forEach((d, i) => { const pid = d.id || d.p + i, gone = ms.gone[pid]; if (PLC.hide({ ...d, id: pid }, ms)) return; if (ms.gone[pid] && !(back[d.p] && s.day - gone >= back[d.p])) return; if (gone) delete ms.gone[pid]; if ((d.p === 'gate' && s.flags[d.flag || 'gate']) || (d.p === 'plate' && !HM.plateOut())) return; if (d.p === 'purifier' && d.fixed) d.run = 1; addProp({ ...d, id: pid }); });
+  def.props.forEach((d, i) => { const pid = d.id || d.p + i, gone = ms.gone[pid]; if (PLC.hide({ ...d, id: pid }, ms) || LO.hide({ ...d, id: pid }, id)) return; if (ms.gone[pid] && !(back[d.p] && s.day - gone >= LO.back(id, back[d.p]))) return; if (gone) delete ms.gone[pid]; if ((d.p === 'gate' && s.flags[d.flag || 'gate']) || (d.p === 'plate' && !HM.plateOut())) return; if (d.p === 'purifier' && d.fixed) d.run = 1; addProp({ ...d, id: pid }); });
   for (const d of ms.placed) addProp({ ...d, placed: 1 });
   for (const n of def.npcs) G.npcs.push({ ...n, ax: n.x, ay: n.y, face: n.dir ?? 0, fr: 0, t: range(0, 4), cat: n.id === 'cat' });
   def.foes.forEach((f, i) => { const d = ms.dead[i]; if (d && (f.kind === 'vod' || s.day - d < 3)) return; delete ms.dead[i]; spawnFoe(f.kind, f.x, f.y, { idx: i, sleep: f.sleep }); });
@@ -66,7 +68,7 @@ export function enter(id, at) {
   Object.assign(G.p, { x: s.x, y: s.y, kx: 0, ky: 0, brake: 0 });
   const n = def.w * def.h; G.fog = new Uint8Array(n); if (def.safe) G.fog.fill(1); else for (let i = 0; i < ms.fog.length; i++) { const v = parseInt(ms.fog[i], 16); for (let b = 0; b < 4; b++) if (v & (1 << b)) G.fog[i * 4 + b] = 1; }
   if (!s.flags[id]) { s.flags[id] = 1; s.known[id] = 1; if (id !== 'home') G.xp(25); }
-  if (id === 'home') HM.populate(); CAR.arrive(id, at); RD.arrive(id); PLC.arrive(id); if (!G.p.ride) unstick(G.p); setScene(def.tone); G.ui.place(def.name, def.sub); flow.t = 0;
+  if (id === 'home') HM.populate(); CAR.arrive(id, at); RD.arrive(id); PLC.arrive(id); LO.arrive(id); if (!G.p.ride) unstick(G.p); setScene(def.tone); G.ui.place(def.name, def.sub); flow.t = 0;
 }
 export function saveFog() { if (!G.map || G.map.safe) return; let o = ''; for (let i = 0; i < G.fog.length; i += 4) o += (G.fog[i] | (G.fog[i + 1] << 1) | (G.fog[i + 2] << 2) | (G.fog[i + 3] << 3)).toString(16); mapState(G.map.id).fog = o; }
 export function persist() { if (G.title || G.dead || G.onFade || !S()) return; S().x = G.p.x; S().y = G.p.y; saveFog(); ST.save(S()); }
@@ -88,7 +90,7 @@ const wall = (x, y) => { const w = G.world; x |= 0; y |= 0; if (x < 0 || y < 0 |
 export const free = (x, y, r = 4) => !(wall(x - r, y) || wall(x + r, y) || wall(x - r, y - 4) || wall(x + r, y - 4) || wall(x, y) || wall(x, y - 4));
 export const matAt = (x, y) => { const w = G.world; x |= 0; y |= 0; return x < 0 || y < 0 || x >= w.w || y >= w.h ? 0 : w.solid[y * w.w + x] ? 0 : w.mats[y * w.w + x]; };
 function unstick(e) { if (free(e.x, e.y)) return; for (let r = 4; r < 90; r += 4) for (let a = 0; a < 6.28; a += 0.4) if (free(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r)) { e.x += Math.cos(a) * r; e.y += Math.sin(a) * r; return; } }
-function move(e, dx, dy, r = 4) {
+export function move(e, dx, dy, r = 4) {
   const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 3)); let ok = false;
   for (let i = 0; i < n; i++) {
     const sx = dx / n, sy = dy / n;
@@ -104,7 +106,7 @@ function updateFlow(dt) {
   flow.t -= dt; if (flow.t > 0) return; flow.t = 0.3; const m = G.map, d = (flow.d = new Int16Array(m.w * m.h).fill(-1)), q = [((G.p.y - 2) >> 4) * m.w + (G.p.x >> 4)]; d[q[0]] = 0;
   for (let h = 0; h < q.length; h++) { const i = q[h], v = d[i]; if (v > (G.raid ? 75 : 26)) break; const x = i % m.w, y = (i / m.w) | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b, k = Y * m.w + X; if (X < 0 || Y < 0 || X >= m.w || Y >= m.h || d[k] >= 0 || !free(X * T + 8, Y * T + 10, 3)) continue; d[k] = v + 1; q.push(k); } }
 }
-function chaseDir(e, tx, ty) {
+export function chaseDir(e, tx, ty) {
   const straight = Math.atan2(ty - e.y, tx - e.x); if ((e.at && !G.raid) || (sees(e.x, e.y - 2, tx, ty - 2) && dist(e.x, e.y, tx, ty) < 60)) return straight;
   const m = G.map, x = e.x >> 4, y = (e.y - 2) >> 4; let best = flow.d ? flow.d[y * m.w + x] : -1, bx = 0, by = 0, f = 0; if (best < 0) best = 999;
   for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const v = flow.d && flow.d[(y + b) * m.w + x + a]; if (v >= 0 && v < best && (!(a && b) || (flow.d[y * m.w + x + a] >= 0 && flow.d[(y + b) * m.w + x] >= 0))) { best = v; bx = a; by = b; f = 1; } }
@@ -214,24 +216,24 @@ function shoot(h, first) {
 }
 export function reload(h = held()) { const s = S(), p = G.p; if (!h || ITEMS[h.id].t !== 'gun') return false; const g = ST.gun(h); if (p.reload > 0 || (h.a || 0) >= g.mag) return false; if (!G.count(g.ammo)) { G.toast('Out of ' + ITEMS[g.ammo].n.toLowerCase(), g.ammo); return false; } p.reload = p.reloadMax = g.reload * (s.perks.steady ? 0.75 : 1); p.rh = h; sfx.reload(); return true; }
 const FOE = {
-  rat: { hp: 14, v: 80, dmg: 6, xp: 6, r: 7, h: 6 }, blind: { hp: 62, v: 96, dmg: 18, xp: 24, r: 10, h: 16 }, moth: { hp: 13, v: 66, dmg: 6, xp: 9, r: 9, h: 18, fly: 1 }, bandit: { hp: 46, v: 52, dmg: 9, xp: 24, r: 8, h: 13 }, vod: { hp: 340, v: 62, dmg: 22, xp: 190, r: 22, h: 24, boss: 'Vodyanoy, the Old Man of the Water' },
+  rat: { hp: 14, v: 80, dmg: 6, xp: 6, r: 7, h: 6 }, blind: { hp: 62, v: 96, dmg: 18, xp: 24, r: 10, h: 16 }, moth: { hp: 13, v: 66, dmg: 6, xp: 9, r: 9, h: 18, fly: 1 }, bandit: { hp: 46, v: 52, dmg: 9, xp: 24, r: 8, h: 13 }, vod: { hp: 340, v: 62, dmg: 22, xp: 190, r: 22, h: 24, boss: 'Vodyanoy, the Old Man of the Water' }, ...FOES,
 };
-export function spawnFoe(kind, x, y, o = {}) { const d = FOE[kind]; const f = { kind, x, y, hx: x, hy: y, ...d, max: d.hp, st: o.sleep ? 'sleep' : kind === 'vod' ? 'hide' : 'idle', t: range(0, 2), cd: 0, face: 1, a: range(0, 6.28), fr: range(0, 4), kx: 0, ky: 0, idx: o.idx, sum: o.sum }; if (kind === 'bandit') { f.look = person(pick(LOOKS.bandit)); f.dir = 0; f.gun = Math.random() < 0.3 ? 'truba' : 'nagan'; } if (kind === 'vod') f.hidden = 1; if (!f.fly && kind !== 'vod') unstick(f); G.foes.push(f); return f; }
+export function spawnFoe(kind, x, y, o = {}) { const d = FOE[kind]; const f = { kind, x, y, hx: x, hy: y, ...d, max: d.hp, st: o.st || (o.sleep ? 'sleep' : kind === 'vod' ? 'hide' : 'idle'), t: range(0, 2), cd: 0, face: 1, a: range(0, 6.28), fr: range(0, 4), kx: 0, ky: 0, idx: o.idx, sum: o.sum }; if (kind === 'bandit') { f.look = person(pick(LOOKS.bandit)); f.dir = 0; f.gun = Math.random() < 0.3 ? 'truba' : 'nagan'; } if (kind === 'vod') f.hidden = 1; if (!f.fly && kind !== 'vod' && kind !== 'rus') unstick(f); G.foes.push(f); return f; }
 export function hurtFoe(f, dmg, a, kb = 60, gold, by) { // by = the weapon in your hand, which remembers this
-  const s = S(); const unaware = f.st === 'sleep' || f.st === 'idle' || f.st === 'look'; if (unaware && s.perks.dark) dmg *= 2.5; else if (unaware && f.st === 'sleep') dmg *= 1.5; if (by) dmg *= MEM.strike(by, f, unaware); f.by = by && { it: by, unaware, gold };
-  f.hp -= dmg; f.hit = 0.1; if (f.peace) RD.angry(); if (f.kind !== 'vod') { f.kx += Math.cos(a) * kb; f.ky += Math.sin(a) * kb; } float(f.x + range(-4, 4), f.y - f.h - 12, Math.round(dmg), gold ? '#ffe7a6' : unaware ? '#d4513d' : '#e2e4d4'); burst(f.x, f.y, f.h * 0.6, 6, f.kind === 'moth' ? ['#dccb9e', '#857256'] : f.kind === 'vod' ? ['#5f8f34', '#25403c'] : ['#9c2b2b', '#5e1a21'], 70); if (f.kind !== 'moth') splat(f.x, f.y);
+  if (LO.mine(f) && !(dmg = LO.struck(f, dmg, gold))) return; const s = S(); const unaware = f.st === 'sleep' || f.st === 'idle' || f.st === 'look'; if (unaware && s.perks.dark) dmg *= 2.5; else if (unaware && f.st === 'sleep') dmg *= 1.5; if (by) dmg *= MEM.strike(by, f, unaware); f.by = by && { it: by, unaware, gold };
+  f.hp -= dmg; f.hit = 0.1; if (f.peace) RD.angry(); if (!['vod', 'rus', 'lesh'].includes(f.kind)) { f.kx += Math.cos(a) * kb; f.ky += Math.sin(a) * kb; } float(f.x + range(-4, 4), f.y - f.h - 12, Math.round(dmg), gold ? '#ffe7a6' : unaware ? '#d4513d' : '#e2e4d4'); burst(f.x, f.y, f.h * 0.6, 6, f.kind === 'moth' ? ['#dccb9e', '#857256'] : f.kind === 'lesh' ? ['#584032', '#73935c', '#30342a'] : f.kind === 'vod' || f.kind === 'rus' ? ['#5f8f34', '#25403c'] : ['#9c2b2b', '#5e1a21'], 70); if (f.kind !== 'moth' && f.kind !== 'lesh') splat(f.x, f.y);
   if (f.st === 'idle' || f.st === 'look' || f.st === 'sleep') { f.st = 'hunt'; f.tx = G.p.x; f.ty = G.p.y; f.t = 5; if (f.kind === 'blind') sfx.blind(); }
   if (f.hp <= 0) killFoe(f);
 }
 function killFoe(f, quiet) {
   const i = G.foes.indexOf(f); if (i < 0) return; G.foes.splice(i, 1); const s = S(); if (f.idx != null) mapState(G.map.id).dead[f.idx] = s.day; if (quiet) return; s.st.kills++; G.xp(f.xp); if (f.by) MEM.kill(f.by.it, f, f.by.unaware, f.by.gold); if (f.by || f.kind === 'vod') REP.killed(f); spill(f.kind, f.x, f.y); if (f.kind === 'bandit' && Math.random() < 0.12) drop(f.gun, 1, f.x, f.y); for (let k = 0; k < 3; k++) splat(f.x + range(-6, 6), f.y + range(-3, 3)); burst(f.x, f.y, 8, 14, f.kind === 'vod' ? ['#5f8f34', '#a5d852', '#25403c'] : ['#9c2b2b', '#5e1a21', '#2f0f16'], 90);
-  if (f.kind === 'vod') { s.flags.vod = 1; sfx.vod(); G.shake = 8; G.toast('The water goes still.'); for (const o of [...G.foes]) if (o.sum) killFoe(o, 1); }
+  if (LO.mine(f)) LO.died(f); if (f.kind === 'vod') { s.flags.vod = 1; sfx.vod(); G.shake = 8; G.toast('The water goes still.'); for (const o of [...G.foes]) if (o.sum) killFoe(o, 1); }
 }
 export function hurt(n, a = 0, kb = 90, why = 'The tunnel took you.') {
   const s = S(), p = G.p; if (p.inv > 0 || G.dead) return; if (s.body) n *= 1 - ITEMS[s.body.id].armor; s.hp -= n; p.inv = 0.45; p.hit = 0.12; G.hurt = 1; G.shake = 4; p.kx += Math.cos(a) * kb; p.ky += Math.sin(a) * kb; sfx.hurt(); float(p.x, p.y - 30, '-' + Math.round(n), '#d4513d'); burst(p.x, p.y, 10, 4, ['#9c2b2b', '#5e1a21']); if (s.hp <= 0) die(why);
 }
 function die(why) {
-  const s = S(); if (s.perks.wind && s.wind !== s.day) { s.wind = s.day; s.hp = Math.min(30, ST.hpCap(s)); G.p.inv = 2; G.toast('Second wind. Not yet.'); return; }
+  if (LO.saved()) return; const s = S(); if (s.perks.wind && s.wind !== s.day) { s.wind = s.day; s.hp = Math.min(30, ST.hpCap(s)); G.p.inv = 2; G.toast('Second wind. Not yet.'); return; }
   s.hp = 0; G.dead = 1; G.ui.close(); const soft = s.flags.sick ? 0.5 : 1, lostC = Math.floor(s.caps * 0.3 * soft), lostR = Math.floor(s.rounds * 0.2 * soft), junk = s.inv.map((x, i) => [x, i]).filter(([x]) => x && ['junk', 'mat', 'ammo'].includes(ITEMS[x.id].t)); const lost = [];
   for (let k = 0; k < 2 && junk.length; k++) { const [x, i] = junk.splice((Math.random() * junk.length) | 0, 1)[0]; lost.push(`${x.n} ${ITEMS[x.id].n}`); s.inv[i] = null; } s.caps -= lostC; s.rounds -= lostR;
   G.ui.summary(G.raid ? 'You went down by the gate' : 'You were carried home', [why, G.raid ? 'Somebody dragged you behind the stove by your collar.' : 'A caravan found you by the rails and brought you to Polynnaya.', `Missing: ${[lostC + ' caps', lostR + (lostR === 1 ? ' round' : ' rounds'), ...lost].join(', ')}.`], () => { G.dead = 0; sleep(1); });
@@ -251,7 +253,7 @@ export function sleep(hurtNight) {
     if (s.flags.westSoon && !s.flags.west) { s.flags.west = 1; s.flags.westSoon = 0; G.finish('west'); lines.push('At four there was a bang. The West Gallery is open.'); }
     if (s.day === 3) { const g = pick([['medal', 1], ['tushonka', 1], ['filter', 1], ['matryoshka', 1], ['s_worm', 3], ['clock', 1]]); s.flags.gift = g; lines.push('Something was left on the step of your wagon. A slice of bread is missing.'); }
     if (s.flags.sawtrain && s.day % 3 === 0) lines.push('At 03:00 the loudspeakers chimed. There is no power to the loudspeakers.');
-    if (hurtNight && s.flags.sick) { s.hp = ST.hpCap(s) * 0.85; s.en = 80; lines.push('You woke in the Sick Bay, washed and bandaged.'); } RD.dawn(lines); REP.dawn(lines); HM.dawn(lines, hurtNight); CAR.dawn(lines);
+    if (hurtNight && s.flags.sick) { s.hp = ST.hpCap(s) * 0.85; s.en = 80; lines.push('You woke in the Sick Bay, washed and bandaged.'); } RD.dawn(lines); REP.dawn(lines); LO.dawn(lines); HM.dawn(lines, hurtNight); CAR.dawn(lines);
     s.map = 'home'; enter('home', 'bed'); if (s.flags.gift) { drop(s.flags.gift[0], s.flags.gift[1], 20.6 * T, 19.6 * T); s.flags.gift = 0; } ST.save({ ...s, x: G.p.x, y: G.p.y });
     G.ui.summary(`Day ${s.day}`, lines, () => { G.fadeTo = 0; G.paused = false; });
   };
@@ -266,7 +268,7 @@ function interactables() {
   for (const q of G.props) {
     const u = q.def.use; if (!u || u === 'mine') continue; if (u === 'car') { out.push(...CAR.near(px, py, 13)); continue; } const r = q.def.solid, dx = r ? Math.max(q.x + r[0] - px, 0, px - q.x - r[0] - r[2]) : Math.abs(px - q.x), dy = r ? Math.max(q.y + r[1] - py, 0, py - q.y) : Math.abs(py - q.y + 3); let d = Math.hypot(dx, dy), label = '', reach = 13;
     if (u === 'crate') { if (q.deco) continue; label = q.loot && !ms.store[q.id] ? 'Search crate' : 'Open crate'; } else if (u === 'loot') { if (q.deco || (ms.looted[q.id] && S().day - ms.looted[q.id] < 6)) continue; label = q.p === 'corpse' ? 'Search body' : 'Search ' + ({ ammobox: 'ammunition box', shelf: 'shelf', locker: 'locker', suitcase: 'suitcase' }[q.p] || ''); reach = 15; }
-    else if (HM_USE[u]) { label = HM_USE[u](q); reach = 16; } else if (u === 'jack') label = S().car.ok ? 'Work on the handcar' : 'The tool board'; else if (u === 'wreck') { label = 'Take the axle'; reach = 16; } else if (u === 'chalk') label = 'Read the caravan board'; else if (u === 'fish') label = 'Fish here'; else if (u === 'listen') { label = 'Knock on the door'; reach = 16; } else if (u === 'bell') label = 'Ring the bell'; else if (u === 'bench') label = 'Use workbench'; else if (u === 'stove') label = 'Cook'; else if (u === 'bed') { d = dist(px, py, q.x - 22, q.y); reach = 20; label = 'Sleep until morning'; } else if (u === 'gate') label = 'Open the gate'; else if (u === 'exit') label = 'Go through: ' + q.label;
+    else if (LO.label(u)) { label = LO.label(u); reach = 16; } else if (HM_USE[u]) { label = HM_USE[u](q); reach = 16; } else if (u === 'jack') label = S().car.ok ? 'Work on the handcar' : 'The tool board'; else if (u === 'wreck') { label = 'Take the axle'; reach = 16; } else if (u === 'chalk') label = 'Read the caravan board'; else if (u === 'fish') label = 'Fish here'; else if (u === 'listen') { label = 'Knock on the door'; reach = 16; } else if (u === 'bell') label = 'Ring the bell'; else if (u === 'bench') label = 'Use workbench'; else if (u === 'stove') label = 'Cook'; else if (u === 'bed') { d = dist(px, py, q.x - 22, q.y); reach = 20; label = 'Sleep until morning'; } else if (u === 'gate') label = 'Open the gate'; else if (u === 'exit') label = 'Go through: ' + q.label;
     else if (u === 'radio') label = q.tape ? (S().flags.tape ? '' : 'Take the cassette') : 'Radio'; else if (u === 'board') label = 'Read the notice board'; else if (u === 'pick') { label = 'Gather ' + ({ puffs: 'pale caps', glows: 'glowcaps', worms: 'wormwood' })[q.p]; reach = 15; } else if (u === 'machine') label = { dieselgen: q.fuel ? 'Diesel generator (running)' : 'Fill with fuel', purifier: 'Water purifier', fan: 'Ventilation fan', pedalgen: 'Pedal generator', growlamp: 'Grow lamp', samovar: G.map.id === 'home' && S().min >= 1080 && S().h.sat !== S().day ? 'Sit down for the evening' : 'Samovar', still: q.job === 2 ? 'Collect the spirit' : 'Still', rack: q.job === 2 ? 'Collect the dried caps' : 'Drying rack', press: q.job === 2 ? 'Collect the reloads' : 'Cartridge press', drip: 'Drip pipe', pigpen: 'Marshal the pig', flood: 'Searchlight' }[q.p] || '';
     if (label) out.push([d, reach, { q, label, x: q.x, y: q.y - q.art[0].height - 4 }]);
   }
@@ -276,7 +278,7 @@ function interactables() {
 function interact(o) {
   const s = S(), ms = mapState(G.map.id); if (o.ride) { CAR.off(); return; } if (o.heal) { RD.heal(o.heal); return; }
   if (o.n) { const n = o.n, dx = G.p.x - n.x, dy = G.p.y - n.y; n.face = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; n.t = 4; G.ui.talk(n.id); return; }
-  if (o.soil) { harvest(o.soil, o.tx, o.ty); return; } const q = o.q, u = q.def.use;
+  if (o.soil) { harvest(o.soil, o.tx, o.ty); return; } const q = o.q, u = q.def.use; if (LO.use(u)) return;
   if (u === 'car') CAR.use(o); else if (u === 'jack') CAR.work(); else if (u === 'wreck') CAR.loot(q); else if (u === 'chalk') { if (s.flags.marfa) RD.board(); else G.ui.talk('marfa'); } else if (u === 'fish') PLC.cast(q); else if (u === 'listen') PLC.listen(q); else if (u === 'bell') PLC.ring(); else if (u === 'pantry') HM.pantry(); else if (u === 'plate') HM.plate(); else if (u === 'names') HM.names(); else if (u === 'gramo' || (u === 'machine' && q.p === 'samovar' && G.map.id === 'home')) { if (u === 'gramo') HM.machine(q); else HM.samovar(); }
   else if (u === 'crate') { if (!ms.store[q.id]) { const fill = q.store || (q.loot ? rollLoot(q.loot).filter(([id]) => id !== 'caps' && id !== 'round') : []); ms.store[q.id] = Array(18).fill(null); fill.forEach(([id, n], i) => (ms.store[q.id][i] = { id, n })); } sfx.click(); G.ui.openCrate(ms.store[q.id]); }
   else if (u === 'loot') { ms.looted[q.id] = s.day; sfx.click(); const l = rollLoot(q.loot || q.p); if (q.always && !s.flags['al_' + q.id]) { s.flags['al_' + q.id] = 1; l.push([q.always, 1]); } if (!l.length) G.toast('Empty'); for (const [id, n] of l) { if (id === 'caps') { s.caps += n; G.toast(n + ' caps', 'cap'); sfx.coin(); } else if (id === 'round') { s.rounds += n; G.toast(n + ' clean round' + (n > 1 ? 's' : ''), 'round'); sfx.coin(); } else G.give(id, n); } q.open = 1; G.xp(3); }
@@ -286,7 +288,7 @@ function interact(o) {
   else if (u === 'gate' && q.flag) G.ui.talk('arkady');
   else if (u === 'gate') { if (!s.flags.armed) { G.ui.talk('yegor'); return; } s.flags.gate = 1; sfx.gate(); G.shake = 4; removeProp(q); G.toast('The gate grinds open. The tunnel breathes in.'); G.quest('road'); }
   else if (u === 'exit') { sfx.clang(); travel(q.to, q.at); }
-  else if (u === 'pick') { removeProp(q); ms.gone[q.id] = s.day; const c = CROPS[q.def.drop]; for (let i = 0; i < irange(1, c.n[1]); i++) drop(c.give, 1, q.x, q.y); if (Math.random() < 0.6) drop({ pale: 's_pale', glowcap: 's_glow', wormwood: 's_worm' }[c.give], irange(1, 2), q.x, q.y); sfx.pop(); G.xp(4); }
+  else if (u === 'pick') { removeProp(q); ms.gone[q.id] = s.day; const c = CROPS[q.def.drop]; for (let i = 0; i < irange(1, c.n[1]); i++) drop(c.give, 1, q.x, q.y); if (Math.random() < 0.6) drop({ pale: 's_pale', glowcap: 's_glow', wormwood: 's_worm' }[c.give], irange(1, 2), q.x, q.y); sfx.pop(); G.xp(4); LO.picked(q); }
   else if (u === 'radio') { if (q.tape) { s.flags.tape = 1; G.give('tape', 1); G.quest('dawn'); G.toast('The tape is still warm.'); } else if (G.count('tape') && !s.flags.played) G.ui.tape(); else if (G.map.id === 'home') HM.radio(); else G.ui.ask('Radio', 'Static. Then, for a second, something that is almost a tune. It has a cassette deck.', [['Turn it off', null]]); }
   else if (u === 'board' && G.map.id !== 'home') REP.board({ market: 'amber', rybachya: 'blue', kuzn: 'rust' }[G.map.id]);
   else if (u === 'board') G.ui.ask('Notice board', homeBoard(), [['Step back', null]]);
@@ -300,7 +302,7 @@ function homeBoard() { const s = S(), h = s.h, o = ['WATER IS COUNTED. SO ARE YO
 export function update(dt) {
   G.time += dt; if (G.fade !== G.fadeTo) { const d = dt * 2.6; G.fade = Math.abs(G.fadeTo - G.fade) < d ? G.fadeTo : G.fade + Math.sign(G.fadeTo - G.fade) * d; if (G.fade === 1 && G.onFade) { const f = G.onFade; G.onFade = null; f(); } }
   if (!G.map) return; G.shake = Math.max(0, G.shake - dt * 14); G.hurt = Math.max(0, G.hurt - dt * 2.2); effects(dt); if (G.title) { npcs(dt); return; } if (G.paused || G.dead) return;
-  const s = S(), p = G.p; clock(dt); player(dt); npcs(dt); updateFlow(dt); for (const f of [...G.foes]) foe(f, dt); if (G.map.train) night(dt); if (G.map.id === 'home') HM.tick(dt); RD.tick(dt); PLC.tick(dt); radiation(dt); reveal(dt);
+  const s = S(), p = G.p; clock(dt); player(dt); npcs(dt); updateFlow(dt); for (const f of [...G.foes]) foe(f, dt); if (G.map.train) night(dt); if (G.map.id === 'home') HM.tick(dt); RD.tick(dt); PLC.tick(dt); LO.tick(dt); radiation(dt); reveal(dt);
   for (const k in s.buffs) { s.buffs[k] -= dt; if (s.buffs[k] <= 0) delete s.buffs[k]; } if (s.buffs.warm) s.en = Math.min(100, s.en + dt * 0.35); const cap = ST.hpCap(s); if (s.hp > cap) s.hp = cap; else if (G.map.safe && !G.raid && s.rad < 60) s.hp = Math.min(cap, s.hp + dt * 0.4);
   for (const d of [...G.drops]) { d.t += dt; d.vz -= 180 * dt; d.z += d.vz * dt; if (d.z < 0) { d.z = 0; d.vz = 0; } const r = dist(d.x, d.y, p.x, p.y); if (d.t > 0.45 && r < 34) { const a = Math.atan2(p.y - d.y, p.x - d.x), v = 150 * dt; d.x += Math.cos(a) * v; d.y += Math.sin(a) * v; if (r < 8) { if (d.id === 'caps') { s.caps += d.n; G.toast(d.n + ' caps', 'cap'); sfx.coin(); } else if (d.id === 'round') { s.rounds += d.n; G.toast(d.n + ' clean rounds', 'round'); sfx.coin(); } else { const left = ST.add(s, d.id, d.n, d.inst); if (left === d.n) { d.t = -2; if (!d.told) { d.told = 1; G.toast('Your pockets are full'); } continue; } G.toast(`${d.n - left > 1 ? d.n - left + ' ' : ''}${ITEMS[d.id].n}`, d.id); sfx.pick(); if (left) { d.n = left; continue; } } G.drops.splice(G.drops.indexOf(d), 1); } } }
   const ex = p.ride ? p.x - 9 + Math.sign(s.car.v || 0) * 31 : p.x;
@@ -355,7 +357,7 @@ function foe(f, dt) {
   } else if (f.kind === 'moth') {
     // Moths go to light. Put the lamp out and they lose interest.
     if (s.flash && !G.map.safe && d < 170 && (d < 70 || sees(f.x, f.y, p.x, p.y))) { if (f.st !== 'hunt') sfx.moth(); f.st = 'hunt'; } else if (f.st === 'hunt') f.st = 'idle'; f.fr += dt * 9; if (f.st === 'hunt') { if (f.back > 0) { f.back -= dt; go(Math.atan2(f.y - p.y, f.x - p.x), 80); return; } go(Math.atan2(p.y - f.y, p.x - f.x) + Math.sin(G.time * 4 + f.hx) * 0.9, f.v * (d < 40 ? 1.5 : 1)); if (d < 11 && f.cd <= 0) { f.cd = 1; f.back = 0.7; bite(f, 13, 30); burst(p.x, p.y, 14, 8, ['#dccb9e', '#b39c74'], 40); } } else go(Math.atan2(f.hy + Math.sin(G.time * 0.9 + f.hx) * 26 - f.y, f.hx + Math.cos(G.time * 0.7 + f.hy) * 34 - f.x), 30);
-  } else if (f.kind === 'bandit') bandit(f, dt, f.at ? dist(f.x, f.y, f.at.x, f.at.y) : d, go, wander, inBeam); else vod(f, dt, d);
+  } else if (f.kind === 'bandit') bandit(f, dt, f.at ? dist(f.x, f.y, f.at.x, f.at.y) : d, go, wander, inBeam); else if (LO.mine(f)) LO.think(f, dt, d, go); else vod(f, dt, d);
 }
 function bandit(f, dt, d, go, wander) {
   const p = f.at || G.p, s = S(), range0 = f.raid ? 210 : s.flash ? 165 : p.sneak ? 55 : 88, vis = d < (f.st === 'hunt' ? 210 : range0) && sees(f.x, f.y - 3, p.x, p.y - 3), face = a => { const c = Math.cos(a), q = Math.sin(a); f.dir = Math.abs(c) > Math.abs(q) * 0.9 ? (c > 0 ? 2 : 3) : q > 0 ? 0 : 1; f.aim = a; };
@@ -394,6 +396,6 @@ function effects(dt) {
   for (const a of ['parts', 'floats', 'flashes']) G[a] = G[a].filter(q => (q.life ?? q.t) > 0); for (const q of G.parts) { q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.vz -= q.g * dt; if (q.z < 0) { q.z = 0; q.vz *= -0.3; q.vx *= 0.5; q.vy *= 0.5; } } for (const q of G.floats) { q.life -= dt; q.y -= dt * 16; } for (const q of G.flashes) q.t -= dt; for (const q of G.props) { if (q.jolt > 0) q.jolt -= dt; q.fr += dt; }
   if (G.paused) return; const w = G.world;
   for (const b of [...G.shots]) { b.life -= dt; const n = 4, k = (b.v * dt) / n; let dead = b.life <= 0; for (let i = 0; i < n && !dead; i++) { b.x += Math.cos(b.a) * k; b.y += Math.sin(b.a) * k; const X = b.x | 0, Y = b.y | 0; if (X < 0 || Y < 0 || X >= w.w || Y >= w.h || w.occ[Y * w.w + X] || (w.solid[Y * w.w + X] === 2 && (Y < 14 || w.solid[(Y - 13) * w.w + X]))) { dead = 1; burst(b.x, b.y, 9, 4, ['#ffe7a6', '#707c84'], 40); break; } if (b.me) { for (const f of G.foes) if (!f.hidden && Math.abs(b.x - f.x) < f.r && Math.abs(b.y - 9 - (f.y - f.h * 0.6)) < f.r + 4) { hurtFoe(f, b.dmg * range(0.9, 1.1), b.a, 45, b.gold, b.w); sfx.hit(); dead = 1; break; } } else if ((G.raid || G.trek) && (RD.soak(b) || stopped(b))) { dead = 1; } else if (Math.abs(b.x - G.p.x) < 6 && Math.abs(b.y - G.p.y) < 9 && G.p.inv <= 0) { if (!(G.p.ride && CAR.shield(b))) hurt(b.dmg, b.a, 60, 'Shot dead over a pair of boots.'); dead = 1; } } if (dead) G.shots.splice(G.shots.indexOf(b), 1); }
-  for (const g of [...G.globs]) { g.t -= dt; g.x += g.vx * dt; g.y += g.vy * dt; g.z += g.vz * dt; g.vz -= 180 * dt; if (g.t <= 0 || g.z < 0) { G.globs.splice(G.globs.indexOf(g), 1); burst(g.x, g.y, 2, 9, ['#a5d852', '#5f8f34', '#e2f98a'], 60); sfx.splash(); flash(g.x, g.y, 44, '#a5d852', 0.6, 0.25); if (dist(g.x, g.y, G.p.x, G.p.y) < 17) { hurt(11, Math.atan2(g.vy, g.vx), 80, 'The Old Man of the Water kept you a while.'); S().rad = Math.min(100, S().rad + 3); } } }
+  for (const g of [...G.globs]) { g.t -= dt; g.x += g.vx * dt; g.y += g.vy * dt; g.z += g.vz * dt; g.vz -= 180 * dt; if (g.t <= 0 || g.z < 0) { G.globs.splice(G.globs.indexOf(g), 1); burst(g.x, g.y, 2, 9, g.wet ? ['#58b096', '#2f7672', '#a4e6c4'] : ['#a5d852', '#5f8f34', '#e2f98a'], 60); sfx.splash(); flash(g.x, g.y, 44, g.wet ? '#58b096' : '#a5d852', 0.6, 0.25); if (dist(g.x, g.y, G.p.x, G.p.y) < 17) { hurt(g.dmg || 11, Math.atan2(g.vy, g.vx), 80, g.why || 'The Old Man of the Water kept you a while.'); if (!g.wet) S().rad = Math.min(100, S().rad + 3); } } }
 }
 export { mapState, SHOPS, PERKS };

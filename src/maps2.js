@@ -55,7 +55,7 @@ export function rustrun() { // scrap, smoke, and a man with a hammer
   m.floor(0, 15, w, 10, M.GRAV); m.style(0, 0, w, 42, W.ROCK).style(0, 11, w, 4, W.LINING).style(56, 11, w - 56, 4, W.METAL).style(0, 25, w, 4, W.LINING).style(56, 25, w - 56, 4, W.METAL); m.open = (a, b) => b >= 15 && b < 25;
   m.floor(26, 11, 15, 5, M.CONC); m.style(24, 6, 19, 5, W.RED); // Vesovaya, closed for stocktaking
   m.floor(88, 28, 20, 9, M.CONC).floor(96, 24, 4, 6, M.CONC); m.paint(90, 30, 8, 4, M.GRATE); m.style(86, 24, 24, 5, W.BRICK); // where the deserters live
-  m.blob(50, 13.4, 5, 3, M.CONC).blob(114, 13, 6, 3.4, M.CONC).blob(18, 26.4, 5, 3, M.DIRT).blob(121, 26, 4, 2.6, M.GRATE); m.blob(76, 22.4, 7, 2, M.SLUDGE, 1);
+  m.blob(50, 13.4, 5, 3, M.CONC).blob(114, 13, 6, 3.4, M.CONC).blob(18, 26.4, 5, 3, M.DIRT).blob(121, 26, 4, 2.6, M.GRATE); m.blob(76, 22.4, 7, 2, M.SLUDGE, 1); m.path([[49, 24], [49.6, 29], [51, 33]], 1.7, M.DIRT).blob(51, 34, 6.4, 3.8, M.DIRT); m.style(46, 26, 8, 3, W.ROCK); // where Rodion sits
   m.rails.push({ y: y * T, x0: 0, x1: w * T, worn: 0.08 }, { y: 22.8 * T, x0: 0, x1: w * T, worn: 0.35, gap: x => x > 1080 && x < 1320 }); m.track = [[0, y * T], [w * T, y * T]]; m.carAt = { west: 3.2, east: w - 3.2 };
   for (const x of [7, 18, 47, 72, 84, 104, 117, 127]) m.put('redlamp', x, 16.2, { flick: x % 4 === 0 ? 1 : 0 });
   m.put('slot', 33.4, 11.9, { id: 'vesova' }).put('turnstile', 29, 13).put('turnstile', 31, 13).put('collapse', 25.4, 13.4).put('crate', 38, 12.8, { id: 'cr1', loot: 'crate' }).put('bulb', 36, 13.4, { flick: 1 });
@@ -65,9 +65,10 @@ export function rustrun() { // scrap, smoke, and a man with a hammer
   m.put('wagon', 78, 25).put('fire', 100, 33.4).put('bunk', 91, 30.4).put('bunk', 94, 30.4).put('ammobox', 106.4, 30.6, { id: 'a1' }).put('locker', 104, 30, { id: 'l1', loot: 'locker', always: 'drum' }).put('crate', 90, 35.6, { id: 'cr2', loot: 'crate' }).put('suitcase', 105.6, 35.6, { id: 'sc1', loot: 'suitcase' }).put('sandbags', 94, 25).put('table', 102, 35.4);
   m.put('scrap', 11, 16.4, { id: 's1' }).put('scrap', 22, 24.6, { id: 's2' }).put('scrap', 52, 13.4, { id: 's3' }).put('scrap', 48.6, 12.6, { id: 's4' }).put('scrap', 112, 12.4, { id: 's5' }).put('scrap', 116, 13.6, { id: 's6' }).put('scrap', 122, 26.4, { id: 's7' }).put('rubble', 41.6, 23.6, { id: 'r1' }).put('corpse', 81, 16.6, { id: 'c1', loot: 'corpse' }).put('casings', 119, 26.2).put('puffs', 17, 27, { id: 'p1' }).put('puffs', 20, 26.6, { id: 'p2' }).put('radbarrel', 75, 24.4);
   m.foe('rat', 16, 22).foe('rat', 18.6, 25.4).foe('rat', 50, 14).foe('rat', 43, 22).foe('blind', 114, 13.4).foe('bandit', 97, 26.4).foe('bandit', 98.6, 33.6).foe('bandit', 103, 34).foe('bandit', 92, 34).foe('bandit', 100, 31).foe('rat', 76, 21);
+  m.put('knife', 53.4, 33.8, { id: 'wolfknife' }).put('oldstump', 53.4, 33.8, { id: 'oldstump' }).put('bones', 47.6, 35).put('bones', 54.8, 36).put('fire', 48.4, 33);
   m.rad(76, 23, 4, 1.8);
   m.exit(0, 15, 1.2, 10, 'market', 'east', 'Rynochnaya').exit(w - 1.2, 15, 1.2, 10, 'kuzn', 'west', 'Kuznechnaya');
-  m.dec(sign(27, 11 * T, 'VESOVAYA', R[1]), scrawl(37 * T, 11 * T, 'COUNTING', S[5]), scrawl(53 * T, 15 * T, 'WHEELS PAY'), scrawl(72 * T, 15 * T, 'NO MORE COLONELS'), sign(116, 15 * T, 'KUZNECHNAYA', E[0]), poster(45 * T, 15 * T, 0), poster(106 * T, 15 * T, 2), stain(97 * T, 27 * T, 14, E[0], 0.5), stain(81 * T, 17 * T, 12, E[1], 0.4, 2), stain(62 * T, 20 * T, 22, B[0], 0.45, 4), cable(56 * T, 15.2 * T, 70 * T, 15.4 * T), cable(108 * T, 15.2 * T, 126 * T, 15.2 * T));
+  m.dec(sign(27, 11 * T, 'VESOVAYA', R[1]), scrawl(37 * T, 11 * T, 'COUNTING', S[5]), scrawl(53 * T, 15 * T, 'WHEELS PAY'), scrawl(72 * T, 15 * T, 'NO MORE COLONELS'), scrawl(42 * T, 15 * T, 'HOME BY SIX', E[2]), stain(51 * T, 35 * T, 16, E[0], 0.4, 7), sign(116, 15 * T, 'KUZNECHNAYA', E[0]), poster(45 * T, 15 * T, 0), poster(106 * T, 15 * T, 2), stain(97 * T, 27 * T, 14, E[0], 0.5), stain(81 * T, 17 * T, 12, E[1], 0.4, 2), stain(62 * T, 20 * T, 22, B[0], 0.45, 4), cable(56 * T, 15.2 * T, 70 * T, 15.4 * T), cable(108 * T, 15.2 * T, 126 * T, 15.2 * T));
   return m;
 }
 

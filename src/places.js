@@ -8,6 +8,7 @@ import { G, bark, burst, removeProp, spawnFoe, travel } from './game.js';
 import { hit, input } from './input.js';
 import { sfx } from './audio.js';
 import * as MEM from './memory.js';
+import * as LO from './lore.js';
 import * as REP from './repute.js';
 
 const S = () => G.S, R = () => G.S.rep, bye = ['Leave', null], say = (t, ...o) => ({ t, o: [...o, bye] });
@@ -35,8 +36,8 @@ export function ring() { sfx.bell(); G.shake = 1; if (G.map.id === 'rybachya') {
 // ---------- fishing ----------
 export function cast(q) {
   const s = S(), r = R(); if (!G.count('rod')) { G.toast('You need a fishing rod. Nonna at Rybachya has some.', 'rod'); sfx.no(); return; } if (s.en < 4) { G.toast('Too tired. Eat something or sleep.'); sfx.no(); return; }
-  if (r.fish.day !== s.day) r.fish = { day: s.day, n: 0, all: r.fish.all || 0 }; if (r.fish.n >= 12) { G.toast('Nothing bites any more today. They talk to each other.'); return; }
-  const [dx, dy] = q.cast || [30, 4]; G.fish = { q, x: q.x + dx, y: q.y + dy, st: 'wait', t: range(1.6, 5), n: 0, what: bites() }; const p = G.p; p.act = null; p.aim = Math.atan2(dy, dx); p.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; sfx.swing(); if (!r.fish.told) { r.fish.told = 1; G.toast(input.touch ? 'Wait until the float goes under. Then press the round button at once.' : 'Wait until the float goes under. Then press E at once.'); }
+  if (r.fish.day !== s.day) r.fish = { day: s.day, n: 0, all: r.fish.all || 0 }; if (r.fish.n >= LO.fishMax()) { G.toast('Nothing bites any more today. They talk to each other.'); return; }
+  const [dx, dy] = q.cast || [30, 4]; G.fish = { q, x: q.x + dx, y: q.y + dy, st: 'wait', t: range(1.6, 5) * LO.calmWater(), n: 0, what: bites() }; const p = G.p; p.act = null; p.aim = Math.atan2(dy, dx); p.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; sfx.swing(); if (!r.fish.told) { r.fish.told = 1; G.toast(input.touch ? 'Wait until the float goes under. Then press the round button at once.' : 'Wait until the float goes under. Then press E at once.'); }
 }
 function bites() { const r = R(); if (!r.grand && r.fish.all > 14 && Math.random() < 0.12) return 'grandad'; let k = Math.random(); for (const [id, c] of CATCH) if ((k -= c) < 0) return id; return 'carp'; }
 export function fishing(dt) { // true while the line is out
@@ -47,11 +48,11 @@ export function fishing(dt) { // true while the line is out
   else if (press) { f.n++; sfx.pump(); burst(f.x, f.y, 1, 5, ['#58b096', '#2f7672'], 40); if (f.n >= ({ eel: 2, grandad: 4 }[f.what] || 1)) land(f); else { f.st = 'pull'; f.t = range(0.4, 1); G.toast(f.what === 'grandad' ? 'Something very large leans the other way.' : 'It fights. Wait for the next pull.'); } } else if (f.t <= 0) { G.toast('It took the bait and left.'); again(); }
   if (G.fish) G.near = { fish: 1, label: G.fish.st === 'bite' ? 'Pull!' : 'Wait', x: p.x, y: p.y - 30 }; return true;
 }
-function again() { const f = G.fish; Object.assign(f, { st: 'wait', t: range(1.6, 5), n: 0, what: bites() }); S().en = Math.max(0, S().en - 1); if (S().en < 4) G.fish = null; }
+function again() { const f = G.fish; Object.assign(f, { st: 'wait', t: range(1.6, 5) * LO.calmWater(), n: 0, what: bites() }); S().en = Math.max(0, S().en - 1); if (S().en < 4) G.fish = null; }
 function land(f) {
   const s = S(), r = R(); s.en = Math.max(0, s.en - 3); r.fish.n++; r.fish.all = (r.fish.all || 0) + 1; G.xp(4); sfx.pop(); if (r.fish.all === 10) REP.did('fish', { blue: 8 });
   if (f.what === 'grandad') { r.grand = 1; G.fish = null; G.ui.ask('Something old', 'It is as long as your arm and has a beard. It has a hook in its lip already, a good one, from before the war. It looks straight at you, and it is not blind.', [['Put it back', () => { sfx.splash(); REP.add('blue', 12); G.xp(40); G.toast('It stays by the jetty for a while. Then it is gone.'); s.log.push('I caught something old at Rybachya and let it go. It nodded. I am quite sure that it nodded.'); }], ['Keep it', () => { G.give('grandad', 1); REP.add('blue', -4); }]]); return; }
-  if (f.what === 'caps') { const n = irange(6, 20); s.caps += n; G.toast(`${n} caps in a tin`, 'cap'); sfx.coin(); } else G.give(f.what, 1); if (r.fish.n >= 12) { G.fish = null; G.toast('That was the last one for today.'); } else again();
+  if (f.what === 'caps') { const n = irange(6, 20); s.caps += n; G.toast(`${n} caps in a tin`, 'cap'); sfx.coin(); } else G.give(f.what, 1); if (r.fish.n >= LO.fishMax()) { G.fish = null; G.toast('That was the last one for today.'); } else again();
 }
 
 // ---------- every frame ----------

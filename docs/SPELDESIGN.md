@@ -37,7 +37,7 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 1. **Ljuset drar åt två håll.** Råttor skyr lampan, nattfjärilar dras till den och de blinda bryr sig inte om ljus men hör dina steg. Du väljer hela tiden mellan att se och att inte märkas. *Grunden finns redan. Mer: M*
 2. **Nattåget.** Ett tänt tåg kör genom tunnlar som inte har haft ström på tjugo år. Någon står i fönstren. *Tåget finns redan i tunneln. Hela berättelsen: S*
 3. **Zarya.** Klockan tre på natten ropar döda högtalare ut en station som inte finns på någon karta. Det är spelets stora fråga, och svaret ligger bakom Den tysta ringen. *Första ledtråden finns. Resten: S*
-4. **Monster ur rysk folktro.** Folk kallar det i vattnet för Vodyanoy, näcken. Ingen vet vad det egentligen är. Fler att bygga på: Leshy i svampskogen, Kikimora i ventilationen, Domovoi hemma. *M*
+4. **Monster ur rysk folktro.** Folk kallar det i vattnet för Vodyanoy, näcken. Ingen vet vad det egentligen är. Leshy i svampskogen, Kikimora i ventilationen, Rusalka på Blå linjen, varulven på Rostlinjen och Domovoi hemma. *Klart*
 5. **Någon bor redan hemma.** Bröd försvinner på natten och något ligger kvar i stället, en knapp eller en medalj. Lämnar du mat ute får du bättre gåvor. Slutar du blir det något annat. *Klart*
 
 ### Hemma
@@ -58,7 +58,7 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 16. **Rykte på varje station.** Hjälper du Gula linjen blir Rostlinjen kallare mot dig. *Klart.*
 17. **Vapen med minne.** Ett vapen du haft länge får ett namn, repor och en egen egenhet. *Klart.*
 
-**Näst på tur: 4, 12 och 1.** Folktrons monster, årstider under jorden och ljus som drar åt båda hållen.
+**Näst på tur: 12 och 1.** Årstider under jorden och ljus som drar åt båda hållen.
 
 ## 3. Linjerna
 
@@ -90,6 +90,13 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 
 **Vapnens minne.** Ett vapen får namn och gåva vid 12 poäng, ett lynne vid 40 och rykte vid 100. Vanliga offer ger 1 poäng, svårare ger mer. Ignat på Kuznechnaya kan byta namn och slipa bort ett lynne, men då kommer ett annat.
 
+**De fyra från folktron.** Varje väsen har en egen regel och två slut, slåss eller göra som de gamla sa.
+- Kikimora (serviceschaktet) släcker lampan och stjäl halva högen av något. Tre tygbitar i boet ger fred, och hon lämnar fynd var tredje natt.
+- Leshy (Low Wood, bakom svampen vid km 4) visslar från den väg som leder fel. I ljus är han trä och tål nästan allt, i mörker går han att döda. Bröd och salt ger fred. Dör han växer inget mer i skogen.
+- Rusalka (Blå linjen, km 11) sjunger dig ner i vattnet. Malört i fickan skyddar. Lavr vet vad hon hette, och namnet ger fred. Fred ger fler fiskar per dag, död ger färre.
+- Volkolak (Rostlinjen, km 14) är Rodion på dagen och varg efter klockan sex. Han anfaller när du tittar bort. Hans syster Zhanna har en visselpipa till honom. Dra ut kniven på dagen så blir han människa, på natten så förblir han varg.
+- Lukerya på Rynochnaya berättar hur de fungerar. När alla fyra är avgjorda ger hon en röd tråd som räddar livet en gång om dagen.
+
 **Balansen är gissad.** Priser, skada och hur fort saker växer har jag satt på känsla. De behöver justeras när någon har spelat på riktigt.
 
 ## 6. För den som ska köra eller bygga vidare
@@ -97,4 +104,4 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - Ingen installation: öppna mappen med en enkel webbserver (`npm start`) och gå till `http://localhost:8000`.
 - `npm test` spelar igenom de viktigaste delarna i en webbläsare och säger till om något har gått sönder. Kräver Playwright.
 - All grafik, alla ljud och alla kartor ritas av koden i `src/`. Typsnittet är Jersey 15 (fri licens, se `fonts/OFL.txt`).
-- Föremål, recept, priser och perks ligger i `src/data/items.js`. Personer, samtal, butiker och uppdrag ligger i `src/data/people.js`. Rybachya och Kuznechnaya ligger i `src/places.js`, `src/maps2.js` och `src/data/places.js`, ryktet i `src/repute.js` och vapnens minne i `src/memory.js` och `src/data/memory.js`. De som flyttar in, rådets frågor och radion ligger i `src/data/residents.js`, och reglerna för livet hemma i `src/home.js`. Dressinen ligger i `src/car.js`. Karavanernas vägar, risker och resande ligger i `src/data/roads.js`, och reglerna för dem i `src/roads.js`. Kartorna ligger i `src/maps.js`.
+- Föremål, recept, priser och perks ligger i `src/data/items.js`. Personer, samtal, butiker och uppdrag ligger i `src/data/people.js`. Rybachya och Kuznechnaya ligger i `src/places.js`, `src/maps2.js` och `src/data/places.js`, ryktet i `src/repute.js` och vapnens minne i `src/memory.js`, folktrons väsen i `src/lore.js`, `src/data/lore.js` och `src/maps3.js`, och minnets data i `src/data/memory.js`. De som flyttar in, rådets frågor och radion ligger i `src/data/residents.js`, och reglerna för livet hemma i `src/home.js`. Dressinen ligger i `src/car.js`. Karavanernas vägar, risker och resande ligger i `src/data/roads.js`, och reglerna för dem i `src/roads.js`. Kartorna ligger i `src/maps.js`.

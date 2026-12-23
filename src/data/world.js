@@ -43,4 +43,4 @@ export const TRACKS = [
 ];
 export const RING = { x: 170, y: 104, rx: 38, ry: 36 };
 // Unmarked passages, drawn in pencil once you have walked them.
-export const PENCIL = [{ flag: 'ducts', pts: [[70, 118], [66, 128], [78, 136], [72, 144], [74, 152]] }];
+export const PENCIL = [{ flag: 'ducts', pts: [[70, 118], [66, 128], [78, 136], [72, 144], [74, 152]] }, { flag: 'wood', pts: [[92, 118], [88, 111], [94, 105], [88, 98]] }];

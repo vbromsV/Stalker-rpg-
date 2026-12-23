@@ -25,6 +25,8 @@ export const ITEMS = {
   grip: { n: 'Wrapped Grip', t: 'mod', val: 60, mod: { spread: 0.65, reload: 0.8 }, d: 'Steadier aim, quicker reload.' },
   // Clothing
   gasmask: { n: 'Gas Mask', t: 'mask', val: 220, d: 'Blocks most radiation while a filter lasts. Press G to pull it on.' },
+  barkheart: { n: 'Heartwood Stock', t: 'mod', val: 320, mod: { spread: 0.5, reload: 0.85, dmg: 1.1 }, d: 'Wood that grew without light. Halves the spread, reloads quicker, 10% more damage. It is warm.' },
+  wolfcoat: { n: 'Wolf Coat', t: 'body', val: 420, armor: 0.28, rad: 0.05, slow: 1.06, d: 'Takes 28% off every blow, and you walk a little faster in it. You try not to think about whose it was.' },
   coat: { n: 'Padded Coat', t: 'body', val: 110, armor: 0.16, rad: 0.05, d: 'Quilted cotton, three layers. Takes 16% off every blow.' },
   rig: { n: 'Stalker Rig', t: 'body', val: 480, armor: 0.34, rad: 0.25, d: 'Rubberised, plated, mended a hundred times. 34% protection, 25% less radiation.' },
   plate: { n: 'Forge Plate', t: 'body', val: 720, armor: 0.48, rad: 0.05, slow: 0.93, d: 'Boiler steel on leather straps. 48% protection. You walk a little slower, and much more bravely.' },
@@ -44,6 +46,7 @@ export const ITEMS = {
   stew: { n: 'Platform Stew', t: 'food', val: 48, st: 20, meal: 7, heal: 70, en: 60, buff: ['strong', 150], d: 'Zoya will not say what the meat is. +25% damage for a while.' },
   broth: { n: 'Glowcap Broth', t: 'food', val: 40, st: 20, meal: 3, heal: 10, en: 25, buff: ['eyes', 180], d: 'Your eyes open to the dark for a few minutes.' },
   tea: { n: 'Mushroom Tea', t: 'food', val: 15, st: 20, heal: 5, en: 45, d: 'Black, hot, tastes of cellar.' },
+  loaf: { n: 'Bread and Salt', t: 'food', val: 26, st: 10, meal: 3, heal: 18, en: 30, d: 'Potato bread with a pinch of real salt. You eat it with guests. Or you leave it for somebody.' },
   wtea: { n: 'Wormwood Tea', t: 'food', val: 45, st: 20, rad: -45, en: 5, d: 'Unbearably bitter. Removes radiation.' },
   onion: { n: 'Onion', t: 'food', val: 11, st: 50, heal: 3, en: 6, meal: 1, d: 'Makes everything taste as if somebody cared.' },
   beet: { n: 'Beetroot', t: 'food', val: 13, st: 50, heal: 5, en: 8, meal: 1, d: 'Red to the bone.' },
@@ -86,6 +89,9 @@ export const ITEMS = {
   oldphoto: { n: 'Photograph', t: 'junk', val: 40, d: 'A platform with all its lamps lit. On the back, in pencil: next year here again.' },
   tail: { n: 'Rat Tail', t: 'junk', val: 5, st: 40, parts: { chem: 1 }, d: 'Some stations pay a bounty.' },
   heart: { n: "Vodyanoy's Heart", t: 'junk', val: 260, parts: { chem: 6 }, d: 'It is still warm. It is still beating.' },
+  spindle: { n: 'Spindle', t: 'junk', val: 90, parts: { wood: 1, cloth: 2 }, d: 'It turns a little if you put it down. Always the same way.' },
+  comb: { n: "Rusalka's Comb", t: 'junk', val: 210, d: 'Bone, very old. It is never quite dry.' },
+  tinwhistle: { n: 'Tin Whistle', t: 'quest', d: 'Made by a nine-year-old from a cartridge box. For Rodion at km 14. By day.' },
   tape: { n: 'Cassette: "ZARYA"', t: 'quest', val: 0, d: 'A strip of label, a word in pencil: DAWN. Someone at home has a radio with a tape deck.' },
   // Placeable
   m_crate: { n: 'Crate', t: 'place', prop: 'crate', val: 20, d: 'Holds 18 stacks.' },
@@ -148,6 +154,7 @@ export const RECIPES = [
   { out: 'tea', at: 'stove', in: { pale: 2 } },
   { out: 'wtea', at: 'stove', in: { wormwood: 1 }, n: 1 },
   { out: 'bakedpot', at: 'stove', in: { potato: 1, wood: 1 } },
+  { out: 'loaf', at: 'stove', in: { potato: 2, wood: 1 } },
   { out: 'stew', at: 'stove', in: { potato: 1, pale: 2, tail: 1 } },
   { out: 'broth', at: 'stove', in: { glowcap: 2 } },
   { out: 'pie', at: 'stove', in: { pale: 3, onion: 1, wood: 1 } },
@@ -225,6 +232,10 @@ export const LOOT = {
   blind: [['chem', 0.6, 1, 2], ['cloth', 0.4, 1, 2], ['caps', 0.3, 2, 8]],
   moth: [['dust', 0.7, 1, 2]],
   bandit: [['rev', 0.8, 3, 9], ['caps', 0.9, 6, 24], ['round', 0.45, 1, 3], ['bandage', 0.25, 1, 1], ['shell', 0.3, 1, 4], ['tushonka', 0.15, 1, 1], ['grip', 0.06, 1, 1]],
+  kik: [['spindle', 1, 1, 1], ['wire', 1, 2, 4], ['cloth', 0.8, 1, 3]],
+  rus: [['comb', 1, 1, 1], ['round', 1, 3, 6], ['wormwood', 0.6, 1, 2]],
+  lesh: [['barkheart', 1, 1, 1], ['glowcap', 1, 3, 6], ['round', 1, 4, 7]],
+  wolf: [['wolfcoat', 1, 1, 1], ['round', 1, 4, 8]],
   vod: [['heart', 1, 1, 1], ['round', 1, 6, 10], ['chem', 1, 3, 5], ['drum', 1, 1, 1]],
 };
 

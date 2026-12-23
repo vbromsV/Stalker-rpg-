@@ -1,10 +1,14 @@
 // What a weapon can learn. Everything here is data; the rules are in src/memory.js.
-export const POINTS = { rat: 1, moth: 1, blind: 3, bandit: 3, vod: 25 };
+export const POINTS = { rat: 1, moth: 1, blind: 3, bandit: 3, vod: 25, kik: 6, rus: 18, lesh: 22, wolf: 20 };
 export const STAGES = [12, 40, 100]; // a name, a temper, a legend
 
 // The first thing a weapon learns comes from how you used it. w = how much one such kill counts towards it.
 export const DEEDS = {
   vod: { w: 40, names: ["Old Man's Tooth", 'Low Tide'], q: 'water', t: n => 'It was there when the Old Man of the Water went under.' },
+  lesh: { w: 36, names: ['Bread and Salt', 'The Woodcutter'], q: 'dark', t: n => 'It killed a wood, in the dark, with the lamp out.' },
+  wolf: { w: 34, names: ['Past Six', 'The Red Scarf'], q: 'low', t: n => 'It stopped the wolf at km 14. Somebody had knitted that scarf.' },
+  rus: { w: 32, names: ['Parsley', 'Say Nothing'], q: 'water', t: n => 'It ended a song at km 11.' },
+  kik: { w: 12, names: ['The Shuttle', 'Loose Thread'], q: 'dark', t: n => 'It killed something in the pipes that weighed nothing.' },
   gold: { w: 4, names: ['Goldtooth', 'The Banker', 'Small Fortune'], q: 'gold', t: n => `${n} killed with clean rounds. Somebody could have eaten for a month.` },
   low: { w: 4, names: ['Not Yet', 'One More Day', 'The Argument'], q: 'low', t: n => `${n} killed when you could hardly stand.` },
   dark: { w: 3, names: ['Whisper', 'Good Evening', 'Nobody'], q: 'dark', t: n => `${n} never knew you were there.` },

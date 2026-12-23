@@ -19,6 +19,8 @@ import * as ST from './state.js';
 import * as HM from './home.js';
 import * as RD from './roads.js';
 import { ROUTES } from './data/roads.js';
+import { pages } from './lore.js';
+import { creatures } from './art/creatures.js';
 import { FOLK, JOBS, COUNCIL, ROOMS } from './data/residents.js';
 
 const $ = s => document.querySelector(s), S = () => G.S, urls = {};
@@ -100,8 +102,12 @@ function maps() {
 function self() {
   const s = S(), t = TRAITS[s.trait], need = ST.xpFor(s.lvl); tabbed(`<div class="cols"><div class="who"><div class="face"><canvas id="facec" width="16" height="16"></canvas><div><h3>Level ${s.lvl}</h3><div class="meter"><b style="width:${(s.xp / need) * 100}%"></b></div><small>${Math.floor(s.xp)} of ${need} experience</small></div></div>${t ? `<div class="card"><h4>${t.n}</h4><p class="good">${t.up}</p><p class="bad">${t.down}</p></div>` : ''}<dl><dt>Health</dt><dd>${Math.ceil(s.hp)} / ${ST.maxHp(s)}</dd><dt>Radiation</dt><dd>${Math.round(s.rad)}%</dd><dt>Days survived</dt><dd>${s.day - 1}</dd><dt>Harvests</dt><dd>${s.st.harvest}</dd><dt>Things made</dt><dd>${s.st.craft}</dd><dt>Creatures killed</dt><dd>${s.st.kills}</dd></dl></div><div><h4>${s.pts ? `Choose ${s.pts === 1 ? 'a perk' : s.pts + ' perks'}` : 'Perks'}</h4><div class="perks">${Object.entries(PERKS).map(([k, p]) => `<button data-perk="${k}" class="perk ${s.perks[k] ? 'has' : ''}" ${s.perks[k] || !s.pts ? 'disabled' : ''}><b>${p.n}</b><span>${p.d}</span></button>`).join('')}</div>${s.pts ? '' : '<p class="dim">You get one perk point each level.</p>'}</div></div>`); $('#facec').getContext('2d').drawImage(portrait({ ...look(), mask: 0 }), 0, 0);
 }
+// The notebook: a small picture of each of them, cut out of the creature itself.
+const CUT = { kik: ['kik', 'walk', 4, 1, 22], rus: ['rus', 'walk', 6, 3, 27], lesh: ['lesh', 'walk', 9, 1, 36], wolf: ['wolf', 'low', 22, 5, 24], vod: ['vod', 'walk', 6, 0, 34] }; let beastArt;
+const beastPics = () => { for (const e of panel.querySelectorAll('[data-beast]')) { const k = e.dataset.beast, x = e.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#131a20'; x.fillRect(0, 0, 36, 36); if (k === 'domo') { x.drawImage(DOMO().r[0], 4, 4); continue; } beastArt ||= creatures(); const [a, m, X, Y, w] = CUT[k]; x.drawImage(beastArt[a][m].r[0], X, Y, w, w, (36 - w) >> 1, (36 - w) >> 1, w, w); } };
+const notebook = () => { const l = pages(); return l.length ? `<h4>Things in the dark</h4>${l.map(b => `<div class="card beast"><canvas data-beast="${b.k}" width="36" height="36"></canvas><div><h3>${b.n}</h3><p class="dim">${esc(b.w)}</p>${b.end ? `<p class="${b.how === 'peace' ? 'good' : 'bad'}">${esc(b.end)}</p>` : b.t.map(t => `<p>${esc(t)}</p>`).join('')}</div></div>`).join('')}` : ''; };
 function tasks() {
-  const s = S(), a = Object.keys(QUESTS).filter(k => s.q[k] === 1), d = Object.keys(QUESTS).filter(k => s.q[k] === 2); tabbed(`${a.length ? '' : '<p class="dim">Nothing asked of you. Talk to people. A mark over their head means they have something to say.</p>'}${a.map(k => { const q = QUESTS[k]; return `<div class="card"><h3>${q.n}</h3><p>${esc(q.d)}</p><ul class="steps">${q.steps(G).map(([t, h, n]) => `<li class="${h >= n ? 'ok' : ''}">${esc(t)}${n > 1 ? ` <b>${Math.min(h, n)}/${n}</b>` : ''}</li>`).join('')}</ul></div>`; }).join('')}${s.log.length ? `<h4>Notes</h4>${s.log.map(l => `<p class="note">${esc(l)}</p>`).join('')}` : ''}${d.length ? `<h4>Done</h4><p class="dim">${d.map(k => QUESTS[k].n).join(', ')}</p>` : ''}`);
+  const s = S(), a = Object.keys(QUESTS).filter(k => s.q[k] === 1), d = Object.keys(QUESTS).filter(k => s.q[k] === 2); tabbed(`${a.length ? '' : '<p class="dim">Nothing asked of you. Talk to people. A mark over their head means they have something to say.</p>'}${a.map(k => { const q = QUESTS[k]; return `<div class="card"><h3>${q.n}</h3><p>${esc(q.d)}</p><ul class="steps">${q.steps(G).map(([t, h, n]) => `<li class="${h >= n ? 'ok' : ''}">${esc(t)}${n > 1 ? ` <b>${Math.min(h, n)}/${n}</b>` : ''}</li>`).join('')}</ul></div>`; }).join('')}${notebook()}${s.log.length ? `<h4>Notes</h4>${s.log.map(l => `<p class="note">${esc(l)}</p>`).join('')}` : ''}${d.length ? `<h4>Done</h4><p class="dim">${d.map(k => QUESTS[k].n).join(', ')}</p>` : ''}`); beastPics();
 }
 let part = 'home';
 const faces = () => { for (const e of panel.querySelectorAll('[data-face]')) e.getContext('2d').drawImage(e.dataset.face === 'cat' ? catFace() : portrait(LOOKS[e.dataset.face]), 0, 0); }, face = id => `<canvas class="pf" data-face="${id}" width="16" height="16"></canvas>`;
