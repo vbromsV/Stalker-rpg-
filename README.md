@@ -1,6 +1,6 @@
 # Wormwood Station
 
-Ett mörkt pixel-RPG om att odla, bygga och överleva under Moskva. Första spelbara skissen.
+Ett mörkt pixel-RPG om att odla, bygga och överleva under Moskva. Tidig spelbar version.
 
 - Starta: `npm start`, öppna sedan `http://localhost:8000`
 - Testa: `npm test`

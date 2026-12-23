@@ -23,6 +23,25 @@ class Map0 {
   dec(...d) { this.decals.push(...d); return this; }
 }
 
+function rooms(m, f) { // what Matvei has opened since
+  if (f.dorm) {
+    m.floor(18, 37, 16, 7, M.WOOD).floor(22, 32, 3, 6, M.CONC); m.style(16, 33, 20, 5, W.CREAM); m.style(20, 33, 7, 4, W.CREAM);
+    for (const x of [19.8, 27.4, 30, 32.4]) m.put('bunk', x, 39.4); m.put('bulb', 21, 41.4).put('bulb', 30, 41.4).put('locker', 25.4, 38.8, { id: 'dl1', loot: 'locker' }).put('table', 28.4, 42.8).put('suitcase', 32.8, 42.9, { id: 'ds1', loot: 'suitcase' }).put('bluerug', 21.6, 43);
+    m.dec(poster(29.6 * T, 37 * T, 1), scrawl(18 * T + 8, 37 * T, 'QUIET', S[5]), stain(27 * T, 42 * T, 16, B[0], 0.35, 5));
+  }
+  if (f.cistern) {
+    m.floor(57, 4, 8, 7, M.CONC).floor(54, 7, 4, 2, M.CONC); m.style(56, 0, 10, 5, W.METAL); m.style(54, 4, 3, 3, W.BRICK); m.paint(58, 7, 6, 3, M.GRATE);
+    m.put('watertank', 59.4, 7.2).put('watertank', 62.6, 7.2).put('tube', 61, 9.4).put('barrel', 64.2, 10.2); m.dec(cable(56 * T, 7.4 * T, 60 * T, 6 * T), stain(61 * T, 9 * T, 20, C[2], 0.5, 4));
+  }
+  if (f.sick) {
+    m.floor(56, 37, 8, 7, M.TILE).floor(53, 41, 4, 2, M.TILE); m.style(55, 33, 10, 5, W.TEAL);
+    m.put('cot', 58, 39.6).put('cot', 60.6, 39.6).put('medshelf', 63, 38.8, { id: 'md1', loot: 'med' }).put('tube', 60, 41.8).put('table', 62.4, 43); m.dec(poster(56.6 * T, 37 * T, 1), stain(59 * T, 41 * T, 10, E[1], 0.3, 7));
+  }
+  if (f.common && f.west) {
+    m.floor(3, 4, 10, 7, M.WOOD).floor(6, 10, 3, 6, M.CONC); m.style(1, 0, 14, 5, W.RED);
+    m.put('longtable', 7.9, 8.4).put('bench', 6.6, 9.9).put('bench', 9.5, 9.9).put('bulb', 5.2, 8).put('bulb', 10.6, 8).put('books', 11.8, 6.2, { deco: 1 }).put('banner', 4, 6.1); m.dec(mosaic(6.2 * T, 4 * T, 40));
+  }
+}
 function home(state) {
   const m = new Map0('home', 66, 50, 101);
   Object.assign(m, { name: 'Polynnaya', sub: 'Grey Line. Home.', safe: 1, amb: [0.185, 0.195, 0.27], tone: 'home', spawn: { start: [24, 21], east: [60.5, 31], bed: [22.2, 19.5] } });
@@ -40,11 +59,13 @@ function home(state) {
     m.put('bulb', 5, 17.5).put('bulb', 11, 24).put('bunk', 4, 17.6).put('bunk', 7, 17.6).put('suitcase', 10, 17.5, { id: 'wg1', loot: 'suitcase' });
     m.npc('ilya', 11, 20);
   } else { for (let i = 0; i < 9; i++) m.put('collapse', 14.2 + (i & 1) * 0.7, 16.4 + i * 1.9, { proj: 1 }); }
+  rooms(m, state.flags);
   m.rails.push({ y: 16 * T, x0: 14 * T, x1: 60 * T, worn: 0.12 }, { y: 30.5 * T, x0: 37 * T, x1: 63 * T, worn: 0.05 });
   for (const x of [18, 24, 30, 36, 42, 48, 54]) { m.put('column', x, 20.3).put('column', x, 26.6); }
   for (const x of [21, 27, 33, 39, 45, 51]) m.put('bulb', x, 23.4, { flick: x === 33 ? 1 : 0 });
   m.put('home', 23.4, 18.1).put('collapse', 58, 17.6).put('collapse', 60, 16.4).put('rubble', 56, 17.9, { id: 'hr1' });
   // life on the platform
+  m.put('pantry', 45.3, 20.2).put('plate', 19.4, 19.1).put('names', 15.9, 22.4);
   m.put('stove', 42.4, 20.9).put('table', 45, 22.4).put('bench', 45, 24.1).put('samovar', 48.1, 21.6).put('fire', 34, 23.4).put('bench', 31.3, 23.3).put('bench', 36.7, 23.3).put('radio', 39, 19.6);
   m.put('board', 51.8, 20.4).put('crate', 28.6, 19.2, { id: 'hc1', store: [['s_pale', 6], ['wood', 6], ['bandage', 1], ['tea', 2]] });
   m.put('tent', 56, 21.6).put('tent', 57, 25.4).put('barrel', 53.4, 19.4).put('crate', 52.6, 26.8, { deco: 1 });

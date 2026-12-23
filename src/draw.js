@@ -9,11 +9,13 @@ import { person } from './art/people.js';
 import { creatures } from './art/creatures.js';
 import { CROPART, trainCar } from './art/props.js';
 import { icons } from './art/icons.js';
+import { DOMO } from './art/props2.js';
+import { wants, NEED } from './home.js';
 import { sprite, canvas, text, textW, tint } from './art/kit.js';
 import { view, sx, gx, beginLight, drawLight, cast, present } from './render.js';
 
 export const ICON = icons();
-const CR = creatures(), CAR = trainCar(), crop = {}, soilArt = {}, white = new Map();
+const DM = DOMO(), CR = creatures(), CAR = trainCar(), crop = {}, soilArt = {}, white = new Map();
 const cropArt = (id, s) => ((crop[id] ||= [0, 1, 2, 3].map(i => CROPART[id](i)))[s]);
 const whiteOf = s => { let w = white.get(s); if (!w) { w = tint(s, '#f4ead2', 0.85); white.set(s, w); } return w; };
 function soil(mask, wet) { // mask: which neighbours are also turned
@@ -50,20 +52,27 @@ export function draw() {
   const low = clamp(1 - s.hp / 35, 0, 1) * (0.35 + Math.sin(t * 4) * 0.12); present({ time: t, rad: G.title ? 0 : Math.min(9, G.radNow) * (s.maskOn ? 0.6 : 1), hurt: Math.max(G.hurt * 0.85, G.title ? 0 : low), dark: G.fade });
 }
 function propDraw(q, t) {
-  const n = q.art.length, st = q.placed || q.fixed ? (q.fixed || q.on ? 1 : 0) : 1; let f = 0; if (n > 1) f = !st ? 0 : q.p === 'fire' ? ((t * 9 + q.x) | 0) % n : ((t * (q.p === 'fan' ? 16 : 5)) | 0) % n; const a = q.art[f], h = q.def.hang || 0, x = q.x - (a.width >> 1) + (q.jolt > 0 ? Math.round(Math.sin(t * 90)) : 0), y = q.y - a.height - h + (h ? 12 : 0);
-  let k = 1; const l = q.light; if (q.flick) k = Math.sin(t * 2.3 + q.x) > 0.55 && Math.sin(t * 31) > 0 ? 0.15 : 1; if (l) { if (l.kind === 'fire') k = 0.84 + Math.sin(t * 11 + q.x) * 0.07 + Math.sin(t * 23) * 0.05; if (q.p === 'growlamp' && !q.on) k = 0; if (G.S.min > 1320 && G.map.safe && q.p === 'bulb') k *= 0.45; drawLight(l.x, l.y - (q.def.hang ? 2 : 0), l.r, l.col, l.k * k, l.pts); }
+  const n = q.art.length, st = q.placed || q.fixed ? (q.fixed || q.on ? 1 : 0) : 1; let f = 0; if (n > 1) f = q.p === 'plate' ? (q.full ? 1 : G.S.h.wall.days ? 0 : 2) : q.p === 'rack' ? q.job || 0 : q.p === 'pigpen' ? ((t * 0.9) | 0) % n : q.p === 'fish' ? ((t * 1.4) | 0) % n : !st ? 0 : q.p === 'fire' ? ((t * 9 + q.x) | 0) % n : ((t * (q.p === 'fan' ? 16 : 5)) | 0) % n; const a = q.art[f], h = q.def.hang || 0, x = q.x - (a.width >> 1) + (q.jolt > 0 ? Math.round(Math.sin(t * 90)) : 0), y = q.y - a.height - h + (h ? 12 : 0);
+  let k = 1; const l = q.light; if (q.flick) k = Math.sin(t * 2.3 + q.x) > 0.55 && Math.sin(t * 31) > 0 ? 0.15 : 1; if (l) { if (l.kind === 'fire') k = 0.84 + Math.sin(t * 11 + q.x) * 0.07 + Math.sin(t * 23) * 0.05; if (q.placed && !q.on && (NEED[q.p] || q.p === 'still')) k = 0; if (G.S.min > 1320 && G.map.safe && q.p === 'bulb') k *= 0.45; drawLight(l.x, l.y - (l.beam ? 14 : q.def.hang ? 2 : 0), l.r, l.col, l.k * k, l.pts, !!l.beam); }
   if (!q.def.flat && !h && q.def.solid && q.p !== 'gate' && q.p !== 'crack' && q.p !== 'ladder' && q.p !== 'hatch') shadow(q.x, q.y, Math.min(a.width >> 1, -q.def.solid[0] + 1)); put(a, x, y);
   if (h) { sx.fillStyle = INK; for (let i = 0; i < 26; i++) { sx.globalAlpha = 1 - i / 26; sx.fillRect(Math.round(q.x - 1 - view.cx), Math.round(y - 1 - i - view.cy), 1, 1); } sx.globalAlpha = 1; } const g = q.def.glow; if (g && k > 0.1) { gx.globalAlpha = 0.6 * k; gx.fillStyle = g[4]; gx.fillRect(Math.round(x + g[0] - view.cx), Math.round(y + g[1] - view.cy), g[2], g[3]); gx.globalAlpha = 1; }
+  if (q.def.glows) q.def.glows.forEach((g, i) => { gx.globalAlpha = q.def.twinkle ? 0.14 + 0.12 * Math.sin(t * 1.7 + i * 2.1) : 0.6 * k; gx.fillStyle = g[4]; gx.fillRect(Math.round(x + g[0] - view.cx), Math.round(y + g[1] - view.cy), g[2], g[3]); gx.globalAlpha = 1; });
 }
 function water(t) {
   const { cx, cy } = view; for (let y = cy >> 4; y <= (cy + view.h) >> 4; y++) for (let x = cx >> 4; x <= (cx + view.w) >> 4; x++) for (let k = 0; k < 2; k++) { const px = x * T + ((hash2(x, y, k) * 13) | 0), py = y * T + ((hash2(x, y, k + 5) * 15) | 0), m = matAt(px, py); if (m !== M.WATER && m !== M.SLUDGE) continue; const p = Math.sin(t * 1.3 + hash2(x, y, k + 9) * 30); if (p < 0.25) continue; const w = Math.round(2 + p * 5), of = Math.round(Math.sin(t * 0.6 + y) * 3); if (matAt(px + of + w, py) !== m || matAt(px + of, py) !== m) continue; sx.fillStyle = m === M.WATER ? (p > 0.85 ? C[4] : C[3]) : X[0]; sx.fillRect(px + of - cx, py - cy, w, 1); }
 }
 function npcDraw(n, t) {
+  if (n.domo) { const a = DM.r[(t * 3 | 0) % 4]; shadow(n.x, n.y, 6); put(a, n.x - 8, n.y - 16); gx.fillStyle = '#efb85a'; for (const e of [5, 10]) gx.fillRect(Math.round(n.x - 8 + e - view.cx), Math.round(n.y - 9 - view.cy), 2, 1); return; }
+  if (n.guard) { guardDraw(n, t); return; }
   if (n.cat) { const set = n.go ? CR.cat.walk : CR.cat.sit, a = (n.face === 3 ? set.l : set.r)[(n.fr | 0) % 4]; shadow(n.x, n.y, 7); put(a, n.x - 9, n.y - 13); return; } const a = person(LOOKS[n.id])[n.face][n.go ? (n.fr | 0) % 4 : 0], small = LOOKS[n.id].small; shadow(n.x, n.y, 6);
   if (small) { const X = Math.round(n.x - 7 - view.cx), Y = Math.round(n.y - 21 - view.cy); sx.drawImage(a, X, Y, 15, 22); } else put(a, n.x - 9, n.y - 25 + (!n.go && Math.sin(t * 1.6 + n.ax) > 0.4 ? 0 : 0));
   if (G.S && wantsYou(n.id)) { const y = n.y - 37 + Math.sin(t * 3) * 1.5; gx.fillStyle = R[5]; gx.fillRect(Math.round(n.x - 1 - view.cx), Math.round(y - view.cy), 2, 5); gx.fillRect(Math.round(n.x - 1 - view.cx), Math.round(y + 6 - view.cy), 2, 2); }
 }
-function wantsYou(id) { const { q, flags: f } = G.S; return (id === 'zoya' && !q.soil) || (id === 'matvei' && (!f.armed || (q.air === 2 && !q.west) || (q.west === 1 && G.westReady()))) || (id === 'vesna' && (!q.quiet || (q.quiet === 1 && f.tape))) || (id === 'anya' && f.sawtrain && !f.anya); }
+function guardDraw(n, t) { // somebody from home with a gun in their hands
+  const a = person(LOOKS[n.id])[n.face][0], X = Math.round(n.x - view.cx), Y = Math.round(n.y - view.cy); if (n.hp <= 0) { sx.save(); sx.translate(X, Y - 5); sx.rotate(-Math.PI / 2); sx.drawImage(a, -9, -13); sx.restore(); return; }
+  shadow(n.x, n.y, 6); if (n.face === 1) weapon('nagan', n.x, n.y, n.aim, true, 0); put(n.hit > 0 ? whiteOf(a) : a, n.x - 9, n.y - 25); if (n.face !== 1) weapon('nagan', n.x, n.y, n.aim, false, 0); if (n.hp < n.max) { gx.fillStyle = '#1b2a20'; gx.fillRect(X - 8, Y - 32, 16, 2); gx.fillStyle = '#73935c'; gx.fillRect(X - 8, Y - 32, Math.round((16 * n.hp) / n.max), 2); }
+}
+function wantsYou(id) { const { q, flags: f } = G.S; return wants(id) || (id === 'zoya' && !q.soil) || (id === 'matvei' && (!f.armed || (q.air === 2 && !q.west) || (q.west === 1 && G.westReady()))) || (id === 'vesna' && (!q.quiet || (q.quiet === 1 && f.tape))) || (id === 'anya' && f.sawtrain && !f.anya); }
 function foeDraw(f, t) {
   if (f.kind === 'vod' && f.hidden) { if (f.seen) { sx.fillStyle = C[4]; for (let i = 0; i < 3; i++) { const r = ((t * 18 + i * 9) % 27) + 4; for (let a = 0; a < 6.28; a += 0.35) if (Math.sin(a * 3 + i) > -0.2) sx.fillRect(Math.round(f.x + Math.cos(a) * r - view.cx), Math.round(f.y + Math.sin(a) * r * 0.45 - view.cy), 2, 1); } } return; }
   let a, w, dy = 0; const fr = (f.fr | 0) % 4; if (f.kind === 'bandit') { a = f.look[f.dir][f.fr % 4 | 0]; if (f.st === 'hunt') weapon(f.gun, f.x, f.y, f.aim, f.dir === 1, 0); } else { const c = CR[f.kind], set = f.kind === 'blind' ? (f.st === 'sleep' ? c.sleep : f.wind > 0 || f.rec > 0.35 ? c.attack : c.walk) : f.kind === 'vod' ? (f.st === 'rise' ? c.rise : f.atk > 0 ? c.attack : c.walk) : c.walk; a = (f.face > 0 ? set.r : set.l)[fr]; } if (f.kind === 'moth') dy = 14 + Math.sin(t * 5 + f.hx) * 3;

@@ -2,20 +2,20 @@
 
 Arbetsnamn. Hemstationen heter Polynnaya efter *polyn*, malört. I spelet är malört en gröda som drar strålning ur kroppen.
 
-Du styr riktningen. Kapitel 2 är mina förslag, numrerade så att du kan svara "ja till 1, 4 och 7, nej till 9".
+Du styr riktningen. Kapitel 2 är förslagen. Alla 17 är godkända, och hemmet byggs först. Ljuset är godkänt som det är och ska inte ändras.
 
 ## 1. Var spelet är nu
 
-Första versionen är en spelbar skiss med början på alla delar. Så här ligger dina egna idéer till:
+Det finns en spelbar början på alla delar, och hemmet är utbyggt. Så här ligger dina egna idéer till:
 
 | Din idé | Nu | Saknas |
 |---|---|---|
-| Hemstation som växer | Fyra invånare, odling, maskinhall och sovsal. En raserad del i väster går att öppna | Fler delar att bygga ut, fler invånare |
-| Maskiner för ström, vatten och luft | Pedalgenerator, dieselgenerator, vattenrenare, fläkt, odlingslampa. Räcker inte strömmen stannar de nyaste | Kablar, rör, slitage, reparationer |
-| Odling | Spade, kanna, svag ram runt rutan, fyra grödor som växer över natten | Fler grödor, djur, gödsel, svampsorter |
-| Mat som läker och hjälper | 12 sorters mat och medicin, fyra tillfälliga effekter | Fler recept |
-| Hantverk och isärplockning | 32 recept. Skrot, vapen och kläder kan brytas ned | Fler föremål, bygga ihop egna vapen |
-| Utsmyckning | Matta, lampor, samovar | Det mesta |
+| Hemstation som växer | Tolv personer kan flytta in, med yrken, behov och hemligheter. Västra delen och fyra nya rum går att öppna | Fler flyktingar, egna rum |
+| Maskiner för ström, vatten och luft | Pedalgenerator, dieselgenerator, vattenrenare, fläkt, odlingslampa, droppbevattning, destilleri, torkställning, patronpress, grisstia. Räcker inte strömmen stannar de nyaste | Kablar, rör, slitage, reparationer |
+| Odling | Spade, kanna, svag ram runt rutan, sex grödor som växer över natten, en gris | Fler djur, gödsel, svampsorter |
+| Mat som läker och hjälper | 19 sorters mat och medicin, fyra tillfälliga effekter | Fler recept |
+| Hantverk och isärplockning | 56 recept. Skrot, vapen och kläder kan brytas ned | Fler föremål, bygga ihop egna vapen |
+| Utsmyckning | Mattor, ljusslinga, böcker, grammofon, gran, akvarium, schack, klocka och mer. Trivseln höjer stämningen | Måla väggar och golv |
 | Utforska och skjuta | En tunnel, servicegångar och en översvämmad station | Resten av tunnelbanan |
 | Monster och banditer | Råttor, de blinda, nattfjärilar, banditer och en boss | Fler sorter, en egen för varje linje |
 | Ljus och mörker | Ficklampa med skuggor. Mörkret är grått så att man kan ta sig fram | Lampor som tar slut, facklor, egna lampor i tunneln |
@@ -37,16 +37,16 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 2. **Nattåget.** Ett tänt tåg kör genom tunnlar som inte har haft ström på tjugo år. Någon står i fönstren. *Tåget finns redan i tunneln. Hela berättelsen: S*
 3. **Zarya.** Klockan tre på natten ropar döda högtalare ut en station som inte finns på någon karta. Det är spelets stora fråga, och svaret ligger bakom Den tysta ringen. *Första ledtråden finns. Resten: S*
 4. **Monster ur rysk folktro.** Folk kallar det i vattnet för Vodyanoy, näcken. Ingen vet vad det egentligen är. Fler att bygga på: Leshy i svampskogen, Kikimora i ventilationen, Domovoi hemma. *M*
-5. **Någon bor redan hemma.** Bröd försvinner på natten och något ligger kvar i stället, en knapp eller en medalj. Lämnar du mat ute får du bättre gåvor. Slutar du blir det något annat. *Finns i enkel form. Mer: L*
+5. **Någon bor redan hemma.** Bröd försvinner på natten och något ligger kvar i stället, en knapp eller en medalj. Lämnar du mat ute får du bättre gåvor. Slutar du blir det något annat. *Klart*
 
 ### Hemma
 
-6. **Flyktingar vid porten.** Varje person har ett yrke, ett behov och en hemlighet. Släpper du in alla räcker inte luften. *M*
-7. **Stationsrådet.** En gång i veckan röstar de boende: ransonera, stäng porten, ge vapen till fler? Dina val formar stationen. *M*
-8. **Namnväggen.** Alla som dör får sitt namn på en vägg. Du ser den varje gång du går ut. *L*
-9. **Kvällar vid samovaren.** Sitt ner, lyssna på en historia, lär känna folk. Det är spelets lugnaste stund. *M*
-10. **Egen radio.** Spela in meddelanden. Rätt ord lockar hantverkare, fel ord lockar rövare. *M*
-11. **Belägring som annonseras i förväg.** Tre dagar att förbereda sandsäckar, lampor och folk. Går att stänga av för den som vill ha det lugnt. *M*
+6. **Flyktingar vid porten.** Varje person har ett yrke, ett behov och en hemlighet. Släpper du in alla räcker inte luften. *Klart*
+7. **Stationsrådet.** En gång i veckan röstar de boende: ransonera, stäng porten, ge vapen till fler? Dina val formar stationen. *Klart, åtta frågor*
+8. **Namnväggen.** Alla som dör får sitt namn på en vägg. Du ser den varje gång du går ut. *Klart*
+9. **Kvällar vid samovaren.** Sitt ner, lyssna på en historia, lär känna folk. Det är spelets lugnaste stund. *Klart*
+10. **Egen radio.** Spela in meddelanden. Rätt ord lockar hantverkare, fel ord lockar rövare. *Klart*
+11. **Belägring som annonseras i förväg.** Tre dagar att förbereda sandsäckar, lampor och folk. Går att stänga av för den som vill ha det lugnt. *Klart*
 
 ### Ute
 
@@ -57,7 +57,7 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 16. **Rykte på varje station.** Hjälper du Gula linjen blir Rostlinjen kallare mot dig. *M*
 17. **Vapen med minne.** Ett vapen du haft länge får ett namn, repor och en egen egenhet. *L*
 
-**Mina fem favoriter att göra först: 1, 6, 9, 13 och 14.** De knyter ihop de två halvorna av spelet, så att det du gör hemma spelar roll ute och tvärtom.
+**Näst på tur: 13 och 14.** De får tunnlarna att leva och ger folket hemma något att skicka dig ut efter.
 
 ## 3. Linjerna
 
@@ -73,12 +73,11 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 
 ## 4. Ordning framåt
 
-1. **Du spelar och reagerar.** Vad är roligt, vad är tråkigt, vad är fult?
-2. **Hemmet blir levande.** Flyktingar, fler maskiner, mer att pynta med, samovarkvällar.
-3. **Tunnlarna lever.** Karavaner och resenärer som går på riktigt, dressin, två nya platser.
-4. **En hel linje till.** Jag föreslår den blå, för att vatten ändrar hur man rör sig.
-5. **Ytan.**
-6. **Den tysta ringen och Zarya.** Slutet.
+1. **Hemmet blir levande.** Klart.
+2. **Tunnlarna lever.** Karavaner och resenärer som går på riktigt, dressin, två nya platser.
+3. **En hel linje till.** Jag föreslår den blå, för att vatten ändrar hur man rör sig.
+4. **Ytan.**
+5. **Den tysta ringen och Zarya.** Slutet.
 
 ## 5. Saker att tänka på
 
@@ -91,4 +90,4 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - Ingen installation: öppna mappen med en enkel webbserver (`npm start`) och gå till `http://localhost:8000`.
 - `npm test` spelar igenom de viktigaste delarna i en webbläsare och säger till om något har gått sönder. Kräver Playwright.
 - All grafik, alla ljud och alla kartor ritas av koden i `src/`. Typsnittet är Jersey 15 (fri licens, se `fonts/OFL.txt`).
-- Föremål, recept, priser och perks ligger i `src/data/items.js`. Personer, samtal, butiker och uppdrag ligger i `src/data/people.js`. Kartorna ligger i `src/maps.js`.
+- Föremål, recept, priser och perks ligger i `src/data/items.js`. Personer, samtal, butiker och uppdrag ligger i `src/data/people.js`. De som flyttar in, rådets frågor och radion ligger i `src/data/residents.js`, och reglerna för livet hemma i `src/home.js`. Kartorna ligger i `src/maps.js`.

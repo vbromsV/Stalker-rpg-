@@ -82,5 +82,9 @@ export const sfx = {
   train: s => { nz({ dur: s, f: 180, f2: 420, type: 'lowpass', g: 0.9, q: 0.6, at: s * 0.4, wet: 0.5 }); tn({ dur: s, f: 46, f2: 40, type: 'sawtooth', g: 0.24 }); for (let i = 0; i < s * 7; i++) nz({ t: 0.7 + i / 7, dur: 0.05, f: 900, g: 0.22 }); },
   horn: () => { for (const f of [233, 277, 349]) tn({ dur: 1.9, f, f2: f * 0.97, type: 'sawtooth', g: 0.05, wet: 1.6 }); },
   chime: () => [659, 523, 587, 392].forEach((f, i) => tn({ t: i * 0.55, dur: 1.6, f, type: 'sine', g: 0.11, wet: 1.6 })),
+  bell: () => { for (let i = 0; i < 5; i++) for (const [f, g] of [[587, 0.12], [1180, 0.06], [1760, 0.03]]) tn({ t: i * 0.42, dur: 0.9, f, type: 'triangle', g, wet: 1 }); },
+  static: () => { nz({ dur: 1.3, f: 1900, f2: 2600, g: 0.07, q: 0.6, at: 0.1 }); tn({ t: 0.3, dur: 0.5, f: 870, f2: 640, type: 'sine', g: 0.02, wet: 0.8 }); },
+  waltz: () => { if (!ac) return; const m = [[329.6, 110], [440, 0], [523.3, 0], [493.9, 164.8], [440, 0], [415.3, 0], [440, 110], [523.3, 0], [659.3, 0], [587.3, 146.8], [523.3, 0], [493.9, 0], [523.3, 130.8], [440, 0], [329.6, 0], [349.2, 146.8], [440, 0], [415.3, 164.8], [440, 110]]; m.forEach(([a, b], i) => { pluck(a, i * 0.34, 0.24); if (b) { pluck(b, i * 0.34, 0.3); } else pluck(a / 2, i * 0.34, 0.08); }); nz({ dur: m.length * 0.34, f: 3200, g: 0.012, q: 0.4 }); },
+  pig: () => { for (let i = 0; i < 3; i++) tn({ t: i * 0.13, dur: 0.11, f: 150 + Math.random() * 50, f2: 95, type: 'sawtooth', g: 0.08 }); nz({ dur: 0.3, f: 500, g: 0.07, q: 2 }); },
   meow: () => tn({ dur: 0.28, f: 620, f2: 440, type: 'triangle', g: 0.07 }),
 };
