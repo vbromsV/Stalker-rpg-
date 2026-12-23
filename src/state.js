@@ -1,0 +1,32 @@
+// The saved game: what the player owns and what has happened to the world.
+import { ITEMS, PERKS } from './data/items.js';
+const KEY = 'wormwood-station-1';
+export function newState(trait) {
+  const s = {
+    v: 1, trait, day: 1, min: 370, map: 'home', x: 24 * 16, y: 21.5 * 16, hp: 100, en: 100, rad: 0, xp: 0, lvl: 1, pts: 0, perks: {}, rounds: 8, caps: 35, burn: 0,
+    inv: Array(36).fill(null), hot: 0, mask: null, body: null, maskOn: 0, filter: 0, flash: 1, buffs: {}, water: 24, q: {}, flags: {}, known: {}, st: { till: 0, plant: 0, water: 0, harvest: 0, kills: 0, craft: 0 }, maps: {}, wind: 0, bought: {}, log: [],
+  };
+  s.inv[0] = { id: 'shovel', n: 1 }; s.inv[1] = { id: 'can', n: 1 }; s.inv[2] = { id: 'pickaxe', n: 1 }; s.inv[3] = { id: 'pipe', n: 1 }; s.inv[4] = { id: 's_pale', n: 5 }; s.inv[5] = { id: 'tushonka', n: 1 }; s.inv[6] = { id: 'bandage', n: 2 };
+  if (trait === 'night') s.hp = 85;
+  return s;
+}
+export function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }
+export function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v === 1 ? s : null; } catch { return null; } }
+export function wipe() { try { localStorage.removeItem(KEY); } catch { /* private browsing */ } }
+
+export const xpFor = l => Math.round(55 * Math.pow(l, 1.45));
+export const slots = s => 27 + (s.perks.mule ? 9 : 0);
+export const maxHp = s => (s.trait === 'night' ? 85 : 100) + (s.lvl - 1) * 4;
+export const hpCap = s => Math.max(12, maxHp(s) * (1 - (s.rad / 100) * 0.75)); // radiation eats the top of the health bar
+export const stackMax = id => ITEMS[id].st || 1;
+export function count(s, id) { let n = 0; for (const i of s.inv) if (i && i.id === id) n += i.n; return n; }
+export function add(s, id, n = 1, inst) { // returns how many did not fit
+  const m = stackMax(id), lim = slots(s); if (m > 1) for (let i = 0; i < lim && n > 0; i++) { const it = s.inv[i]; if (it && it.id === id && it.n < m) { const k = Math.min(n, m - it.n); it.n += k; n -= k; } }
+  for (let i = 0; i < lim && n > 0; i++) if (!s.inv[i]) { const k = Math.min(n, m); s.inv[i] = inst ? { ...inst, n: k } : { id, n: k }; n -= k; }
+  return n;
+}
+export function remove(s, id, n = 1) { for (let i = s.inv.length - 1; i >= 0 && n > 0; i--) { const it = s.inv[i]; if (it && it.id === id) { const k = Math.min(n, it.n); it.n -= k; n -= k; if (!it.n) s.inv[i] = null; } } return n === 0; }
+export function gun(it) { // a weapon with its modifications counted in
+  const b = ITEMS[it.id], g = { ...b }; for (const m of it.mods || []) for (const k in ITEMS[m].mod) g[k] = k === 'mag' ? Math.round(g.mag * ITEMS[m].mod.mag) : g[k] * ITEMS[m].mod[k]; return g;
+}
+export const modSlots = s => (s.perks.tinker ? 3 : 2);

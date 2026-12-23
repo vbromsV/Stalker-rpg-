@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wormwood Station</title>
+<meta name="claude:search" content="A playable early version of a dark pixel-art survival RPG set in the tunnels under Moscow. Grow mushrooms, keep power, water and air running at your home station, then explore dark tunnels with a flashlight, a Geiger counter and a revolver. Mix of cosy farming game and top-down shooter.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Game view"></canvas>
+<div id="pad"><div id="stick"><i></i></div></div>
+<div id="hud" hidden>
+  <div id="stats"><div class="bar hp" title="Health"><b></b><u></u><span></span></div><div class="bar en" title="Energy"><b></b><span></span></div><div id="buffs"></div></div>
+  <div id="clock"><strong></strong><span id="purse"></span><span id="grid"></span></div>
+  <div id="task"></div>
+  <div id="geiger"><canvas width="44" height="30"></canvas><span></span></div>
+  <div id="boss" hidden><span></span><div><b></b></div></div>
+  <div id="prompt" hidden></div>
+  <div id="bar"></div>
+  <div id="ammo"></div>
+  <nav id="menu"><button data-open="pack">Pack</button><button data-open="craft">Craft</button><button data-open="map">Map</button><button data-open="self">You</button></nav>
+  <div id="touch"><button data-key="KeyG" id="b-mask">Mask</button><button data-key="KeyF">Lamp</button><button data-key="KeyR">Load</button><button data-key="Run" id="b-run">Run</button><button id="b-use" aria-label="Use or interact"></button></div>
+</div>
+<div id="place"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="panel" hidden></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

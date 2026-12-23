@@ -1,0 +1,98 @@
+// Puts the world on screen, back to front, then lights it.
+import { T, clamp, hash2, dist, lerp, nz, NOISE } from './util.js';
+import { S as SL, B, R, G as GR, C, E, X, A, INK } from './palette.js';
+import { ITEMS, CROPS } from './data/items.js';
+import { G, matAt, targetTile, held, mapState, ripe } from './game.js';
+import { LOOKS } from './maps.js';
+import { M } from './art/bake.js';
+import { person } from './art/people.js';
+import { creatures } from './art/creatures.js';
+import { CROPART, trainCar } from './art/props.js';
+import { icons } from './art/icons.js';
+import { sprite, canvas, text, textW, tint } from './art/kit.js';
+import { view, sx, gx, beginLight, drawLight, cast, present } from './render.js';
+
+export const ICON = icons();
+const CR = creatures(), CAR = trainCar(), crop = {}, soilArt = {}, white = new Map();
+const cropArt = (id, s) => ((crop[id] ||= [0, 1, 2, 3].map(i => CROPART[id](i)))[s]);
+const whiteOf = s => { let w = white.get(s); if (!w) { w = tint(s, '#f4ead2', 0.85); white.set(s, w); } return w; };
+function soil(mask, wet) { // mask: which neighbours are also turned
+  const k = mask + (wet ? 16 : 0); return (soilArt[k] ||= sprite(16, 16, g => {
+    const c = wet ? ['#130d0c', '#1f1512', '#2b1d18', '#38281f'] : ['#1f1512', '#36251d', '#4b3428', '#634735']; const l = mask & 8 ? 0 : 1, r = mask & 2 ? 16 : 15, t = mask & 1 ? 0 : 1, b = mask & 4 ? 16 : 15; g.r(l, t, r - l, b - t, c[1]);
+    for (let y = 1; y < 16; y += 5) { if (y < t || y + 3 > b) continue; g.r(l + (l ? 1 : 0), y, r - l - (l ? 1 : 0) - (r < 16 ? 1 : 0), 2, c[2]); for (let x = l; x < r; x++) if (hash2(x, y, k) > 0.66) g.p(x, y, c[3]); g.r(l, y + 3, r - l, 1, c[0]); }
+    if (t) g.r(1, 1, 14, 1, c[0]); if (l) g.clr(0, 0, 1, 1); if (!(mask & 9)) g.clr(1, 1); if (!(mask & 3)) g.clr(14, 1); if (!(mask & 12)) g.clr(1, 14); if (!(mask & 6)) g.clr(14, 14);
+  }, { line: false }));
+}
+const put = (s, x, y) => sx.drawImage(s, Math.round(x - view.cx), Math.round(y - view.cy));
+const shadow = (x, y, w) => { sx.fillStyle = 'rgba(6,8,12,.42)'; const X = Math.round(x - view.cx), Y = Math.round(y - view.cy); sx.fillRect(X - w + 2, Y - 2, w * 2 - 4, 3); sx.fillRect(X - w, Y - 1, w * 2, 1); };
+export function look() { const s = G.S, o = { ...LOOKS.player }; if (s.maskOn) o.mask = 1; if (s.body?.id === 'rig') Object.assign(o, { coat: GR, ci: 2, armor: 1, hat: 'hood', hatc: GR, hi: 2 }); else if (s.body?.id === 'coat') Object.assign(o, { coat: SL, ci: 4 }); return o; }
+
+export function draw() {
+  const s = G.S, w = G.world, m = G.map, { cx, cy } = view, t = G.time; sx.fillStyle = '#07090d'; sx.fillRect(0, 0, view.w, view.h);
+  { const a = Math.max(0, cx), b = Math.max(0, cy), ww = Math.min(w.w - a, view.w - (a - cx)), hh = Math.min(w.h - b, view.h - (b - cy)); if (ww > 0 && hh > 0) sx.drawImage(w.canvas, a, b, ww, hh, a - cx, b - cy, ww, hh); }
+  // light
+  const night = m.safe && (s.min > 1320 || s.min < 340) ? 0.62 : 1, eyes = m.safe ? 1 : 1 + (s.perks.eyes ? 0.55 : 0) + (s.trait === 'night' ? 0.35 : 0) + (s.buffs.eyes ? 0.9 : 0); beginLight(m.amb.map(v => v * night * eyes));
+  water(t); const ms = mapState(m.id);
+  for (const k in ms.soil) { const [x, y] = k.split(',').map(Number); if (x * T < cx - 16 || y * T < cy - 16 || x * T > cx + view.w || y * T > cy + view.h) continue; const n = (a, b) => (ms.soil[x + a + ',' + (y + b)] ? 1 : 0); put(soil(n(0, -1) | (n(1, 0) << 1) | (n(0, 1) << 2) | (n(-1, 0) << 3), ms.soil[k].w), x * T, y * T); }
+  const list = [];
+  for (const q of G.props) { const a = q.art[0]; if (q.x + a.width < cx || q.x - a.width > cx + view.w || q.y < cy - 8 || q.y - a.height - 40 > cy + view.h) { if (!q.light) continue; } if (q.def.flat) propDraw(q, t); else list.push([q.def.hang ? q.y + 9000 : q.y, () => propDraw(q, t)]); }
+  for (const d of G.drops) list.push([d.y, () => { shadow(d.x, d.y + 1, 5); const ic = ICON[{ caps: 'cap' }[d.id] || d.id]; sx.drawImage(ic, Math.round(d.x - 6 - cx), Math.round(d.y - 11 - d.z - Math.sin(t * 4 + d.x) * 1.2 - cy), 12, 12); }]);
+  for (const k in ms.soil) { const so = ms.soil[k]; if (!so.crop) continue; const [x, y] = k.split(',').map(Number), c = CROPS[so.crop], st = ripe(so) ? 3 : Math.min(2, Math.floor((so.d / c.days) * 3)), a = cropArt(so.crop, st); list.push([y * T + 13, () => { put(a, x * T, y * T + 15 - a.height); if (ripe(so) && Math.sin(t * 3 + x) > 0.96) { gx.fillStyle = '#fff2c4'; gx.fillRect(Math.round(x * T + 8 - cx), Math.round(y * T - 2 - cy), 1, 1); } }]); if (c.glow && st > 0) drawLight(x * T + 8, y * T + 6, 20 + st * 11, C[4], 0.2 + st * 0.11); }
+  for (const n of G.npcs) list.push([n.y, () => npcDraw(n, t)]); for (const f of G.foes) list.push([f.kind === 'moth' ? f.y + 20 : f.y, () => foeDraw(f, t)]); if (!G.title) list.push([G.p.y, () => playerDraw(t)]);
+  const tr = G.train; if (tr && tr.st === 'run') for (let i = 0; i < 6; i++) list.push([m.train + 15, () => put(CAR, tr.x + i * 186, m.train + 17 - 60)]);
+  for (const g of G.globs) list.push([g.y + 10, () => { shadow(g.x, g.y, 4); sx.fillStyle = X[0]; sx.fillRect(Math.round(g.x - 3 - cx), Math.round(g.y - g.z - 3 - cy), 6, 6); sx.fillStyle = X[1]; sx.fillRect(Math.round(g.x - 2 - cx), Math.round(g.y - g.z - 3 - cy), 3, 3); drawLight(g.x, g.y - g.z, 26, X[1], 0.6); }]);
+  list.sort((a, b) => a[0] - b[0]); for (const l of list) l[1]();
+  for (const q of G.parts) { sx.fillStyle = q.c; sx.fillRect(Math.round(q.x - cx), Math.round(q.y - q.z - cy), q.life > 0.35 ? 2 : 1, q.life > 0.35 ? 2 : 1); }
+  for (const b of G.shots) { const c = b.gold ? '#fff0b0' : b.me ? '#efb85a' : '#d4513d', n = b.gold ? 14 : 8; gx.fillStyle = c; for (let i = 0; i < n; i++) { gx.globalAlpha = 1 - i / n; gx.fillRect(Math.round(b.x - Math.cos(b.a) * i - cx), Math.round(b.y - 9 - Math.sin(b.a) * i - cy), 1, 1); } gx.globalAlpha = 1; drawLight(b.x, b.y - 6, b.gold ? 34 : 18, c, 0.4); }
+  if (!G.title) { target(); torch(t); } for (const f of G.flashes) drawLight(f.x, f.y, f.r, f.col, f.k * (f.t / f.m), f.pts);
+  if (tr && tr.st === 'run') { drawLight(tr.x - 40, m.train, 210, '#fff0c0', 1); drawLight(tr.x - 130, m.train, 190, '#fff0c0', 0.8); for (let i = 0; i < 12; i++) drawLight(tr.x + 46 + i * 93, m.train + 10, 78, '#e9d9a0', 0.7); }
+  dust(t); labels(t);
+  const low = clamp(1 - s.hp / 35, 0, 1) * (0.35 + Math.sin(t * 4) * 0.12); present({ time: t, rad: G.title ? 0 : Math.min(9, G.radNow) * (s.maskOn ? 0.6 : 1), hurt: Math.max(G.hurt * 0.85, G.title ? 0 : low), dark: G.fade });
+}
+function propDraw(q, t) {
+  const n = q.art.length, st = q.placed || q.fixed ? (q.fixed || q.on ? 1 : 0) : 1; let f = 0; if (n > 1) f = !st ? 0 : q.p === 'fire' ? ((t * 9 + q.x) | 0) % n : ((t * (q.p === 'fan' ? 16 : 5)) | 0) % n; const a = q.art[f], h = q.def.hang || 0, x = q.x - (a.width >> 1) + (q.jolt > 0 ? Math.round(Math.sin(t * 90)) : 0), y = q.y - a.height - h + (h ? 12 : 0);
+  let k = 1; const l = q.light; if (q.flick) k = Math.sin(t * 2.3 + q.x) > 0.55 && Math.sin(t * 31) > 0 ? 0.15 : 1; if (l) { if (l.kind === 'fire') k = 0.84 + Math.sin(t * 11 + q.x) * 0.07 + Math.sin(t * 23) * 0.05; if (q.p === 'growlamp' && !q.on) k = 0; if (G.S.min > 1320 && G.map.safe && q.p === 'bulb') k *= 0.45; drawLight(l.x, l.y - (q.def.hang ? 2 : 0), l.r, l.col, l.k * k, l.pts); }
+  if (!q.def.flat && !h && q.def.solid && q.p !== 'gate' && q.p !== 'crack' && q.p !== 'ladder' && q.p !== 'hatch') shadow(q.x, q.y, Math.min(a.width >> 1, -q.def.solid[0] + 1)); put(a, x, y);
+  if (h) { sx.fillStyle = INK; for (let i = 0; i < 26; i++) { sx.globalAlpha = 1 - i / 26; sx.fillRect(Math.round(q.x - 1 - view.cx), Math.round(y - 1 - i - view.cy), 1, 1); } sx.globalAlpha = 1; } const g = q.def.glow; if (g && k > 0.1) { gx.globalAlpha = 0.6 * k; gx.fillStyle = g[4]; gx.fillRect(Math.round(x + g[0] - view.cx), Math.round(y + g[1] - view.cy), g[2], g[3]); gx.globalAlpha = 1; }
+}
+function water(t) {
+  const { cx, cy } = view; for (let y = cy >> 4; y <= (cy + view.h) >> 4; y++) for (let x = cx >> 4; x <= (cx + view.w) >> 4; x++) for (let k = 0; k < 2; k++) { const px = x * T + ((hash2(x, y, k) * 13) | 0), py = y * T + ((hash2(x, y, k + 5) * 15) | 0), m = matAt(px, py); if (m !== M.WATER && m !== M.SLUDGE) continue; const p = Math.sin(t * 1.3 + hash2(x, y, k + 9) * 30); if (p < 0.25) continue; const w = Math.round(2 + p * 5), of = Math.round(Math.sin(t * 0.6 + y) * 3); if (matAt(px + of + w, py) !== m || matAt(px + of, py) !== m) continue; sx.fillStyle = m === M.WATER ? (p > 0.85 ? C[4] : C[3]) : X[0]; sx.fillRect(px + of - cx, py - cy, w, 1); }
+}
+function npcDraw(n, t) {
+  if (n.cat) { const set = n.go ? CR.cat.walk : CR.cat.sit, a = (n.face === 3 ? set.l : set.r)[(n.fr | 0) % 4]; shadow(n.x, n.y, 7); put(a, n.x - 9, n.y - 13); return; } const a = person(LOOKS[n.id])[n.face][n.go ? (n.fr | 0) % 4 : 0], small = LOOKS[n.id].small; shadow(n.x, n.y, 6);
+  if (small) { const X = Math.round(n.x - 7 - view.cx), Y = Math.round(n.y - 21 - view.cy); sx.drawImage(a, X, Y, 15, 22); } else put(a, n.x - 9, n.y - 25 + (!n.go && Math.sin(t * 1.6 + n.ax) > 0.4 ? 0 : 0));
+  if (G.S && wantsYou(n.id)) { const y = n.y - 37 + Math.sin(t * 3) * 1.5; gx.fillStyle = R[5]; gx.fillRect(Math.round(n.x - 1 - view.cx), Math.round(y - view.cy), 2, 5); gx.fillRect(Math.round(n.x - 1 - view.cx), Math.round(y + 6 - view.cy), 2, 2); }
+}
+function wantsYou(id) { const { q, flags: f } = G.S; return (id === 'zoya' && !q.soil) || (id === 'matvei' && (!f.armed || (q.air === 2 && !q.west) || (q.west === 1 && G.westReady()))) || (id === 'vesna' && (!q.quiet || (q.quiet === 1 && f.tape))) || (id === 'anya' && f.sawtrain && !f.anya); }
+function foeDraw(f, t) {
+  if (f.kind === 'vod' && f.hidden) { if (f.seen) { sx.fillStyle = C[4]; for (let i = 0; i < 3; i++) { const r = ((t * 18 + i * 9) % 27) + 4; for (let a = 0; a < 6.28; a += 0.35) if (Math.sin(a * 3 + i) > -0.2) sx.fillRect(Math.round(f.x + Math.cos(a) * r - view.cx), Math.round(f.y + Math.sin(a) * r * 0.45 - view.cy), 2, 1); } } return; }
+  let a, w, dy = 0; const fr = (f.fr | 0) % 4; if (f.kind === 'bandit') { a = f.look[f.dir][f.fr % 4 | 0]; if (f.st === 'hunt') weapon(f.gun, f.x, f.y, f.aim, f.dir === 1, 0); } else { const c = CR[f.kind], set = f.kind === 'blind' ? (f.st === 'sleep' ? c.sleep : f.wind > 0 || f.rec > 0.35 ? c.attack : c.walk) : f.kind === 'vod' ? (f.st === 'rise' ? c.rise : f.atk > 0 ? c.attack : c.walk) : c.walk; a = (f.face > 0 ? set.r : set.l)[fr]; } if (f.kind === 'moth') dy = 14 + Math.sin(t * 5 + f.hx) * 3;
+  if (f.kind !== 'vod') shadow(f.x, f.y, f.r); put(f.hit > 0 ? whiteOf(a) : a, f.x - (a.width >> 1), f.y - a.height + 1 - dy); if (f.kind === 'bandit' && f.st === 'hunt' && f.dir !== 1) weapon(f.gun, f.x, f.y, f.aim, false, 0);
+  // eyes in the dark
+  gx.fillStyle = f.kind === 'rat' ? '#7a1f18' : f.kind === 'moth' ? '#8a5a20' : '#8a8630'; const X0 = Math.round(f.x - view.cx), Y0 = Math.round(f.y - view.cy); if (f.kind === 'rat') gx.fillRect(X0 + (f.face > 0 ? 6 : -7), Y0 - 7, 1, 1); else if (f.kind === 'moth') { gx.fillRect(X0 - 1, Y0 - 13 - Math.round(dy), 1, 1); gx.fillRect(X0 + 1, Y0 - 13 - Math.round(dy), 1, 1); } else if (f.kind === 'vod') { const up = f.st === 'rise' ? 14 : 0; gx.fillRect(X0 - 12, Y0 - 35 + up, 4, 4); gx.fillRect(X0 + 9, Y0 - 35 + up, 4, 4); drawLight(f.x, f.y - 20, 60, X[0], 0.4); }
+  if (f.hp < f.max && !f.boss) { gx.fillStyle = '#3a1016'; gx.fillRect(X0 - 8, Y0 - f.h - 16 - dy, 16, 2); gx.fillStyle = '#b8402f'; gx.fillRect(X0 - 8, Y0 - f.h - 16 - dy, Math.round((16 * f.hp) / f.max), 2); }
+  if (f.st === 'sleep' && (t * 0.7 + f.hx) % 3 < 1.6 && dist(f.x, f.y, G.p.x, G.p.y) < 100) text(gx, 'z', X0 + 9, Y0 - 26 - Math.round(((t * 0.7 + f.hx) % 3) * 4), '#5a6470'); if (f.aimT > 0) { gx.fillStyle = '#d4513d'; gx.fillRect(X0 - 1, Y0 - 34, 2, 4); gx.fillRect(X0 - 1, Y0 - 29, 2, 1); }
+}
+function weapon(id, x, y, a, behind, kick = 0, rot = 0) { const ic = ICON[id]; sx.save(); sx.translate(Math.round(x + Math.cos(a) * (6 - kick) - view.cx), Math.round(y - 9 + Math.sin(a) * (4 - kick) - view.cy)); sx.rotate(a + rot); if (Math.cos(a) < 0) sx.scale(1, -1); sx.drawImage(ic, -5, -8); sx.restore(); }
+function playerDraw(t) {
+  const p = G.p, s = G.S, a = person(look())[p.dir][p.moving ? (p.fr | 0) % 4 : 0], h = held(), it = h && ITEMS[h.id], y = p.y + (p.inWater ? 3 : 0); shadow(p.x, p.y, 6); const up = p.dir === 1, gun = it && it.t === 'gun';
+  const hand = () => { if (p.act) { const k = clamp(p.act.t / p.act.dur, 0, 1), ic = ICON[p.act.id], can = p.act.id === 'can', sw = can ? 0.3 : lerp(-1.5, 1.15, k < 0.35 ? 0 : k < 0.65 ? (k - 0.35) / 0.3 : 1), left = Math.cos(p.act.a) < 0; sx.save(); sx.translate(Math.round(p.x + Math.cos(p.act.a) * 6 - view.cx), Math.round(y - 9 + Math.sin(p.act.a) * 5 - view.cy)); sx.rotate(p.act.a + (left ? -sw : sw)); if (left) sx.scale(1, -1); if (!can) sx.rotate(Math.PI / 4); sx.drawImage(ic, -3, -13); sx.restore(); } else if (gun) weapon(h.id, p.x, y, p.aim, up, p.kick > 0 ? 3 : 0, p.reload > 0 ? 0.7 : 0); else if (it && it.t === 'melee') { sx.save(); sx.translate(Math.round(p.x + (p.dir === 3 || p.dir === 1 ? -5 : 5) - view.cx), Math.round(y - 7 - view.cy)); if (p.dir === 3) sx.scale(-1, 1); sx.drawImage(ICON[h.id], -3, -12); sx.restore(); } else if (it && ['seed', 'food', 'place'].includes(it.t) && p.dir !== 1) sx.drawImage(ICON[h.id], Math.round(p.x + (p.dir === 3 ? -13 : p.dir === 2 ? 4 : -5) - view.cx), Math.round(y - 13 - view.cy), 10, 10); };
+  if (up) hand(); const cut = p.inWater ? 21 : 26; if (!(p.inv > 0 && p.hit <= 0 && (t * 18) % 2 < 0.7)) sx.drawImage(p.hit > 0 ? whiteOf(a) : a, 0, 0, 18, cut, Math.round(p.x - 9 - view.cx), Math.round(y - 25 - view.cy), 18, cut); if (!up) hand(); if (p.reload > 0) { const X0 = Math.round(p.x - 9 - view.cx), Y0 = Math.round(p.y - 33 - view.cy); gx.fillStyle = '#29313d'; gx.fillRect(X0, Y0, 18, 2); gx.fillStyle = '#c9a980'; gx.fillRect(X0, Y0, Math.round(18 * (1 - p.reload / p.reloadMax)), 2); }
+}
+function target() { // the soft outline round the tile in front of you
+  if (!G.target) return; const [tx, ty] = G.target, X0 = tx * T - view.cx, Y0 = ty * T - view.cy, h = held(), it = h && ITEMS[h.id]; if (!it) return; const cx = tx * T + 8, cy = ty * T + 8, so = mapState(G.map.id).soil[tx + ',' + ty]; let ok = false; if (it.act === 'till') ok = matAt(cx, cy) === M.DIRT && !so; else if (it.act === 'water') ok = so && !so.w; else if (it.t === 'seed') ok = so && !so.crop; else if (it.act === 'mine') ok = G.props.some(q => (q.def.use === 'mine' || q.placed) && Math.abs(q.x - cx) < 22 && Math.abs(q.y - 7 - cy) < 18); else if (it.t === 'place') ok = G.map.id === 'home' && !!matAt(cx, cy);
+  const c = ok ? '#6b6750' : '#24282f'; gx.fillStyle = c; for (const [x, y, w, hh] of [[1, 0, 14, 1], [1, 15, 14, 1], [0, 1, 1, 14], [15, 1, 1, 14]]) gx.fillRect(X0 + x, Y0 + y, w, hh);
+  if (it.t === 'place') { const a = G.props.length && ICON[h.id]; sx.globalAlpha = 0.75; sx.drawImage(a, X0, Y0 - 3); sx.globalAlpha = 1; }
+}
+function torch(t) {
+  const p = G.p, s = G.S; drawLight(p.x, p.y - 6, 54, '#8d9aa8', G.map.safe ? 0.12 : 0.3); if (!p.lit) return; const ox = p.x + Math.cos(p.aim) * 4, oy = p.y - 5 + Math.sin(p.aim) * 3, k = 0.95 + Math.sin(t * 37) * 0.02;
+  for (const [h, r, a] of [[0.5, 190, 0.32], [0.36, 262, 0.5], [0.19, 310, 0.5]]) drawLight(ox, oy, r, '#ffdfa0', a * k, cast(G.world, ox, oy, r, p.aim - h, p.aim + h, 30), true);
+}
+function dust(t) { // motes that only show where there is light
+  sx.fillStyle = '#8a8674'; const { cx, cy } = view; for (let i = 0; i < 46; i++) { const px = (hash2(i, 1) * 900 + t * (3 + hash2(i, 2) * 5) - cx * 1.0) % (view.w + 20), py = (hash2(i, 3) * 700 + Math.sin(t * 0.4 + i) * 8 + t * 2 - cy * 1.0) % (view.h + 20); sx.globalAlpha = 0.35 + hash2(i, 4) * 0.4; sx.fillRect(Math.round((px + view.w + 20) % (view.w + 20)), Math.round((py + view.h + 20) % (view.h + 20)), 1, 1); } sx.globalAlpha = 1;
+}
+function labels(t) {
+  const who = !G.title && G.map.safe && G.npcs.filter(n => wantsYou(n.id)).sort((a, b) => (b.id === 'zoya') - (a.id === 'zoya'))[0]; // someone with something to say
+  if (who) { const x = who.x - view.cx, y = who.y - 20 - view.cy; if (x < 8 || y < 8 || x > view.w - 8 || y > view.h - 8) { const a = Math.atan2(who.y - G.p.y, who.x - G.p.x), r = 32 + Math.sin(t * 4) * 2, c = Math.cos(a), q = Math.sin(a), X = G.p.x + c * r - view.cx, Y = G.p.y - 10 + q * r - view.cy; gx.fillStyle = '#b97b3a'; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const f = i * c + j * q, g = Math.abs(j * c - i * q); if (f < 5 && f > -4 && g < (5 - f) * 0.62) gx.fillRect(Math.round(X) + i, Math.round(Y) + j, 1, 1); } } }
+  for (const f of G.floats) { gx.globalAlpha = clamp(f.life * 2.4, 0, 1); const x = Math.round(f.x - textW(f.t) / 2 - view.cx), y = Math.round(f.y - view.cy); text(gx, f.t, x, y, f.c); gx.globalAlpha = 1; } for (const e of [...G.foes, ...G.npcs]) if (e.bt > 0 && e.bark) { const w = textW(e.bark), x = clamp(Math.round(e.x - w / 2 - view.cx), 3, view.w - w - 3), y = Math.round(e.y - 42 - view.cy); sx.fillStyle = INK; text(gx, e.bark, x, y, '#a89f86'); }
+}

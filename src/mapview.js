@@ -1,0 +1,32 @@
+// The two maps: the old paper map of the Metro, and the one you draw while walking.
+import { LINES, STATIONS, TRACKS, RING, PENCIL } from './data/world.js';
+import { hash2, nz, NOISE, T } from './util.js';
+import { canvas, text, textW } from './art/kit.js';
+let paper;
+const TORN = [[74, 160, 24, 17], [226, 168, 23, 19], [240, 6, 24, 15], [282, 112, 23, 22], [14, 58, 22, 21]];
+function makePaper(w, h) { // worn, folded, water-stained, with pieces missing
+  const [c, x] = canvas(w, h), im = x.createImageData(w, h), d = im.data; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const e = Math.min(i, j, w - 1 - i, h - 1 - j), big = nz(NOISE.big, i, j), mid = nz(NOISE.mid, i * 2, j * 2), k = (j * w + i) * 4; if (e < 1 + mid * 5) continue; let hole = 0, near = 0; TORN.forEach(([a, b, rx, ry], n) => { const q = Math.hypot((i - a) / rx, (j - b) / ry) + (mid - 0.5) * 0.7; if (q < 0.8) hole = 1; else if (q < 0.93) near = 1; }); if (hole) continue; let v = 0.93 + (hash2(i, j) - 0.5) * 0.07 - (big > 0.62 ? 0.12 : 0) - (big > 0.6 && big < 0.62 ? 0.16 : 0) - (e < 12 ? (12 - e) * 0.018 : 0); if (i % 76 === 75 || j % 62 === 61) v -= 0.13 + mid * 0.1; if (i % 76 === 0 || j % 62 === 0) v += 0.05; if (near) v += 0.1;
+    v = Math.round(v * 14) / 14; d[k] = 201 * v; d[k + 1] = 182 * v; d[k + 2] = 138 * v; d[k + 3] = 255; } x.putImageData(im, 0, 0); return c;
+}
+const thick = (x, a, b, w, col) => { const n = Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), 1)); x.fillStyle = col; for (let i = 0; i <= n; i++) x.fillRect(Math.round(a[0] + ((b[0] - a[0]) * i) / n - w / 2), Math.round(a[1] + ((b[1] - a[1]) * i) / n - w / 2), w, w); };
+const lost = (x, y) => TORN.some(([a, b, rx, ry]) => Math.hypot((x - a) / rx, (y - b) / ry) < 0.95);
+function route(x, pts, w, col) { // horizontal, vertical and 45 degree runs, like a real metro map
+  for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], dx = bx - ax, dy = by - ay, m = Math.min(Math.abs(dx), Math.abs(dy)), k = Math.abs(dx) > Math.abs(dy) ? [ax + dx - Math.sign(dx) * m, ay] : [ax, ay + dy - Math.sign(dy) * m]; thick(x, [ax, ay], k, w, col); thick(x, k, [bx, by], w, col); }
+}
+export function paperMap(c, G, hi) {
+  const w = 300, h = 185, s = G.S; c.width = w; c.height = h; const x = c.getContext('2d'); paper ||= makePaper(w, h); x.fillStyle = '#191310'; x.fillRect(0, 0, w, h); const [k, y] = canvas(w, h); y.drawImage(paper, 0, 0); y.globalCompositeOperation = 'source-atop';
+  text(y, 'MOSKOVSKY METROPOLITEN', 14, 10, '#6b5638'); y.fillStyle = '#8c7650'; y.fillRect(14, 17, 87, 1); y.fillStyle = '#5b4a3c'; for (let a = 0; a < 6.283; a += 0.012) { const px = Math.round(RING.x + Math.cos(a) * RING.rx), py = Math.round(RING.y + Math.sin(a) * RING.ry); if (hi === 'ring' || Math.floor(a * 14) % 3) y.fillRect(px, py, 2, 2); }
+  for (const [l, pts] of TRACKS) route(y, pts, 4, '#3d3222'); for (const [l, pts] of TRACKS) route(y, pts, hi === l ? 4 : 3, LINES[l].c); text(y, 'SILENT RING', RING.x - 21, 90, '#7a6542'); for (let i = 0; i < 5; i++) thick(y, [150 + i * 9, 122], [156 + i * 9, 115], 1, '#7c351f'); text(y, 'NO', 166, 126, '#7c351f');
+  x.drawImage(k, 0, 0); const node = (q, ghost) => { const [a, b] = [q.x, q.y]; x.fillStyle = '#241c14'; x.fillRect(a - 3, b - 3, 7, 7); x.fillStyle = ghost ? '#5f8f7a' : q.real && s.flags[q.id] ? '#fff2c4' : '#c9b98a'; x.fillRect(a - 2, b - 2, 5, 5); };
+  for (const p of PENCIL) if (s.flags[p.flag]) for (let i = 0; i < p.pts.length - 1; i++) { const [a, b] = [p.pts[i], p.pts[i + 1]], n = 12; x.fillStyle = '#a4e6c4'; for (let j = 0; j < n; j += 2) x.fillRect(Math.round(a[0] + ((b[0] - a[0]) * j) / n), Math.round(a[1] + ((b[1] - a[1]) * j) / n), 2, 1); }
+  const L = { home: [-32, 7], market: [-44, 6], g3: [-12, -10], g4: [6, -2], a1: [-38, -2], a2: [8, -2], a3: [8, -2], a4: [-36, -2], b1: [-16, 8], b2: [-18, -11], v1: [-42, -11], v2: [7, -2], e1: [-10, 9], e2: [-28, -11], r1: [-14, -11], r2: [7, -8], z: [-9, 8] };
+  for (const q of STATIONS) { const known = q.k === 1 || s.known[q.id] || s.flags[q.id]; if (!known || (q.k === -1 && !s.flags.played)) continue; const torn = q.k !== 1; if (q.k === -1) { x.fillStyle = '#7c351f'; x.fillRect(q.x - 2, q.y - 14, 5, 5); text(x, 'ZARYA?', q.x - 11, q.y - 22, '#7c351f'); continue; } node(q, torn); const [a, b] = L[q.id] || [-Math.round(textW(q.n) / 2), 7]; text(x, q.n, Math.max(3, Math.min(w - textW(q.n) - 3, q.x + a)), q.y + b, torn ? '#a4e6c4' : '#2f2519'); }
+  for (const [a, b, rx, ry] of TORN) if (!STATIONS.some(q => q.k === 0 && s.known[q.id] && Math.hypot(q.x - a, q.y - b) < 26)) text(x, '?', a - 1, b - 2, '#4b3a2c'); const me = STATIONS.find(q => q.id === s.map) || { x: s.map === 'ducts' ? 74 : 72, y: s.map === 'ducts' ? 134 : 118 }; x.fillStyle = '#d4513d'; for (const [a, b, u, v] of [[-1, -10, 3, 5], [-2, -9, 5, 3], [0, -5, 1, 2]]) x.fillRect(me.x + a, me.y + b, u, v);
+}
+export function localMap(c, G) {
+  const m = G.map, w = G.world, k = m.w > 90 ? 3 : 5; c.width = m.w * k; c.height = m.h * k; c.style.maxWidth = `calc((min(100vh, 628px) - 230px) * ${(m.w / m.h).toFixed(2)})`; const x = c.getContext('2d'); x.fillStyle = '#0c0f14'; x.fillRect(0, 0, c.width, c.height);
+  for (let j = 0; j < m.h * k; j++) for (let i = 0; i < m.w * k; i++) { if (!G.fog[((j / k) | 0) * m.w + ((i / k) | 0)]) continue; const px = Math.min(w.w - 1, Math.round(((i + 0.5) * T) / k)), py = Math.min(w.h - 1, Math.round(((j + 0.5) * T) / k)), q = w.solid[py * w.w + px], u = w.mats[py * w.w + px]; x.fillStyle = q === 1 ? '#1b212b' : q === 2 ? '#525e6b' : u === 5 ? '#2f7672' : u === 10 ? '#5f8f34' : u === 3 ? '#584032' : u === 8 ? '#4a6a48' : '#8b8674'; x.fillRect(i, j, 1, 1); }
+  const dot = (px, py, col, r = 2) => { x.fillStyle = '#0c0f14'; x.fillRect(Math.round((px * k) / T) - r - 1, Math.round((py * k) / T) - r - 1, r * 2 + 3, r * 2 + 3); x.fillStyle = col; x.fillRect(Math.round((px * k) / T) - r, Math.round((py * k) / T) - r, r * 2 + 1, r * 2 + 1); }, seen = (px, py) => G.fog[((py - 6) >> 4) * m.w + (px >> 4)];
+  for (const q of G.props) if (q.def.use === 'exit' && seen(q.x, q.y)) dot(q.x, q.y, '#d48536', 1); for (const z of m.rads) if (seen(z.x, z.y)) { x.fillStyle = '#a5d852'; for (let a = 0; a < 6.28; a += 0.25) x.fillRect(Math.round(((z.x + Math.cos(a) * z.r) * k) / T), Math.round(((z.y + Math.sin(a) * z.r) * k) / T), 1, 1); } for (const n of G.npcs) if (!n.cat) dot(n.x, n.y, '#c9a980', 1); dot(G.p.x, G.p.y, '#d4513d', 1);
+}
