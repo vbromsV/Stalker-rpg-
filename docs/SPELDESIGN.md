@@ -122,6 +122,8 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 
 **Blod.** Ska vara mycket och synas. Det flyger åt slagets håll, stannar på golv och väggar, rinner, blir pölar under döda och följer med stövlarna. Kroppar ligger kvar. Ute städas det efter tre dagar, hemma efter en. Allt ligger i `src/gore.js`.
 
+**Guldkistan.** Står på perrongen bara under utvecklingen och ger alla saker utan slut. Den ska bort innan någon annan får spelet: sätt `DEV` till `false` i `src/dev.js`.
+
 **Balansen är gissad.** Priser, skada och hur fort saker växer har jag satt på känsla. De behöver justeras när någon har spelat på riktigt.
 
 ## 6. För den som ska köra eller bygga vidare

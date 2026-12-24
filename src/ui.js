@@ -23,6 +23,7 @@ import { pages } from './lore.js';
 import { creatures } from './art/creatures.js';
 import { FOLK, JOBS, COUNCIL, ROOMS } from './data/residents.js';
 import * as DP from './deep.js';
+import * as DEV from './dev.js';
 import { HABITS, QUALITY, TRAITS as MADE } from './data/deep.js';
 
 const $ = s => document.querySelector(s), S = () => G.S, urls = {};
@@ -82,6 +83,10 @@ function shift(from, i, to, j) { // move or merge two pockets
 // ---------- crate ----------
 let crateArr = null;
 function crate() { show('crate', frame('Crate', `<div class="body"><div class="grid">${crateArr.map((it, i) => slot(it, i, 'crate')).join('')}</div><div class="mid"><span class="dim">Your pockets</span><button data-do="stash">Store all materials</button><button data-do="takeall">Take all</button></div>${grid()}</div>`)); }
+function cheat() { // the golden chest, only while the game is being built
+  const v = DEV.view(), pic = { $round: 'round', $cap: 'cap' }, name = id => (id[0] === '$' ? (id === '$cap' ? '500 caps' : '100 clean rounds') : ITEMS[id.replace('*', '')].n), s = S(), n = ST.slots(s);
+  show('cheat', frame('Golden chest', `<div class="body"><div class="mapbar">${v.tabs.map(([k, t]) => `<button data-cheattab="${k}" class="${k === v.tab ? 'on' : ''}">${t}</button>`).join('')}</div><div class="grid">${v.ids.map(id => `<button class="slot" data-cheat="${id}" title="${esc(name(id))}" aria-label="Take ${esc(name(id))}">${img(pic[id] || id.replace('*', ''))}${id[0] === '*' ? '<i class="q q4"></i>' : ''}</button>`).join('')}</div><p class="linetext note">${esc(v.note)}</p><p class="linetext dim">Pockets: ${s.inv.slice(0, n).filter(Boolean).length} of ${n}. ${rounds(s.rounds)} ${caps(s.caps)}</p></div>`));
+}
 function hop(from, i) { // one click sends a stack to the other side
   if (from === 'crate') { const it = crateArr[i]; if (!it) return; const left = ST.add(S(), it.id, it.n, it); if (left) it.n = left; else crateArr[i] = null; } else { const it = S().inv[i]; if (!it) return; for (const c of crateArr) if (c && c.id === it.id && c.n < ST.stackMax(it.id)) { const k = Math.min(it.n, ST.stackMax(it.id) - c.n); c.n += k; it.n -= k; } if (it.n) { const e = crateArr.indexOf(null); if (e < 0) { sfx.no(); return; } crateArr[e] = { ...it }; } S().inv[i] = null; } sfx.pick(); crate();
 }
@@ -170,6 +175,7 @@ function click(e) {
   if (d.do === 'close') { sfx.ui(); if (closer) { const f = closer; closer = null; close(); f(); } else if (G.title) title(); else close(); return; }
   if (d.part) { part = d.part; sfx.ui(); stationTab(); return; } if (d.row) { sfx.ui(); rowsNow[+d.row].f(); return; } if (d.row2) { sfx.ui(); rowsNow[+d.row2].f2(); return; } if (d.foot) { extraNow.f(); return; }
   if (d.tab) { sfx.ui(); openTab(d.tab, d.tab === 'craft' && station !== 'hand' ? station : ''); return; } if (d.recipe) { recipe = +d.recipe; const y = $('.list').scrollTop; sfx.ui(); craft(); $('.list').scrollTop = y; return; } if (d.make) { const y = $('.list').scrollTop; make(+d.make); $('.list').scrollTop = y; return; }
+  if (d.cheat || d.cheattab) { if (d.cheat) DEV.take(d.cheat); else { sfx.ui(); DEV.open(d.cheattab); } keep(cheat); if (d.cheat) $(`#panel [data-cheat="${d.cheat}"]`)?.focus({ preventScroll: true }); return; }
   if (d.act) { act(d.act); return; } if (d.map) { mapMode = d.map; maps(); return; } if (d.line) { line = d.line; maps(); return; } if (d.perk) { const s = S(); if (s.pts > 0 && !s.perks[d.perk]) { s.pts--; s.perks[d.perk] = 1; sfx.level(); UI.toast('Perk: ' + PERKS[d.perk].n); } self(); return; }
   if (d.side) { shopSide = d.side; shop(); return; } if (d.buy) { keep(() => buy(+d.buy)); return; } if (d.sell) { keep(() => sell(+d.sell)); return; } if (d.sellall) { keep(() => sell(+d.sellall, true)); return; } if (d.opt) { choose(+d.opt); return; } if (d.trait) { start(d.trait); return; }
   const go = { new: traits, title, help: () => show('title', `<section class="title pick"><h2>Controls</h2>${HELP}<button data-do="title" autofocus>Back</button></section>`), continue: () => begin(ST.load()), sound: () => { setSound(!audio.on); G.title ? title() : menu(); }, mask: () => { toggleMask(); }, calm: () => { if (G.raid) { UI.toast('Not in the middle of one'); return; } const h = S().h; h.calm = h.calm ? 0 : 1; if (h.calm && h.raid) { h.raid = null; if (S().q.siege === 1) S().q.siege = 0; } menu(); }, quit: () => { persist(); close(); enter('home', 'start'); G.fade = 0; title(); }, change: () => { const s = S(); if (s.caps >= rate()) { s.caps -= rate(); s.rounds++; sfx.coin(); shop(); } }, stash: () => { S().inv.forEach((it, i) => { if (it && i > 8 && ['mat', 'junk'].includes(ITEMS[it.id].t)) hop('inv', i); }); crate(); }, takeall: () => { crateArr.forEach((it, i) => it && hop('crate', i)); crate(); } }[d.do]; if (go) { sfx.ui(); go(); }
@@ -199,7 +205,7 @@ export const UI = {
   },
   isOpen: () => !!on, close, title,
   open: (t, at) => { if (t === 'craft') { sfx.click(); openTab('craft', at); } else openTab(t); },
-  openShop: id => { if (REP.shut(SHOPS[id].f)) { UI.ask('The shelf is empty', 'It was full when you came in. They look at you until you look at something else.\n\nPay for the damage, or do them a favour, and they may see you again.', [['Leave', null]]); return; } shopId = id; shopSide = 'buy'; shop(); }, openCrate: a => { crateArr = a; crate(); },
+  openShop: id => { if (REP.shut(SHOPS[id].f)) { UI.ask('The shelf is empty', 'It was full when you came in. They look at you until you look at something else.\n\nPay for the damage, or do them a favour, and they may see you again.', [['Leave', null]]); return; } shopId = id; shopSide = 'buy'; shop(); }, openCheat: () => { sfx.click(); DEV.open(); cheat(); }, openCrate: a => { crateArr = a; crate(); },
   talk: id => { talkId = id; const n = PEOPLE[id].talk(G); if (n) say(n); }, sayAs: (id, n) => { talkId = id; say(n); }, list, have: id => have(id), use: (id, n) => use(id, n),
   ask: (t, x, o) => { opts = o; show('ask', `<section class="win small"><header><h2>${esc(t)}</h2></header><div class="body">${para(x)}<div class="opts">${o.map(([n], i) => `<button data-opt="${i}" ${i ? '' : 'autofocus'}><kbd>${i + 1}</kbd>${esc(n)}</button>`).join('')}</div></div></section>`); opts = o; },
   summary: (t, lines, done, label = 'Get up') => { closer = done; show('sum', `<section class="win small"><header><h2>${esc(t)}</h2></header><div class="body"><ul class="sum">${lines.filter(Boolean).map(l => `<li>${esc(l)}</li>`).join('')}</ul><div class="acts"><button class="main" data-do="close" autofocus>${label}</button></div></div></section>`); if (G.fade) panel.classList.add('dark'); },

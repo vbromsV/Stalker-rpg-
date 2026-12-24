@@ -121,3 +121,4 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin-botto
 .slot .q { position: absolute; left: 3px; right: 3px; bottom: 2px; height: 3px; background: #707c84; } .slot .q2 { background: #73935c; } .slot .q3 { background: #5b86c4; } .slot .q4 { background: #efb85a; }
 .detail .made { margin: 0; } .detail .m1 { color: #939e9f; } .detail .m2 { color: #a9bc7c; } .detail .m3 { color: #8fb4e0; } .detail .m4 { color: #efb85a; } .traits6 { list-style: none; padding: 0; margin: 4px 0 8px; } .traits6 b { font-weight: 400; color: #e8dcbc; }
 .acts.col6 { flex-direction: column; align-items: stretch; } .col6 button { text-align: left; } .col6 small { display: block; color: var(--dim); }
+.cheat .win { width: min(560px, 100%); } .cheat .mapbar { flex-wrap: wrap; } .cheat .note { min-height: 4.2em; margin: 12px 0 4px; }

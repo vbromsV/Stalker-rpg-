@@ -9,6 +9,7 @@ import { wood } from './maps3.js';
 import { FOLK as LORE } from './data/lore.js';
 import { FOLK as BELOW } from './data/deep.js';
 import { deep } from './deepmap.js';
+import { DEV } from './dev.js';
 
 export class Map0 {
   constructor(id, w, h, seed) {
@@ -74,7 +75,7 @@ function home(state) {
   // life on the platform
   m.put('pantry', 45.3, 20.2).put('plate', 19.4, 19.1).put('names', 15.9, 22.4);
   m.put('stove', 42.4, 20.9).put('table', 45, 22.4).put('bench', 45, 24.1).put('samovar', 48.1, 21.6).put('fire', 34, 23.4).put('bench', 31.3, 23.3).put('bench', 36.7, 23.3).put('radio', 39, 19.6);
-  m.put('board', 51.8, 20.4).put('crate', 28.6, 19.2, { id: 'hc1', store: [['s_pale', 6], ['wood', 6], ['bandage', 1], ['tea', 2]] });
+  m.put('board', 51.8, 20.4).put('crate', 28.6, 19.2, { id: 'hc1', store: [['s_pale', 6], ['wood', 6], ['bandage', 1], ['tea', 2]] }); if (DEV) m.put('goldchest', 26, 19.2, { id: 'gold' });
   m.put('tent', 56, 21.6).put('tent', 57, 25.4).put('barrel', 53.4, 19.4).put('crate', 52.6, 26.8, { deco: 1 });
   m.put('workbench', 50.4, 6.7).put('pedalgen', 41, 7, { fixed: 1 }).put('purifier', 45.4, 6.6, { fixed: 1 }).put('locker', 53.6, 6.2, { id: 'hl1', loot: 'locker' }).put('tube', 50, 8, { flick: 1 }).put('tube', 42, 8);
   m.put('bulb', 23.5, 7.6).put('barrel', 30.7, 5.9).put('barrel', 31.6, 6.4).put('scrap', 17, 6.3, { id: 'hs1' }).put('puffs', 16.6, 9.6, { id: 'hp1' });

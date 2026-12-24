@@ -266,7 +266,7 @@ export function sleep(hurtNight) {
 }
 
 // ---------- things you can walk up to ----------
-const HM_USE = { pantry: () => 'Pantry', plate: q => (q.full ? 'The plate' : 'Put food on the plate'), names: () => 'Read the names', gramo: () => 'Wind the gramophone' };
+const HM_USE = { cheat: () => 'Golden chest', pantry: () => 'Pantry', plate: q => (q.full ? 'The plate' : 'Put food on the plate'), names: () => 'Read the names', gramo: () => 'Wind the gramophone' };
 function interactables() {
   const p = G.p, out = [], ms = mapState(G.map.id), [fx, fy] = DIRV[p.dir], px = p.x + fx * 7, py = p.y - 3 + fy * 7;
   if (p.ride) return Math.abs(S().car.v || 0) < 30 ? { ride: 1, label: 'Step off', x: p.x, y: p.y - 46 } : null;
@@ -285,7 +285,7 @@ function interact(o) {
   const s = S(), ms = mapState(G.map.id); if (o.ride) { CAR.off(); return; } if (o.heal) { RD.heal(o.heal); return; }
   if (o.n) { const n = o.n, dx = G.p.x - n.x, dy = G.p.y - n.y; n.face = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; n.t = 4; G.ui.talk(n.id); return; }
   if (o.soil) { harvest(o.soil, o.tx, o.ty); return; } const q = o.q, u = q.def.use; if (LO.use(u) || DP.use(u, q)) return;
-  if (u === 'car') CAR.use(o); else if (u === 'jack') CAR.work(); else if (u === 'wreck') CAR.loot(q); else if (u === 'chalk') { if (s.flags.marfa) RD.board(); else G.ui.talk('marfa'); } else if (u === 'fish') PLC.cast(q); else if (u === 'listen') PLC.listen(q); else if (u === 'bell') PLC.ring(); else if (u === 'pantry') HM.pantry(); else if (u === 'plate') HM.plate(); else if (u === 'names') HM.names(); else if (u === 'gramo' || (u === 'machine' && q.p === 'samovar' && G.map.id === 'home')) { if (u === 'gramo') HM.machine(q); else HM.samovar(); }
+  if (u === 'cheat') G.ui.openCheat(); else if (u === 'car') CAR.use(o); else if (u === 'jack') CAR.work(); else if (u === 'wreck') CAR.loot(q); else if (u === 'chalk') { if (s.flags.marfa) RD.board(); else G.ui.talk('marfa'); } else if (u === 'fish') PLC.cast(q); else if (u === 'listen') PLC.listen(q); else if (u === 'bell') PLC.ring(); else if (u === 'pantry') HM.pantry(); else if (u === 'plate') HM.plate(); else if (u === 'names') HM.names(); else if (u === 'gramo' || (u === 'machine' && q.p === 'samovar' && G.map.id === 'home')) { if (u === 'gramo') HM.machine(q); else HM.samovar(); }
   else if (u === 'crate') { if (!ms.store[q.id]) { const fill = q.store || (q.loot ? rollLoot(q.loot).filter(([id]) => id !== 'caps' && id !== 'round') : []); ms.store[q.id] = Array(18).fill(null); fill.forEach(([id, n], i) => (ms.store[q.id][i] = { id, n })); } sfx.click(); G.ui.openCrate(ms.store[q.id]); }
   else if (u === 'loot') { ms.looted[q.id] = s.day; sfx.click(); const l = rollLoot(q.loot || q.p); if (q.always && !s.flags['al_' + q.id]) { s.flags['al_' + q.id] = 1; l.push([q.always, 1]); } if (!l.length) G.toast('Empty'); for (const [id, n, inst] of l) { if (id === 'caps') { s.caps += n; G.toast(n + ' caps', 'cap'); sfx.coin(); } else if (id === 'round') { s.rounds += n; G.toast(n + ' clean round' + (n > 1 ? 's' : ''), 'round'); sfx.coin(); } else G.give(id, n, 0, inst); } q.open = 1; G.xp(3); }
   else if (u === 'bench') G.ui.open('craft', 'bench'); else if (u === 'stove') G.ui.open('craft', 'stove');
