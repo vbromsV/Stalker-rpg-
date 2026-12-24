@@ -1,5 +1,5 @@
 // What a weapon can learn. Everything here is data; the rules are in src/memory.js.
-export const POINTS = { rat: 1, moth: 1, blind: 3, bandit: 3, vod: 25, kik: 6, rus: 18, lesh: 22, wolf: 20 };
+export const POINTS = { rat: 1, moth: 1, blind: 3, bandit: 3, vod: 25, kik: 6, rus: 18, lesh: 22, wolf: 20, puffer: 1, pod: 1, obkhod: 14 };
 export const STAGES = [12, 40, 100]; // a name, a temper, a legend
 
 // The first thing a weapon learns comes from how you used it. w = how much one such kill counts towards it.

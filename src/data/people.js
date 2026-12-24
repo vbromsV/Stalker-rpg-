@@ -58,6 +58,7 @@ export const SHOPS = {
 };
 
 export const QUESTS = {
+  deep: { n: 'The Shaft', d: 'An old lift near the west end of the tunnel, just outside home. The rooms below are never the same twice.', steps: g => [['Go down the Shaft', g.S.flags.deep ? 1 : 0, 1], ['Come back up with what you found', Math.min(1, g.S.deep.ups), 1]], done: g => { g.give('firebottle', 2); g.give('rope', 1); }, xp: 40, end: 'Matvei hung a rope and two bottles on your door. "For next time." He did not ask whether there would be one.' },
   soil: { n: 'Bitter Soil', d: 'Zoya needs a new bed of pale caps before the food runs out.', steps: g => [['Turn 3 patches of soil', g.S.st.till, 3], ['Plant 3 spores', g.S.st.plant, 3], ['Water 3 patches', g.S.st.water, 3]], done: g => { g.give('s_glow', 3); g.give('skewer', 2); }, xp: 35, end: 'Zoya left you three glowcap spores and something hot on a stick.' },
   air: { n: 'Breathing Room', d: 'Matvei wants a second fan. Materials lie in the tunnel, and junk can be broken down.', steps: g => [['Place a Ventilation Fan that has power', g.fansOn(), 1]], done: g => { g.give('m_growlamp', 1); g.give('s_potato', 3); }, xp: 60, end: 'Matvei gave you a grow lamp and three seed potatoes.' },
   road: { n: 'The Road to Rynochnaya', d: 'The market station lies at the east end of the tunnel.', steps: g => [['Reach Rynochnaya', g.S.flags.market ? 1 : 0, 1]], done: g => { g.S.rounds += 3; }, xp: 50, end: 'Someone at the gate pressed three clean rounds into your hand. "For the walk."' },

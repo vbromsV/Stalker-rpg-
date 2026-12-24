@@ -7,6 +7,8 @@ import { LOCALS } from './data/places.js';
 import { bluerun, kuzn, rustrun, rybachya } from './maps2.js';
 import { wood } from './maps3.js';
 import { FOLK as LORE } from './data/lore.js';
+import { FOLK as BELOW } from './data/deep.js';
+import { deep } from './deepmap.js';
 
 export class Map0 {
   constructor(id, w, h, seed) {
@@ -100,7 +102,7 @@ function line4() {
   // bandit camp in the old switch room
   m.floor(104, 30, 18, 8, M.CONC).floor(111, 25, 4, 6, M.CONC); m.paint(106, 32, 7, 4, M.WOOD); m.style(102, 26, 22, 5, W.BRICK); m.blob(120, 34, 4, 3, M.CONC);
   // fungus corner
-  m.blob(133, 13, 6, 4, M.MOSS).blob(136, 10, 4, 3, M.MOSS); m.put('rootdoor', 138, 8.8, { to: 'wood', at: 'door', label: 'a hole between the roots', id: 'root' }); m.spawn.root = [136.6, 10.8];
+  m.blob(133, 13, 6, 4, M.MOSS).blob(136, 10, 4, 3, M.MOSS); m.put('rootdoor', 138, 8.8, { to: 'wood', at: 'door', label: 'a hole between the roots', id: 'root' }); m.spawn.root = [136.6, 10.8]; m.put('shaft', 11, 16.9, { id: 'shaft' }); m.spawn.shaft = [11, 17.8];
   m.rails.push({ y: 18.4 * T, x0: 0, x1: 150 * T, worn: 0.2, gap: x => x > 830 && x < 1010 }, { y: 23.4 * T, x0: 0, x1: 150 * T, worn: 0.03, shiny: 1 });
   // The handcar's way through: round the two wagons on the south track, where something else also runs.
   { const n = 18.4 * T, q = 23.4 * T; m.track = [[0, n], [37 * T, n], [49 * T, q], [64.5 * T, q], [76.5 * T, n], [96.5 * T, n], [108.5 * T, q], [123 * T, q], [135 * T, n], [150 * T, n]]; m.carAt = { west: 3.2, east: 145.6 }; }
@@ -202,7 +204,7 @@ function road(state) {
   m.dec(sign(w - 14, 10 * T, r.via[r.via.length - 1].toUpperCase()), poster(18 * T, 10 * T, tr.seed));
   m.exit(0, 10, 1.2, 9, r.back, r.back === 'home' ? 'east' : 'marfa', 'back').exit(w - 1.2, 10, 1.2, 9, r.back, r.back === 'home' ? 'east' : 'marfa', 'on'); return m;
 }
-export const MAPS = { home, line4, market, ducts, tikhaya, road, bluerun, rybachya, rustrun, kuzn, wood };
+export const MAPS = { home, line4, market, ducts, tikhaya, road, bluerun, rybachya, rustrun, kuzn, wood, deep };
 
 // How everyone looks.
 export const LOOKS = {
@@ -222,4 +224,4 @@ export const LOOKS = {
   crowd1: { coat: U, ci: 2, hat: 'ushanka' }, crowd2: { coat: B, ci: 3, hair: B[2], beard: B[2] }, crowd3: { coat: R, ci: 1, hat: 'kerchief', hatc: G.slice(1), skirt: 1 }, crowd4: { coat: S, ci: 4, hat: 'hood', skin: 1 },
   bandit: [{ coat: S, ci: 2, hat: 'balaclava', armor: 1 }, { coat: B, ci: 2, hat: 'balaclava', hatc: E.concat(E[3]), scarf: S[3] }, { coat: G, ci: 2, hat: 'hood', beard: B[1], skin: 1 }],
 };
-for (const o of [WALKERS, CREW, LOCALS, LORE]) for (const k in o) LOOKS[k] = o[k].look;
+for (const o of [WALKERS, CREW, LOCALS, LORE, BELOW]) for (const k in o) LOOKS[k] = o[k].look;

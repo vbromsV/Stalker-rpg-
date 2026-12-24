@@ -2,7 +2,28 @@
 
 Arbetsnamn. Hemstationen heter Polynnaya efter *polyn*, malört. I spelet är malört en gröda som drar strålning ur kroppen.
 
-Du styr riktningen. Kapitel 2 är förslagen. Alla 17 är godkända. Hemmet, dressinen och karavanerna är klara. Ljuset är godkänt som det är och ska inte ändras.
+Du styr riktningen. Kärnan i spelet är loopen i kapitel 0. Förslagen i kapitel 2 är krydda runt den. Ljuset är godkänt som det är och ska inte ändras.
+
+## 0. Loopen: det spelet bygger på
+
+Spelet ska hålla länge utan att någon hela tiden skapar nytt innehåll. Berättelse och unika platser finns i bakgrunden att återvända till. Det som bär är mekaniker som är roliga i sig och matar varandra.
+
+1. **Hemmet behöver något.** Varje utbyggnad skapar nästa behov.
+2. **Du packar.** Filter, kulor, mat eller tomma fickor.
+3. **Du går ner.** Rummen är nya varje gång.
+4. **Du pressar turen.** Ett rum till, eller upp med det du har?
+5. **Du tar dig hem** och gör dig starkare av det du hittat. Då kan du gå djupare.
+
+**Steg 1, klart: Schaktet.** En gammal hiss strax utanför hemmet.
+- Varje nivå byggs av ett slumptal: 7 till 12 rum, fem miljöer, sex sorters förhållanden. Två dörrar ner som antyder vad som väntar, en stege upp som måste hittas.
+- En mätare visar hur vaket mörkret är. Tid och oväsen fyller den. Vid 30, 60 och 100 kommer de, sist banvakten Obkhodchik som aldrig springer och aldrig stannar.
+- Vid glöden väljer du en av tre vanor (13 finns). De går att stapla och gäller tills du är uppe.
+- Märkta fiender, låsta skåp med nyckel på en märkt, kassaskåp som tar 24 bullriga sekunder, en handlare ibland.
+- Vapen därifrån får slumpade egenskaper (13 finns) i fyra kvaliteter. Förkrigsdelar förbättrar vapen och rockar utan övre gräns, men priset stiger.
+- Faller du behåller du det du hade med dig och förlorar fynden. De ligger kvar i en väska på samma djup, men bara den senaste.
+- Djupet har inget slut. Fiender får 14 % mer hälsa och 8 % mer skada per nivå, fynden ökar också. Från var tredje nivå du kommit upp ifrån kan du börja nästa gång.
+
+**Steg 2:** hemmet får alltid ett nytt behov, och prylar slits. **Steg 3:** priser, brist och bråk mellan linjerna rör sig av sig själva. **Steg 4:** ytan, upp genom metrotrapporna: spelets farligaste nivå med muterade djur, strålning och de bästa fynden.
 
 ## 1. Var spelet är nu
 
@@ -51,14 +72,14 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 
 ### Ute
 
-12. **Årstider under jorden.** Översvämning, torka, sporblom och långa kylan. De ändrar vad som växer och vilka tunnlar som går att gå i. *M*
+12. **Årstider under jorden.** *Struket. Möjligen vattennivåer på våren, långt senare.*
 13. **Dressin.** Ett eget fordon på rälsen att bygga ut med lampa, last och pansar. *Klart*
 14. **Karavaner att satsa på.** Lägg in kulor, välj väg, följ med som vakt eller vänta hemma och hoppas. *Klart, fem vägar*
-15. **Ytan mot klockan.** Du går upp med tre filter. Det är vackert, ljust och farligt, och varje minut kostar. *S*
+15. **Ytan.** Upp genom metrotrapporna. Mycket fientligt: muterade djur, stark strålning, förfall. Hög risk och hög belöning. *S, steg 4 i loopen*
 16. **Rykte på varje station.** Hjälper du Gula linjen blir Rostlinjen kallare mot dig. *Klart.*
 17. **Vapen med minne.** Ett vapen du haft länge får ett namn, repor och en egen egenhet. *Klart.*
 
-**Näst på tur: 12 och 1.** Årstider under jorden och ljus som drar åt båda hållen.
+**Näst på tur:** steg 2 i loopen, se kapitel 0.
 
 ## 3. Linjerna
 
@@ -76,9 +97,9 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 
 1. **Hemmet blir levande.** Klart.
 2. **Tunnlarna lever.** Klart: karavaner, resande, dressin, Rybachya (Blå linjen), Kuznechnaya (Rostlinjen), rykte och vapen med minne.
-3. **En hel linje till.** Jag föreslår den blå, för att vatten ändrar hur man rör sig.
-4. **Ytan.**
-5. **Den tysta ringen och Zarya.** Slutet.
+3. **Loopen.** Steg 1 klart, steg 2 och 3 därefter.
+4. **Ytan** som loopens farligaste nivå.
+5. **I bakgrunden:** fler linjer, den tysta ringen och Zarya.
 
 ## 5. Saker att tänka på
 
@@ -97,10 +118,13 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - Volkolak (Rostlinjen, km 14) är Rodion på dagen och varg efter klockan sex. Han anfaller när du tittar bort. Hans syster Zhanna har en visselpipa till honom. Dra ut kniven på dagen så blir han människa, på natten så förblir han varg.
 - Lukerya på Rynochnaya berättar hur de fungerar. När alla fyra är avgjorda ger hon en röd tråd som räddar livet en gång om dagen.
 
+**Schaktets svårighet.** En enkel testrobot med startutrustning föll oftast på djup 2 till 5. Med bra utrustning och start på djup 6 föll den på 6 till 9. En människa spelar smartare, så siffrorna är bara en början.
+
 **Balansen är gissad.** Priser, skada och hur fort saker växer har jag satt på känsla. De behöver justeras när någon har spelat på riktigt.
 
 ## 6. För den som ska köra eller bygga vidare
 
+- Schaktet: regler i `src/deep.js`, nivåbygget i `src/deepmap.js`, alla delar och siffror i `src/data/deep.js`, bilder i `src/art/props6.js`.
 - Ingen installation: öppna mappen med en enkel webbserver (`npm start`) och gå till `http://localhost:8000`.
 - `npm test` spelar igenom de viktigaste delarna i en webbläsare och säger till om något har gått sönder. Kräver Playwright.
 - All grafik, alla ljud och alla kartor ritas av koden i `src/`. Typsnittet är Jersey 15 (fri licens, se `fonts/OFL.txt`).

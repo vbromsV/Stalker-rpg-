@@ -1,13 +1,14 @@
 // Weapons with a memory: they count, they get a name, and they grow a temper of their own.
 import { dist, hash2, pick } from './util.js';
 import { ITEMS } from './data/items.js';
+import { TRAITS } from './data/deep.js';
 import { DEEDS, LEGEND, POINTS, QUIRKS, STAGES, TEMPERS } from './data/memory.js';
 import { G, bark, held } from './game.js';
 import { sfx } from './audio.js';
 
 const S = () => G.S, melee = it => ITEMS[it.id].t === 'melee';
 export const learns = it => !!it && ['gun', 'melee'].includes(ITEMS[it.id].t);
-export const nameOf = it => it.mem?.name || ITEMS[it.id].n;
+export const nameOf = it => it.mem?.name || (it.tr?.length ? TRAITS[it.tr[0][0]].n + ' ' : '') + ITEMS[it.id].n + (it.lv ? ' +' + it.lv : '');
 export const stage = it => it?.mem?.s || 0;
 const has = (it, q) => !!it.mem?.q?.includes(q);
 export const known = () => S().inv.filter(it => it && learns(it)); // what you carry with you

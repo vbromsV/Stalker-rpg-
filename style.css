@@ -111,3 +111,13 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin-botto
 .past { background: var(--bg2); padding: 8px 12px 10px; margin: 10px 0; } .past h4 { margin: 0 0 4px; } .past p { font-size: 18px; } .quirk { display: block; margin: 6px 0; } .quirk dt { color: var(--amber); } .quirk dd { margin: 0 0 4px; text-align: left; }
 #ammo .own { color: var(--amber); display: block; text-align: center; font-size: 17px; line-height: 1; }
 .beast { display: flex; gap: 14px; align-items: flex-start; } .beast canvas { flex: none; width: 72px; height: 72px; image-rendering: pixelated; border: 3px solid var(--ink); } .beast p { margin: 0 0 6px; } .beast p:last-child { margin: 0; }
+
+/* ---------- the Deep ---------- */
+#deep { left: max(12px, env(safe-area-inset-left)); top: 88px; width: 232px; background: rgba(10, 12, 17, .74); padding: 5px 11px 9px; } #hud.below #task { display: none; }
+#deep p { font-size: 22px; line-height: 1.1; color: #e8dcbc; } #deep i { font-style: normal; margin-left: 6px; } #deep em { font-style: normal; float: right; color: #ffe7a6; } #deep .s0 { color: var(--dim); } #deep .s1 { color: #efb85a; } #deep .s2 { color: #e07b3a; } #deep .s3 { color: var(--red); }
+#deep div { height: 11px; margin-top: 5px; border: 3px solid var(--ink); background: repeating-linear-gradient(90deg, #1b212b 0 calc(30% - 2px), #707c84 calc(30% - 2px) 30%); } #deep div b { display: block; height: 100%; background: #707c84; } #deep div.s1 b { background: #d48536; } #deep div.s2 b { background: #c25a2c; } #deep div.s3 b { background: #d4513d; }
+#deep > span { display: flex; flex-wrap: wrap; gap: 2px 7px; font-size: 17px; } #deep > span:not(:empty) { margin-top: 6px; } #deep .i { width: 20px; height: 20px; }
+.touch #deep { top: 136px; width: 150px; padding: 4px 8px 7px; } .touch #deep p { font-size: 19px; } .touch #deep em { float: none; margin-left: 6px; } @media (max-height: 460px) { .touch #deep { left: 50%; top: 8px; transform: translateX(-50%); } }
+.slot .q { position: absolute; left: 3px; right: 3px; bottom: 2px; height: 3px; background: #707c84; } .slot .q2 { background: #73935c; } .slot .q3 { background: #5b86c4; } .slot .q4 { background: #efb85a; }
+.detail .made { margin: 0; } .detail .m1 { color: #939e9f; } .detail .m2 { color: #a9bc7c; } .detail .m3 { color: #8fb4e0; } .detail .m4 { color: #efb85a; } .traits6 { list-style: none; padding: 0; margin: 4px 0 8px; } .traits6 b { font-weight: 400; color: #e8dcbc; }
+.acts.col6 { flex-direction: column; align-items: stretch; } .col6 button { text-align: left; } .col6 small { display: block; color: var(--dim); }

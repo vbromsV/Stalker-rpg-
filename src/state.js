@@ -1,11 +1,12 @@
 // The saved game: what the player owns and what has happened to the world.
 import { ITEMS, PERKS } from './data/items.js';
 import { LEGEND, QUIRKS } from './data/memory.js';
+import { TRAITS } from './data/deep.js';
 const KEY = 'wormwood-station-1';
 export function newState(trait) {
   const s = {
     v: 1, trait, day: 1, min: 370, map: 'home', x: 24 * 16, y: 21.5 * 16, hp: 100, en: 100, rad: 0, xp: 0, lvl: 1, pts: 0, perks: {}, rounds: 8, caps: 35, burn: 0,
-    inv: Array(36).fill(null), hot: 0, mask: null, body: null, maskOn: 0, filter: 0, flash: 1, buffs: {}, water: 24, q: {}, flags: {}, known: {}, st: { till: 0, plant: 0, water: 0, harvest: 0, kills: 0, craft: 0 }, maps: {}, wind: 0, bought: {}, log: [], h: homeState(), car: carState(), road: roadState(), rep: repState(), lore: loreState(), trek: null,
+    inv: Array(36).fill(null), hot: 0, mask: null, body: null, maskOn: 0, filter: 0, flash: 1, buffs: {}, water: 24, q: {}, flags: {}, known: {}, st: { till: 0, plant: 0, water: 0, harvest: 0, kills: 0, craft: 0 }, maps: {}, wind: 0, bought: {}, log: [], h: homeState(), car: carState(), road: roadState(), rep: repState(), lore: loreState(), trek: null, deep: deepState(), run: null,
   };
   s.inv[0] = { id: 'shovel', n: 1 }; s.inv[1] = { id: 'can', n: 1 }; s.inv[2] = { id: 'pickaxe', n: 1 }; s.inv[3] = { id: 'pipe', n: 1 }; s.inv[4] = { id: 's_pale', n: 5 }; s.inv[5] = { id: 'tushonka', n: 1 }; s.inv[6] = { id: 'bandage', n: 2 };
   if (trait === 'night') s.hp = 85;
@@ -20,8 +21,10 @@ export const roadState = () => ({ vans: [], sent: 0, wins: 0, lost: 0, gifts: {}
 export const repState = () => ({ amber: 0, blue: 0, rust: 0, did: [], said: {}, later: [], notes: { day: 0, done: [] }, trade: { day: 0 }, fish: { day: 0, n: 0, all: 0 } });
 // The four nobody believes in: which of them you have met, and how it ended.
 export const loreState = () => ({ told: {}, met: {}, end: {}, heard: {}, nest: [], stole: { day: 0, n: 0 }, picks: { day: 0, n: 0 } });
+// Trips down the Shaft: how deep, from where you may start, and the bag you left behind.
+export const deepState = () => ({ best: 0, runs: 0, ups: 0, stop: 0, bag: null, tuned: 0 });
 export function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }
-export function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (!s || s.v !== 1) return null; s.h = { ...homeState(s.day), ...s.h }; s.car = { ...carState(), ...s.car, v: 0 }; s.road = { ...roadState(), ...s.road }; s.rep = { ...repState(), ...s.rep }; s.lore = { ...loreState(), ...s.lore }; return s; } catch { return null; } }
+export function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (!s || s.v !== 1) return null; s.h = { ...homeState(s.day), ...s.h }; s.car = { ...carState(), ...s.car, v: 0 }; s.road = { ...roadState(), ...s.road }; s.rep = { ...repState(), ...s.rep }; s.lore = { ...loreState(), ...s.lore }; s.deep = { ...deepState(), ...s.deep }; if (s.map === 'deep' && !s.run) { s.map = 'home'; s.x = 24 * 16; s.y = 21.5 * 16; } return s; } catch { return null; } }
 export function wipe() { try { localStorage.removeItem(KEY); } catch { /* private browsing */ } }
 
 export const xpFor = l => Math.round(55 * Math.pow(l, 1.45));
@@ -38,6 +41,7 @@ export function add(s, id, n = 1, inst) { // returns how many did not fit
 export function remove(s, id, n = 1) { for (let i = s.inv.length - 1; i >= 0 && n > 0; i--) { const it = s.inv[i]; if (it && it.id === id) { const k = Math.min(n, it.n); it.n -= k; n -= k; if (!it.n) s.inv[i] = null; } } return n === 0; }
 export function gun(it) { // a weapon with its modifications and its memory counted in
   const b = ITEMS[it.id], g = { ...b }; for (const m of it.mods || []) for (const k in ITEMS[m].mod) g[k] = k === 'mag' ? Math.round(g.mag * ITEMS[m].mod.mag) : g[k] * ITEMS[m].mod[k];
+  for (const [k, v] of it.tr || []) { const n = TRAITS[k].k; if (n && g[n] != null) g[n] = n === 'mag' ? Math.round(g.mag * v) : g[n] * v; } if (it.lv) g.dmg *= 1 + it.lv * 0.1;
   const mem = it.mem; if (mem?.q) { for (const q of mem.q) for (const k in QUIRKS[q].mod || {}) if (g[k] != null) g[k] *= QUIRKS[q].mod[k]; if (mem.q.includes('dark') && g.noise) g.noise *= 0.8; if (mem.s > 2) g.dmg *= LEGEND.mod.dmg; } return g;
 }
 export const modSlots = s => (s.perks.tinker ? 3 : 2);
