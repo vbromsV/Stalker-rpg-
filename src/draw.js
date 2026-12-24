@@ -18,6 +18,7 @@ import { carArt, leverArt, cartArt } from './art/props3.js';
 import { sprite, canvas, text, textW, tint } from './art/kit.js';
 import { MARKS } from './data/deep.js';
 import { fires, lures } from './deep.js';
+import { clouds, falling, foeArt } from './gore.js';
 import { view, sx, gx, beginLight, drawLight, cast, present } from './render.js';
 
 export const ICON = icons();
@@ -46,7 +47,7 @@ export function draw() {
   { const a = Math.max(0, cx), b = Math.max(0, cy), ww = Math.min(w.w - a, view.w - (a - cx)), hh = Math.min(w.h - b, view.h - (b - cy)); if (ww > 0 && hh > 0) sx.drawImage(w.canvas, a, b, ww, hh, a - cx, b - cy, ww, hh); }
   // light
   const night = m.safe && (s.min > 1320 || s.min < 340) ? 0.62 : 1, eyes = m.safe ? 1 : 1 + (s.perks.eyes ? 0.55 : 0) + (s.trait === 'night' ? 0.35 : 0) + (s.buffs.eyes ? 0.9 : 0); beginLight(m.amb.map(v => v * night * eyes));
-  water(t); const ms = mapState(m.id);
+  water(t); clouds(sx, view); const ms = mapState(m.id);
   for (const k in ms.soil) { const [x, y] = k.split(',').map(Number); if (x * T < cx - 16 || y * T < cy - 16 || x * T > cx + view.w || y * T > cy + view.h) continue; const n = (a, b) => (ms.soil[x + a + ',' + (y + b)] ? 1 : 0); put(soil(n(0, -1) | (n(1, 0) << 1) | (n(0, 1) << 2) | (n(-1, 0) << 3), ms.soil[k].w), x * T, y * T); }
   const list = [];
   for (const q of G.props) { const a = q.art[0]; if (q.x + a.width < cx || q.x - a.width > cx + view.w || q.y < cy - 8 || q.y - a.height - 40 > cy + view.h) { if (!q.light) continue; } if (q.def.flat) propDraw(q, t); else list.push([q.def.hang ? q.y + 9000 : q.y, () => (q.p === 'car' ? carDraw(q, t) : propDraw(q, t))]); }
@@ -58,8 +59,8 @@ export function draw() {
   for (const q of lures()) list.push([q.y, () => { shadow(q.x, q.y, 5); sx.drawImage(ICON.lure, Math.round(q.x - 6 - cx + Math.sin(t * 60)), Math.round(q.y - 12 - cy), 12, 12); drawLight(q.x, q.y - 5, 40, R[4], 0.35 + Math.sin(t * 12) * 0.12); }]);
   for (const q of fires()) { const k = clamp(q.t, 0, 1) * (0.86 + Math.sin(t * 13 + q.x) * 0.09 + Math.sin(t * 29) * 0.05); drawLight(q.x, q.y - 4, 118, '#e0792c', 0.95 * k); drawLight(q.x, q.y, 46, '#ffd27a', 0.6 * k); }
   for (const g of G.globs) list.push([g.y + 10, () => { shadow(g.x, g.y, 4); if (g.toss) { sx.save(); sx.translate(Math.round(g.x - cx), Math.round(g.y - g.z - cy)); sx.rotate(t * 11); sx.drawImage(ICON[g.toss], -6, -6, 12, 12); sx.restore(); if (g.toss === 'firebottle') drawLight(g.x, g.y - g.z, 44, R[5], 0.7); return; } sx.fillStyle = g.wet ? C[3] : X[0]; sx.fillRect(Math.round(g.x - 3 - cx), Math.round(g.y - g.z - 3 - cy), 6, 6); sx.fillStyle = g.wet ? C[5] : X[1]; sx.fillRect(Math.round(g.x - 2 - cx), Math.round(g.y - g.z - 3 - cy), 3, 3); drawLight(g.x, g.y - g.z, 26, g.wet ? C[4] : X[1], 0.6); }]);
-  list.sort((a, b) => a[0] - b[0]); for (const l of list) l[1]();
-  for (const q of G.parts) { sx.fillStyle = q.c; sx.fillRect(Math.round(q.x - cx), Math.round(q.y - q.z - cy), q.life > 0.35 ? 2 : 1, q.life > 0.35 ? 2 : 1); }
+  list.push(...falling(sx, view)); list.sort((a, b) => a[0] - b[0]); for (const l of list) l[1]();
+  for (const q of G.parts) { const n = q.s || (q.life > 0.35 ? 2 : 1); sx.fillStyle = q.c; sx.fillRect(Math.round(q.x - cx), Math.round(q.y - q.z - cy), n, n); }
   for (const b of G.shots) { const c = b.gold ? '#fff0b0' : b.me ? '#efb85a' : '#d4513d', n = b.gold ? 14 : 8; gx.fillStyle = c; for (let i = 0; i < n; i++) { gx.globalAlpha = 1 - i / n; gx.fillRect(Math.round(b.x - Math.cos(b.a) * i - cx), Math.round(b.y - 9 - Math.sin(b.a) * i - cy), 1, 1); } gx.globalAlpha = 1; drawLight(b.x, b.y - 6, b.gold ? 34 : 18, c, 0.4); }
   if (G.fish) line(t);
   if (!G.title) { target(); torch(t); } for (const f of G.flashes) drawLight(f.x, f.y, f.r, f.col, f.k * (f.t / f.m), f.pts);
@@ -101,7 +102,7 @@ function guardDraw(n, t) { // somebody from home with a gun in their hands
 function wantsYou(id) { const { q, flags: f } = G.S; return wants(id) || roadWants(id) || placeWants(id) || loreWants(id) || (id === 'zoya' && !q.soil) || (id === 'matvei' && (!f.armed || (q.air === 2 && !q.west) || (q.west === 1 && G.westReady()))) || (id === 'vesna' && (!q.quiet || (q.quiet === 1 && f.tape))) || (id === 'anya' && f.sawtrain && !f.anya); }
 function foeDraw(f, t) {
   if (f.hidden && f.kind !== 'vod' && f.kind !== 'rus') return; if (f.hidden) { if (f.seen) { sx.fillStyle = C[4]; for (let i = 0; i < 3; i++) { const r = ((t * 18 + i * 9) % 27) + 4; for (let a = 0; a < 6.28; a += 0.35) if (Math.sin(a * 3 + i) > -0.2) sx.fillRect(Math.round(f.x + Math.cos(a) * r - view.cx), Math.round(f.y + Math.sin(a) * r * 0.45 - view.cy), 2, 1); } } return; }
-  let a, w, dy = 0; const fr = (f.fr | 0) % 4; if (f.kind === 'bandit') { a = f.look[f.dir][f.fr % 4 | 0]; if (f.st === 'hunt') weapon(f.gun, f.x, f.y, f.aim, f.dir === 1, 0); } else { const c = CR[f.kind], set = f.kind === 'blind' ? (f.st === 'sleep' ? c.sleep : f.wind > 0 || f.rec > 0.35 ? c.attack : c.walk) : f.kind === 'vod' ? (f.st === 'rise' ? c.rise : f.atk > 0 ? c.attack : c.walk) : c[f.pose] || c.walk; a = (f.face > 0 ? set.r : set.l)[fr]; } if (f.kind === 'moth') dy = 14 + Math.sin(t * 5 + f.hx) * 3;
+  let dy = 0; const a = foeArt(f); if (f.kind === 'bandit' && f.st === 'hunt') weapon(f.gun, f.x, f.y, f.aim, f.dir === 1, 0); if (f.kind === 'moth') dy = 14 + Math.sin(t * 5 + f.hx) * 3;
   if (f.kind !== 'vod' && f.kind !== 'rus') shadow(f.x, f.y, f.r); put(f.hit > 0 ? whiteOf(a) : a, f.x - (a.width >> 1), f.y - a.height + 1 - dy); if (f.kind === 'bandit' && f.st === 'hunt' && f.dir !== 1) weapon(f.gun, f.x, f.y, f.aim, false, 0);
   // eyes in the dark
   gx.fillStyle = f.kind === 'rat' ? '#7a1f18' : f.kind === 'moth' ? '#8a5a20' : '#8a8630'; const X0 = Math.round(f.x - view.cx), Y0 = Math.round(f.y - view.cy); if (f.kind === 'rat') gx.fillRect(X0 + (f.face > 0 ? 6 : -7), Y0 - 7, 1, 1); else if (f.kind === 'moth') { gx.fillRect(X0 - 1, Y0 - 13 - Math.round(dy), 1, 1); gx.fillRect(X0 + 1, Y0 - 13 - Math.round(dy), 1, 1); } else if (f.kind === 'vod') { const up = f.st === 'rise' ? 14 : 0; gx.fillRect(X0 - 12, Y0 - 35 + up, 4, 4); gx.fillRect(X0 + 9, Y0 - 35 + up, 4, 4); drawLight(f.x, f.y - 20, 60, X[0], 0.4); }

@@ -15,7 +15,7 @@ Spelet ska hålla länge utan att någon hela tiden skapar nytt innehåll. Berä
 5. **Du tar dig hem** och gör dig starkare av det du hittat. Då kan du gå djupare.
 
 **Steg 1, klart: Schaktet.** En gammal hiss strax utanför hemmet.
-- Varje nivå byggs av ett slumptal: 7 till 12 rum, fem miljöer, sex sorters förhållanden. Två dörrar ner som antyder vad som väntar, en stege upp som måste hittas.
+- Varje nivå byggs av ett slumptal: 7 till 12 rum, fem miljöer, sex sorters förhållanden. Två dörrar ner som antyder vad som väntar. Stegen upp står alltid där man kommer in, så att man kan minnas vägen tillbaka. Den syns på kartan.
 - En mätare visar hur vaket mörkret är. Tid och oväsen fyller den. Vid 30, 60 och 100 kommer de, sist banvakten Obkhodchik som aldrig springer och aldrig stannar.
 - Vid glöden väljer du en av tre vanor (13 finns). De går att stapla och gäller tills du är uppe.
 - Märkta fiender, låsta skåp med nyckel på en märkt, kassaskåp som tar 24 bullriga sekunder, en handlare ibland.
@@ -119,6 +119,8 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - Lukerya på Rynochnaya berättar hur de fungerar. När alla fyra är avgjorda ger hon en röd tråd som räddar livet en gång om dagen.
 
 **Schaktets svårighet.** En enkel testrobot med startutrustning föll oftast på djup 2 till 5. Med bra utrustning och start på djup 6 föll den på 6 till 9. En människa spelar smartare, så siffrorna är bara en början.
+
+**Blod.** Ska vara mycket och synas. Det flyger åt slagets håll, stannar på golv och väggar, rinner, blir pölar under döda och följer med stövlarna. Kroppar ligger kvar. Ute städas det efter tre dagar, hemma efter en. Allt ligger i `src/gore.js`.
 
 **Balansen är gissad.** Priser, skada och hur fort saker växer har jag satt på känsla. De behöver justeras när någon har spelat på riktigt.
 

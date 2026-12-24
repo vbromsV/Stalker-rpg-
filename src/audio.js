@@ -63,6 +63,7 @@ export const sfx = {
   clang: () => { for (const f of [820, 1370, 2210]) tn({ dur: 0.18, f: f * (0.97 + Math.random() * 0.06), type: 'triangle', g: 0.06, wet: 0.5 }); nz({ dur: 0.06, f: 2400, g: 0.16 }); },
   swing: () => nz({ dur: 0.14, f: 600, f2: 1600, g: 0.1, q: 1.5, at: 0.05 }),
   hit: () => { nz({ dur: 0.09, f: 320, f2: 120, g: 0.4, q: 0.7 }); tn({ dur: 0.08, f: 140, f2: 60, type: 'sine', g: 0.3 }); },
+  gore: big => { nz({ dur: big ? 0.22 : 0.13, f: 520, f2: 110, g: big ? 0.42 : 0.26, q: 1.6, at: 0.01 }); for (let i = 0; i < (big ? 5 : 2); i++) nz({ t: 0.06 + i * 0.05 + Math.random() * 0.03, dur: 0.04, f: 300 + Math.random() * 500, g: 0.09, q: 3 }); },
   hurt: () => { tn({ dur: 0.16, f: 190, f2: 80, type: 'sawtooth', g: 0.13 }); nz({ dur: 0.1, f: 500, g: 0.18 }); },
   shot: q => { nz({ dur: q ? 0.09 : 0.2, f: q ? 900 : 1500, f2: 200, type: 'lowpass', g: q ? 0.3 : 0.9, q: 0.3, wet: q ? 0.2 : 1.1 }); if (!q) tn({ dur: 0.13, f: 160, f2: 45, type: 'sine', g: 0.55 }); },
   boom: () => { nz({ dur: 0.34, f: 1100, f2: 90, type: 'lowpass', g: 1.1, q: 0.3, wet: 1.3 }); tn({ dur: 0.24, f: 120, f2: 34, type: 'sine', g: 0.7 }); },

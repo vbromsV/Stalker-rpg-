@@ -7,6 +7,7 @@ import { FOLK, CORE } from './data/residents.js';
 import { evAt, ROAD_W } from './maps.js';
 import { G, addProp, removeProp, bark, burst, drop, free, noise, sees, spawnFoe, travel } from './game.js';
 import { sfx } from './audio.js';
+import { spray } from './gore.js';
 import * as HM from './home.js';
 import * as CAR from './car.js';
 import * as REP from './repute.js';
@@ -65,7 +66,7 @@ function build() {
   t.ev.forEach((e, i) => { if (e === 'stranger' && !t.done[i]) G.npcs.push({ id: 'stranger', x: (evAt(i) + 1) * T, y: 12.9 * T, ax: 0, ay: 0, face: 0, dir: 0, fr: 0, t: 9, roam: 0, ev: i }); }); G.toast('Stay close to the cart. They only walk when you do.');
 }
 const up = n => n.hp > 0 && !n.carried, boss = () => G.trek.m.find(up);
-export function hit(n, dmg) { if (n.hp <= 0) return; n.hp -= dmg; n.hit = 0.12; burst(n.x, n.y, 10, 4, ['#9c2b2b', '#5e1a21']); sfx.hit(); if (n.hp <= 0) { bark(n, 'I am hit!', 3); if (G.count('bandage')) G.toast(`${PEOPLE[n.id].n} is down. A bandage would help.`, 'bandage'); } }
+export function hit(n, dmg) { if (n.hp <= 0) return; n.hp -= dmg; n.hit = 0.12; spray(n.x, n.y, 10, Math.round(6 + dmg), range(0, 6.28)); sfx.hit(); if (n.hp <= 0) { bark(n, 'I am hit!', 3); if (G.count('bandage')) G.toast(`${PEOPLE[n.id].n} is down. A bandage would help.`, 'bandage'); } }
 export function heal(n) { if (!G.takeItem('bandage', 1)) return; n.hp = Math.round(n.max * 0.6); n.carried = 0; delete S().trek?.down[n.id]; sfx.pop(); bark(n, pick(['Thank you. Boots still on?', 'I can stand. I can stand.', 'Do not tell my mother.']), 3); G.xp(8); }
 export function soak(b) { // the cart takes the bullet
   for (const c of G.carts) if (Math.abs(b.x - c.x) < 22 && b.y > c.y - 27 && b.y < c.y + 1 && !(b.seen ||= []).includes(c)) { b.seen.push(c); if (Math.random() < 0.65) { if (c.main) c.hp = Math.max(0, c.hp - b.dmg * 0.55); burst(b.x, b.y, 9, 4, ['#4a6a48', '#a07d5e'], 40); return true; } } return false;

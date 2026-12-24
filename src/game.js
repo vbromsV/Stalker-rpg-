@@ -19,6 +19,7 @@ import * as PLC from './places.js';
 import * as LO from './lore.js';
 import { FOES } from './data/lore.js';
 import * as DP from './deep.js';
+import * as GORE from './gore.js';
 import { FOES6, MARKS } from './data/deep.js';
 
 export const G = {
@@ -57,10 +58,11 @@ const mapState = id => (S().maps[id] ||= { gone: {}, looted: {}, dead: {}, place
 export function enter(id, at) {
   if (id === 'deep') DP.fresh(); const s = S(), ms = mapState(id), def = MAPS[id](s), key = id === 'home' ? HM.homeKey(s.flags) : def.key || id;
   if (['home', 'road', 'deep'].includes(id) && !baked[key]) for (const k in baked) if (k.startsWith(id)) delete baked[k];
+  if (baked[key] && s.day - (baked[key].stained ?? s.day) >= (def.safe ? 1 : 3)) delete baked[key]; // somebody has been round with a bucket
   const world = (baked[key] ||= bake(def)); G.map = def; G.world = world; s.map = id;
   world.occ = new Uint8Array(world.w * world.h); for (let i = 0; i < world.occ.length; i++) world.occ[i] = world.solid[i] === 1 ? 1 : 0; world.block = new Uint8Array(world.w * world.h);
   for (const [X, Y, W, H] of def.deep || []) for (let y = Y * T; y < (Y + H) * T; y++) for (let x = X * T; x < (X + W) * T; x++) if (world.mats[y * world.w + x] === M.WATER) world.block[y * world.w + x] = 1; // too deep to walk in
-  G.props = []; G.npcs = []; G.foes = []; G.drops = []; G.shots = []; G.parts = []; G.floats = []; G.flashes = []; G.globs = []; G.train = null; G.raid = null; G.trainWait = range(100, 190);
+  G.props = []; G.npcs = []; G.foes = []; G.drops = []; G.shots = []; G.parts = []; G.floats = []; G.flashes = []; G.globs = []; GORE.fresh(); G.train = null; G.raid = null; G.trainWait = range(100, 190);
   const back = { scrap: 4, puffs: 3, glows: 4, worms: 5 };
   def.props.forEach((d, i) => { const pid = d.id || d.p + i, gone = ms.gone[pid]; if (PLC.hide({ ...d, id: pid }, ms) || LO.hide({ ...d, id: pid }, id)) return; if (ms.gone[pid] && !(back[d.p] && s.day - gone >= LO.back(id, back[d.p]))) return; if (gone) delete ms.gone[pid]; if ((d.p === 'gate' && s.flags[d.flag || 'gate']) || (d.p === 'plate' && !HM.plateOut())) return; if (d.p === 'purifier' && d.fixed) d.run = 1; addProp({ ...d, id: pid }); });
   for (const d of ms.placed) addProp({ ...d, placed: 1 });
@@ -123,7 +125,6 @@ export function noise(x, y, r) { if (x === G.p.x && y === G.p.y) { r *= DP.sum('
 const float = (x, y, t, c = '#e2e4d4') => G.floats.push({ x, y, t: String(t), c, life: 0.9 });
 export function bark(e, t, life = 2.2) { e.bark = t; e.bt = life; }
 export function burst(x, y, z, n, cols, sp = 50, g = 140) { for (let i = 0; i < n; i++) { const a = range(0, 6.28); G.parts.push({ x, y, z, vx: Math.cos(a) * range(5, sp), vy: Math.sin(a) * range(3, sp) * 0.6, vz: range(10, sp), g, c: pick(cols), life: range(0.3, 0.8) }); } }
-function splat(x, y) { const c = G.world.canvas.getContext('2d'); for (let i = 0; i < 14; i++) { const px = Math.round(x + range(-7, 7)), py = Math.round(y + range(-4, 4)); if (matAt(px, py)) { c.fillStyle = pick(['#2f0f16', '#4a141c', '#5e1a21']); c.globalAlpha = 0.75; c.fillRect(px, py, irange(1, 3), 1); } } c.globalAlpha = 1; }
 export function flash(x, y, r, col, k, t) { G.flashes.push({ x, y, r, col, k, t, m: t, pts: cast(G.world, x, y, r, 0, 6.2832, 40) }); }
 export function drop(id, n, x, y, inst) { const a = range(0, 6.28); G.drops.push({ id, n, x: x + Math.cos(a) * 6, y: y + Math.sin(a) * 4, z: 6, vz: 40, t: 0, inst }); }
 function rollLoot(table) { const out = []; for (const [id, c, a, b] of LOOT[table] || []) if (Math.random() < c) { let n = irange(a, b); if (S().trait === 'rat' && (id === 'caps' || ITEMS[id]?.t === 'ammo' || id === 'round')) n = Math.ceil(n * 1.33); out.push([id, n]); } return DP.sweeten(out, table); }
@@ -226,16 +227,16 @@ const FOE = {
 export function spawnFoe(kind, x, y, o = {}) { const d = FOE[kind]; const f = { kind, x, y, hx: x, hy: y, ...d, max: d.hp, st: o.st || (o.sleep ? 'sleep' : kind === 'vod' ? 'hide' : 'idle'), t: range(0, 2), cd: 0, face: 1, a: range(0, 6.28), fr: range(0, 4), kx: 0, ky: 0, idx: o.idx, sum: o.sum }; if (kind === 'bandit') { f.look = person(pick(LOOKS.bandit)); f.dir = 0; f.gun = Math.random() < 0.3 ? 'truba' : 'nagan'; } if (kind === 'vod') f.hidden = 1; if (!f.fly && kind !== 'vod' && kind !== 'rus') unstick(f); DP.born(f, o); G.foes.push(f); return f; }
 export function hurtFoe(f, dmg, a, kb = 60, gold, by) { // by = the weapon in your hand, which remembers this
   if (LO.mine(f) && !(dmg = LO.struck(f, dmg, gold))) return; dmg = DP.struck(f, dmg, by); const s = S(); const unaware = f.st === 'sleep' || f.st === 'idle' || f.st === 'look'; if (unaware && s.perks.dark) dmg *= 2.5; else if (unaware && f.st === 'sleep') dmg *= 1.5; if (by) dmg *= MEM.strike(by, f, unaware); f.by = by ? { it: by, unaware, gold } : f.burn > 0 ? f.by : by;
-  f.hp -= dmg; f.hit = 0.1; if (f.peace) RD.angry(); if (!['vod', 'rus', 'lesh'].includes(f.kind)) { f.kx += Math.cos(a) * kb; f.ky += Math.sin(a) * kb; } float(f.x + range(-4, 4), f.y - f.h - 12, Math.round(dmg), gold ? '#ffe7a6' : unaware ? '#d4513d' : '#e2e4d4'); burst(f.x, f.y, f.h * 0.6, 6, f.kind === 'moth' ? ['#dccb9e', '#857256'] : f.kind === 'lesh' ? ['#584032', '#73935c', '#30342a'] : f.kind === 'vod' || f.kind === 'rus' ? ['#5f8f34', '#25403c'] : ['#9c2b2b', '#5e1a21'], 70); if (f.kind !== 'moth' && f.kind !== 'lesh') splat(f.x, f.y);
+  f.hp -= dmg; f.hit = 0.1; if (f.peace) RD.angry(); if (!['vod', 'rus', 'lesh'].includes(f.kind)) { f.kx += Math.cos(a) * kb; f.ky += Math.sin(a) * kb; } float(f.x + range(-4, 4), f.y - f.h - 12, Math.round(dmg), gold ? '#ffe7a6' : unaware ? '#d4513d' : '#e2e4d4'); GORE.struck(f, dmg, a, kb);
   if (f.st === 'idle' || f.st === 'look' || f.st === 'sleep') { f.st = 'hunt'; f.tx = G.p.x; f.ty = G.p.y; f.t = 5; if (f.kind === 'blind') sfx.blind(); }
-  if (f.hp <= 0) killFoe(f);
+  if (f.hp <= 0) killFoe(f, 0, dmg, a, kb);
 }
-function killFoe(f, quiet) {
-  const i = G.foes.indexOf(f); if (i < 0) return; G.foes.splice(i, 1); const s = S(); if (f.idx != null) mapState(G.map.id).dead[f.idx] = s.day; if (quiet) return; s.st.kills++; G.xp(f.xp); if (f.by) MEM.kill(f.by.it, f, f.by.unaware, f.by.gold); if (f.by || f.kind === 'vod') REP.killed(f); spill(f.kind, f.x, f.y); if (f.kind === 'bandit' && Math.random() < 0.12) drop(f.gun, 1, f.x, f.y); for (let k = 0; k < 3; k++) splat(f.x + range(-6, 6), f.y + range(-3, 3)); burst(f.x, f.y, 8, 14, f.kind === 'vod' ? ['#5f8f34', '#a5d852', '#25403c'] : ['#9c2b2b', '#5e1a21', '#2f0f16'], 90);
+function killFoe(f, quiet, dmg = 0, a = 0, kb = 0) {
+  const i = G.foes.indexOf(f); if (i < 0) return; G.foes.splice(i, 1); const s = S(); if (f.idx != null) mapState(G.map.id).dead[f.idx] = s.day; if (quiet) return; s.st.kills++; G.xp(f.xp); if (f.by) MEM.kill(f.by.it, f, f.by.unaware, f.by.gold); if (f.by || f.kind === 'vod') REP.killed(f); spill(f.kind, f.x, f.y); if (f.kind === 'bandit' && Math.random() < 0.12) drop(f.gun, 1, f.x, f.y); GORE.killed(f, dmg, a, kb);
   if (LO.mine(f)) LO.died(f); DP.died(f); if (f.kind === 'vod') { s.flags.vod = 1; sfx.vod(); G.shake = 8; G.toast('The water goes still.'); for (const o of [...G.foes]) if (o.sum) killFoe(o, 1); }
 }
 export function hurt(n, a = 0, kb = 90, why = 'The tunnel took you.') {
-  const s = S(), p = G.p; if (p.inv > 0 || G.dead) return; if (s.body) n *= (1 - ITEMS[s.body.id].armor) * 0.95 ** (s.body.lv || 0); n *= DP.sum('take'); s.hp -= n; p.inv = 0.45; p.hit = 0.12; G.hurt = 1; G.shake = 4; p.kx += Math.cos(a) * kb; p.ky += Math.sin(a) * kb; sfx.hurt(); float(p.x, p.y - 30, '-' + Math.round(n), '#d4513d'); burst(p.x, p.y, 10, 4, ['#9c2b2b', '#5e1a21']); if (s.hp <= 0) die(why);
+  const s = S(), p = G.p; if (p.inv > 0 || G.dead) return; if (s.body) n *= (1 - ITEMS[s.body.id].armor) * 0.95 ** (s.body.lv || 0); n *= DP.sum('take'); s.hp -= n; p.inv = 0.45; p.hit = 0.12; G.hurt = 1; G.shake = 4; p.kx += Math.cos(a) * kb; p.ky += Math.sin(a) * kb; sfx.hurt(); float(p.x, p.y - 30, '-' + Math.round(n), '#d4513d'); GORE.player(n, a); if (s.hp <= 0) die(why);
 }
 function die(why) {
   if (LO.saved()) return; const s = S(); if (s.perks.wind && s.wind !== s.day) { s.wind = s.day; s.hp = Math.min(30, ST.hpCap(s)); G.p.inv = 2; G.toast('Second wind. Not yet.'); return; } if (DP.here()) { DP.lost(why); return; }
@@ -399,7 +400,7 @@ function stopped(b) { // sandbags and people in the way of a raider's bullet
   for (const n of G.npcs) if (n.own && n.hp > 0 && !n.walk && Math.abs(b.x - n.x) < 6 && Math.abs(b.y - n.y) < 9) { RD.hit(n, b.dmg); return true; } else if (n.guard && n.hp > 0 && Math.abs(b.x - n.x) < 6 && Math.abs(b.y - n.y) < 9) { n.hp -= b.dmg; n.hit = 0.12; burst(n.x, n.y, 10, 4, ['#9c2b2b', '#5e1a21']); sfx.hit(); return true; } return false;
 }
 function effects(dt) {
-  for (const a of ['parts', 'floats', 'flashes']) G[a] = G[a].filter(q => (q.life ?? q.t) > 0); for (const q of G.parts) { q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.vz -= q.g * dt; if (q.z < 0) { q.z = 0; q.vz *= -0.3; q.vx *= 0.5; q.vy *= 0.5; } } for (const q of G.floats) { q.life -= dt; q.y -= dt * 16; } for (const q of G.flashes) q.t -= dt; for (const q of G.props) { if (q.jolt > 0) q.jolt -= dt; q.fr += dt; }
+  GORE.tick(dt); for (const a of ['parts', 'floats', 'flashes']) G[a] = G[a].filter(q => (q.life ?? q.t) > 0); for (const q of G.parts) { q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.vz -= q.g * dt; if (q.z < 0) { q.z = 0; q.vz *= -0.3; q.vx *= 0.5; q.vy *= 0.5; } } for (const q of G.floats) { q.life -= dt; q.y -= dt * 16; } for (const q of G.flashes) q.t -= dt; for (const q of G.props) { if (q.jolt > 0) q.jolt -= dt; q.fr += dt; }
   if (G.paused) return; const w = G.world;
   for (const b of [...G.shots]) { b.life -= dt; const n = 4, k = (b.v * dt) / n; let dead = b.life <= 0; for (let i = 0; i < n && !dead; i++) { b.x += Math.cos(b.a) * k; b.y += Math.sin(b.a) * k; const X = b.x | 0, Y = b.y | 0; if (X < 0 || Y < 0 || X >= w.w || Y >= w.h || w.occ[Y * w.w + X] || (w.solid[Y * w.w + X] === 2 && (Y < 14 || w.solid[(Y - 13) * w.w + X]))) { dead = 1; burst(b.x, b.y, 9, 4, ['#ffe7a6', '#707c84'], 40); break; } if (DP.pops(b)) { dead = 1; break; } if (b.me) { for (const f of [...G.foes]) if (!f.hidden && !b.hits?.includes(f) && Math.abs(b.x - f.x) < f.r && Math.abs(b.y - 9 - (f.y - f.h * 0.6)) < f.r + 4) { hurtFoe(f, b.dmg * range(0.9, 1.1), b.a, 45, b.gold, b.w); sfx.hit(); if (b.pc > 0) { b.pc--; (b.hits ||= []).push(f); } else dead = 1; break; } } else if ((G.raid || G.trek) && (RD.soak(b) || stopped(b))) { dead = 1; } else if (Math.abs(b.x - G.p.x) < 6 && Math.abs(b.y - G.p.y) < 9 && G.p.inv <= 0) { if (!(G.p.ride && CAR.shield(b))) hurt(b.dmg, b.a, 60, 'Shot dead over a pair of boots.'); dead = 1; } } if (dead) G.shots.splice(G.shots.indexOf(b), 1); }
   for (const g of [...G.globs]) { g.t -= dt; g.x += g.vx * dt; g.y += g.vy * dt; g.z += g.vz * dt; g.vz -= 180 * dt; if (g.toss && wall(g.x, g.y)) { g.x -= g.vx * dt * 1.5; g.y -= g.vy * dt * 1.5; g.t = 0; } if (g.t <= 0 || g.z < 0) { G.globs.splice(G.globs.indexOf(g), 1); if (g.toss) { DP.land(g); continue; } burst(g.x, g.y, 2, 9, g.wet ? ['#58b096', '#2f7672', '#a4e6c4'] : ['#a5d852', '#5f8f34', '#e2f98a'], 60); sfx.splash(); flash(g.x, g.y, 44, g.wet ? '#58b096' : '#a5d852', 0.6, 0.25); if (dist(g.x, g.y, G.p.x, G.p.y) < 17) { hurt(g.dmg || 11, Math.atan2(g.vy, g.vx), 80, g.why || 'The Old Man of the Water kept you a while.'); if (!g.wet) S().rad = Math.min(100, S().rad + 3); } } }

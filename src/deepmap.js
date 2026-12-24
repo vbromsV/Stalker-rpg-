@@ -23,11 +23,11 @@ export function deep(state) {
   const wallAt = c => { const i = (rnd() * c.wall.length) | 0, q = c.wall.splice(i, 1)[0]; if (q) c.used.push(q); return q; };
   const floorAt = (c, gap = 2.4) => { for (let k = 0; k < 40; k++) { const x = c.x0 + 1.6 + rnd() * (c.w - 3.2), y = c.y0 + 2.6 + rnd() * (c.h - 3.8); if (Math.abs(x - c.cx) < 1.3 || Math.abs(y - c.cy) < 1.1 || c.used.some(q => Math.hypot(q[0] - x, q[1] - y) < gap) || (th.cave && Math.hypot((x - c.cx) / c.w, (y - c.cy) / c.h) > 0.4)) continue; c.used.push([x, y]); return [x, y]; } return null; };
   let id = 0; const put = (p, q, o = {}) => q && m.put(p, q[0], q[1], { id: 'd' + id++, ...o });
-  // What each room is for. The ways down lie furthest off, and the way up is never where you came in.
-  const rest = all.filter(c => c !== start).sort((a, b) => b.l - a.l || a.kids - b.kids), take = f => { const i = Math.max(0, rest.findIndex(f || (() => 1))); return rest.splice(i, 1)[0]; }, down1 = take(), down2 = take(c => !c.kids), up = take(c => c.l > 1 && rnd() < 0.7), camp = take(() => rnd() < 0.4), jobs = [];
+  // What each room is for. The ways down lie furthest off, and the way up is always where you came in, so that you can remember it.
+  const rest = all.filter(c => c !== start).sort((a, b) => b.l - a.l || a.kids - b.kids), take = f => { const i = Math.max(0, rest.findIndex(f || (() => 1))); return rest.splice(i, 1)[0]; }, down1 = take(), down2 = take(c => !c.kids), camp = take(() => rnd() < 0.4), jobs = [];
   if (tw.hold || rnd() < 0.55) jobs.push('hold'); if (rnd() < 0.5) jobs.push('lock'); if (rnd() < 0.24 + (d % 3 === 0 ? 0.3 : 0)) jobs.push('trade'); const mid = c => [c.cx, c.cy + 0.6];
-  m.spawn.in = [start.cx, start.cy + 0.4]; m.rooms = all.map(c => [c.cx, c.cy]);
-  for (const [c, k] of [[down1, 0], [down2, 1]]) { c.used.push(mid(c)); m.put('pit', c.cx, c.cy + 0.9, { id: 'down' + k, k }); } up.used.push(mid(up)); m.put('rungs', up.cx, up.cy + 0.6, { id: 'up' }); camp.used.push(mid(camp)); m.put('camp', camp.cx, camp.cy + 0.6, { id: 'camp' });
+  m.spawn.in = [start.cx, start.cy + 1.7]; m.rooms = all.map(c => [c.cx, c.cy]);
+  for (const [c, k] of [[down1, 0], [down2, 1]]) { c.used.push(mid(c)); m.put('pit', c.cx, c.cy + 0.9, { id: 'down' + k, k }); } start.used.push([start.cx, start.cy - 0.5], mid(start), [start.cx, start.cy + 1.7]); m.put('rungs', start.cx, start.cy - 0.5, { id: 'up' }); camp.used.push(mid(camp)); m.put('camp', camp.cx, camp.cy + 0.6, { id: 'camp' });
   for (const j of jobs) { const c = rest.length > 1 ? take(() => rnd() < 0.5) : rest[0]; if (!c || c.job) continue; c.job = j; c.used.push(mid(c)); if (j === 'trade') { m.npc('kesha', c.cx, c.cy, { dir: 0 }); put('fire', [c.cx - 2.4, c.cy + 0.6]); c.safe = 1; } else m.put(j === 'hold' ? 'strongbox' : 'lockbox', c.cx, c.cy + 0.6, { id: j }); }
   if (r.bag) { const c = pick(all.filter(q => q !== start)); put('sack', floorAt(c, 1.6) || [c.cx + 1.6, c.cy + 1.6], { id: 'bag' }); }
   // Fill the rooms.
