@@ -10,6 +10,7 @@ import { FOLK as LORE } from './data/lore.js';
 import { FOLK as BELOW } from './data/deep.js';
 import { deep } from './deepmap.js';
 import { DEV } from './dev.js';
+import { surface } from './citymap.js';
 
 export class Map0 {
   constructor(id, w, h, seed) {
@@ -52,7 +53,7 @@ function rooms(m, f) { // what Matvei has opened since
 }
 function home(state) {
   const m = new Map0('home', 66, 50, 101);
-  Object.assign(m, { name: 'Polynnaya', sub: 'Grey Line. Home.', safe: 1, amb: [0.185, 0.195, 0.27], tone: 'home', spawn: { start: [24, 21], east: [60.5, 31], bed: [22.2, 19.5] } });
+  Object.assign(m, { name: 'Polynnaya', sub: 'Grey Line. Home.', safe: 1, amb: [0.185, 0.195, 0.27], tone: 'home', spawn: { start: [24, 21], east: [60.5, 31], bed: [22.2, 19.5], city: [34.5, 10.4] } });
   m.floor(13, 14, 50, 4, M.GRAV).floor(14, 18, 46, 10, M.MARB).floor(14, 28, 49, 5, M.GRAV);
   m.paint(15, 28, 18, 5, M.DIRT); m.blob(33, 30.5, 3, 2, M.DIRT, 1);
   m.style(10, 9, 56, 6, W.CREAM); m.style(10, 33, 56, 3, W.CREAM); m.style(9, 14, 5, 20, W.ROCK); m.style(60, 12, 6, 3, W.LINING); m.style(60, 24, 6, 4, W.CREAM);
@@ -60,6 +61,8 @@ function home(state) {
   m.floor(37, 4, 18, 7, M.CONC).floor(44, 10, 4, 5, M.CONC); m.paint(39, 5, 8, 4, M.GRATE); m.style(34, 0, 24, 5, W.BRICK); m.style(41, 9, 10, 4, W.BRICK);
   // the old ventilation hall: more soil
   m.floor(15, 4, 17, 7, M.CONC).floor(20, 10, 4, 5, M.CONC); m.blob(23.5, 7.5, 7.5, 2.8, M.DIRT, 1); m.style(12, 0, 22, 5, W.BRICK); m.style(17, 9, 10, 4, W.BRICK);
+  // the passage to the hermetic door, and the stairs up to the city
+  m.floor(33, 8, 3, 6, M.CONC); m.style(32, 3, 5, 5, W.LINING);
   // living quarters south
   m.floor(38, 37, 16, 7, M.WOOD).floor(44, 32, 3, 6, M.CONC); m.style(36, 33, 20, 5, W.TEAL); m.style(41, 33, 9, 4, W.TEAL);
   if (state.flags.west) { // the West Gallery, once cleared
@@ -72,6 +75,7 @@ function home(state) {
   for (const x of [18, 24, 30, 36, 42, 48, 54]) { m.put('column', x, 20.3).put('column', x, 26.6); }
   for (const x of [21, 27, 33, 39, 45, 51]) m.put('bulb', x, 23.4, { flick: x === 33 ? 1 : 0 });
   m.put('home', 23.4, 18.1).put('collapse', 58, 17.6).put('collapse', 60, 16.4).put('rubble', 56, 17.9, { id: 'hr1' });
+  m.put('hermo', 34.5, 9.2, { id: 'hermo' }).put('redlamp', 32.2, 13.9);
   // life on the platform
   m.put('pantry', 45.3, 20.2).put('plate', 19.4, 19.1).put('names', 15.9, 22.4);
   m.put('stove', 42.4, 20.9).put('table', 45, 22.4).put('bench', 45, 24.1).put('samovar', 48.1, 21.6).put('fire', 34, 23.4).put('bench', 31.3, 23.3).put('bench', 36.7, 23.3).put('radio', 39, 19.6);
@@ -84,7 +88,7 @@ function home(state) {
   m.npc('zoya', 43.6, 21.6).npc('matvei', 48.2, 7.6).npc('anya', 55.6, 27.4).npc('yegor', 58.8, 28.9).npc('cat', 37, 24.8);
   m.track = [[39 * T, 30.5 * T], [63.5 * T, 30.5 * T]]; m.carAt = { bed: 49, start: 49, east: 59.4 };
   m.exit(62, 28, 2, 5, 'line4', 'west', 'the tunnel');
-  m.dec(sign(26, 14 * T, 'POLYNNAYA'), sign(48.5, 14 * T, 'POLYNNAYA'), mosaic(33 * T, 14 * T, 54), poster(38.7 * T, 14 * T, 0), poster(56 * T, 14 * T, 2), poster(20 * T, 4 * T, 1), poster(52 * T, 37 * T, 2), stain(47 * T, 24 * T, 18, B[1], 0.3), stain(29 * T, 26 * T, 22, S[0], 0.35, 3), cable(39.5 * T, 6.6 * T, 45 * T, 6.4 * T), cable(46 * T, 7 * T, 46 * T, 14 * T), scrawl(30 * T + 6, 4 * T, 'SOIL IS LIFE', G[4]));
+  m.dec(sign(26, 14 * T, 'POLYNNAYA'), sign(48.5, 14 * T, 'POLYNNAYA'), mosaic(40 * T, 14 * T, 54), poster(38.7 * T, 14 * T, 0), poster(56 * T, 14 * T, 2), poster(20 * T, 4 * T, 1), poster(52 * T, 37 * T, 2), stain(47 * T, 24 * T, 18, B[1], 0.3), stain(29 * T, 26 * T, 22, S[0], 0.35, 3), cable(39.5 * T, 6.6 * T, 45 * T, 6.4 * T), cable(46 * T, 7 * T, 46 * T, 14 * T), scrawl(27 * T, 4 * T, 'SOIL IS LIFE', G[4]));
   return m;
 }
 
@@ -205,7 +209,7 @@ function road(state) {
   m.dec(sign(w - 14, 10 * T, r.via[r.via.length - 1].toUpperCase()), poster(18 * T, 10 * T, tr.seed));
   m.exit(0, 10, 1.2, 9, r.back, r.back === 'home' ? 'east' : 'marfa', 'back').exit(w - 1.2, 10, 1.2, 9, r.back, r.back === 'home' ? 'east' : 'marfa', 'on'); return m;
 }
-export const MAPS = { home, line4, market, ducts, tikhaya, road, bluerun, rybachya, rustrun, kuzn, wood, deep };
+export const MAPS = { surface, home, line4, market, ducts, tikhaya, road, bluerun, rybachya, rustrun, kuzn, wood, deep };
 
 // How everyone looks.
 export const LOOKS = {

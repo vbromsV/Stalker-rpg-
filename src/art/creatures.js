@@ -3,6 +3,7 @@ import { S, B, R, G, C, E, K, A, X, U, INK } from '../palette.js';
 import { sprite, flip } from './kit.js';
 import { beasts } from './beasts.js';
 import { deepBeasts } from './props6.js';
+import { cityBeasts } from './props7.js';
 
 const PALE = ['#1f1a1d', '#3a3034', '#5e5052', '#87766f', '#b09d8c', '#d2c3ab'];
 const FUR = ['#130f10', '#221a1a', '#352927', '#4c3b35', '#665047', '#85695a'];
@@ -55,7 +56,7 @@ const cat = (f, mode) => sprite(18, 14, g => {
 const set = fn => { const r = [0, 1, 2, 3].map(fn); return { r, l: r.map(flip) }; };
 export function creatures() {
   return {
-    ...beasts(set), ...deepBeasts(set),
+    ...beasts(set), ...deepBeasts(set), ...cityBeasts(set),
     rat: { walk: set(rat) },
     blind: { walk: set(f => blind(f)), sleep: set(() => blind(0, 'sleep')), attack: set(f => blind(f, 'attack')) },
     moth: { walk: set(moth) },

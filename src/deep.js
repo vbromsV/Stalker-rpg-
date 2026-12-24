@@ -34,7 +34,7 @@ const FOE_KINDS = { rat: 1, blind: 1, moth: 1, bandit: 1, puffer: 1, pod: 1, obk
 const chest = (x, y, luck, cores) => { const d = R().depth, it = roll(d, luck); drop(it.id, 1, x, y, it); for (let i = 0; i < some(cores * sum('find')); i++) drop('core', 1, x, y); drop('round', some(irange(2, 4) * (1 + d * 0.15)), x, y); if (Math.random() < 0.5) drop(pick(['filter', 'firebottle', 'lure', 'bandage']), 1, x, y); burst(x, y, 8, 16, ['#ffe7a6', '#efb85a'], 70); };
 
 // ---------- the trip ----------
-const bagged = () => { const o = {}; for (const it of [...S().inv, S().mask, S().body]) if (it) o[it.id] = (o[it.id] || 0) + it.n; return o; };
+export const bagged = () => { const o = {}; for (const it of [...S().inv, S().mask, S().body]) if (it) o[it.id] = (o[it.id] || 0) + it.n; return o; };
 export function doors(r = R()) { // what waits behind the two ways down
   const rnd = rng(r.seed * 31 + r.depth * 7 + 3), any = (o, w) => { let k = rnd() * o.reduce((q, x) => q + w(x), 0); for (const x of o) if ((k -= w(x)) < 0) return x; return o[0]; }, d = r.depth + 1, a = any(Object.keys(THEMES).filter(k => k !== r.theme && (k !== 'ward' || d > 2)), () => 1), b = any(Object.keys(THEMES).filter(k => k !== a && (k !== 'ward' || d > 2)), () => 1), T2 = Object.keys(TWISTS).filter(k => (TWISTS[k].from || 0) <= d), t1 = any(T2, k => TWISTS[k].w), t2 = any(T2.filter(k => k !== t1), k => TWISTS[k].w); return [{ theme: a, twist: t1 }, { theme: b, twist: t2 }];
 }
@@ -44,23 +44,28 @@ export function begin(depth = 1) {
 }
 export function fresh() { if (R()?.fresh) { delete S().maps.deep; R().fresh = 0; } }
 function down(k) { const o = doors()[k]; sfx.clang(); travel('deep', 'in', () => { const r = R(), s = S(); Object.assign(r, { seed: (r.seed * 7 + 13 + k * 101) % 1000003, depth: r.depth + 1, theme: o.theme, twist: o.twist, heat: r.heat * 0.35 }); level(r); D().best = Math.max(D().best, r.depth); G.xp(12 + r.depth * 6); if (plus('rest')) s.hp = Math.min(ST.hpCap(s), s.hp + ST.maxHp(s) * Math.min(1, plus('rest'))); }); }
-export function finds() { // what you carry now that you did not carry down
-  const s = S(), r = R(), now = bagged(), o = []; for (const id in now) { const n = now[id] - (r.snap[id] || 0); if (n > 0 && ITEMS[id].t !== 'quest') o.push([id, n]); } return { list: o, caps: Math.max(0, s.caps - r.caps), rounds: Math.max(0, s.rounds - r.rounds) };
+export function finds(r = R()) { // what you carry now that you did not carry down
+  const s = S(), now = bagged(), o = []; for (const id in now) { const n = now[id] - (r.snap[id] || 0); if (n > 0 && ITEMS[id].t !== 'quest') o.push([id, n]); } return { list: o, caps: Math.max(0, s.caps - r.caps), rounds: Math.max(0, s.rounds - r.rounds) };
 }
 export const price = it => (1 + (it?.q || 0) * 0.3) * (1 + (it?.lv || 0) * 0.15);
-export const haul = () => { const f = finds(); return Math.round(f.list.reduce((n, [id, k]) => n + (ITEMS[id].val || 0) * k, f.caps + f.rounds * 10 + S().inv.reduce((n, it) => n + (it?.fresh ? ITEMS[it.id].val * (price(it) - 1) : 0), 0)) / 10); };
-const told = f => f.list.map(([id, n]) => [id, n, (ITEMS[id].val || 0) * n]).sort((a, b) => b[2] - a[2]).slice(0, 7).map(([id, n]) => (n > 1 ? n + ' ' : '') + ITEMS[id].n);
-const clean = () => { for (const it of [...S().inv, S().body]) if (it) delete it.fresh; };
+export const haul = r => { const f = finds(r); return Math.round(f.list.reduce((n, [id, k]) => n + (ITEMS[id].val || 0) * k, f.caps + f.rounds * 10 + S().inv.reduce((n, it) => n + (it?.fresh ? ITEMS[it.id].val * (price(it) - 1) : 0), 0)) / 10); };
+export const told = f => f.list.map(([id, n]) => [id, n, (ITEMS[id].val || 0) * n]).sort((a, b) => b[2] - a[2]).slice(0, 7).map(([id, n]) => (n > 1 ? n + ' ' : '') + ITEMS[id].n);
+export const clean = () => { for (const it of [...S().inv, S().body]) if (it) delete it.fresh; };
 function up(rope) {
   const s = S(), r = R(), f = finds(), w = haul(), d = D(), lv = r.depth - r.from + 1, stop = !rope && Math.floor(r.depth / 3) * 3, lines = [`Depth ${r.depth}. ${lv} ${lv > 1 ? 'levels' : 'level'} behind you, ${r.kills} killed.`]; d.ups++; d.best = Math.max(d.best, r.depth);
   lines.push(f.list.length || f.caps || f.rounds ? `Brought up: ${[...told(f), f.rounds ? f.rounds + ' clean rounds' : '', f.caps ? f.caps + ' caps' : ''].filter(Boolean).join(', ')}.` : 'You brought up nothing but yourself. That counts.'); if (w) lines.push(`Worth about ${w} clean ${w === 1 ? 'round' : 'rounds'}.`); if (stop && stop > d.stop) { d.stop = stop; lines.push(`You know the shaft now. Next time you can start from depth ${stop}.`); }
   G.xp(20 * lv + r.depth * 10); G.ui.summary('Back in the light', lines, () => { travel('line4', 'shaft', () => { clean(); s.run = null; delete s.maps.deep; }); }, 'Climb out'); if (!rope) sfx.quest();
 }
 export function rope() { if (!here()) { G.toast('It is for getting out of the Shaft. You are not in it.'); return false; } if (R().hold) { G.toast('Not with both hands on the crank'); return false; } ST.remove(S(), 'rope', 1); up(1); return true; }
-export function lost(why) { // everything found on this trip stays where you fell
-  const s = S(), r = R(), f = finds(), bag = { depth: r.depth, items: [], caps: f.caps, rounds: f.rounds }; s.hp = 0; G.dead = 1; G.ui.close();
+export function strip(f) { // takes the finds off you again and puts them in a bag
+  const s = S(), bag = { items: [], caps: f.caps, rounds: f.rounds }; s.caps -= f.caps; s.rounds -= f.rounds;
   for (const [id, n] of f.list) { let k = n; const own = s.inv.map((it, i) => [it, i]).filter(([it]) => it?.id === id).sort((a, b) => (b[0].fresh || 0) - (a[0].fresh || 0) || !!a[0].mem - !!b[0].mem || b[1] - a[1]); for (const [it, i] of own) { const m = Math.min(k, it.n); if (!m) break; bag.items.push({ ...it, n: m }); it.n -= m; k -= m; if (!it.n) s.inv[i] = null; } if (k > 0) for (const w of ['body', 'mask']) if (k > 0 && s[w]?.id === id) { bag.items.push(s[w]); s[w] = null; k--; } }
-  s.caps -= f.caps; s.rounds -= f.rounds; const any = bag.items.length || bag.caps || bag.rounds, old = D().bag; if (any) D().bag = bag; clean(); s.run = null; D().best = Math.max(D().best, r.depth); s.maskOn = 0;
+  return bag;
+}
+export function regain(b) { const s = S(); for (const it of b.items) { const { n, ...o } = it; if (ITEMS[it.id]) G.give(it.id, n, true, Object.keys(o).length > 1 ? it : undefined); } s.caps += b.caps; s.rounds += b.rounds; sfx.quest(); G.toast('Your own bag. Somebody has been through it and put everything back.', 'rope'); }
+export function lost(why) { // everything found on this trip stays where you fell
+  const s = S(), r = R(), f = finds(), bag = { depth: r.depth, ...strip(f) }; s.hp = 0; G.dead = 1; G.ui.close();
+  const any = bag.items.length || bag.caps || bag.rounds, old = D().bag; if (any) D().bag = bag; clean(); s.run = null; D().best = Math.max(D().best, r.depth); s.maskOn = 0;
   G.ui.summary(`You fell at depth ${r.depth}`, [why, 'Somebody lowered a rope. You do not remember who. What you took down with you, you still have.', any ? `Left behind: ${[...told(f), f.rounds ? f.rounds + ' clean rounds' : '', f.caps ? f.caps + ' caps' : ''].filter(Boolean).join(', ')}.` : '', any ? `Your bag lies at depth ${r.depth}, in one of the rooms.${old ? ' The one you lost before is gone for good.' : ''}` : ''], () => { G.dead = 0; sleep(1); });
 }
 
@@ -77,7 +82,7 @@ export function use(u, q) {
   else if (u === 'camp') camp(q, take);
   else if (u === 'hold') G.ui.ask('A strongbox with a crank', 'Twenty-four turns, one a second, and every one of them screams. Whatever sleeps down here will come to see who is at it.\n\nStay close to it, or the lock slips.', [['Start cranking', () => { r.hold = { t: 24, n: 0, id: q.id }; heat(12); sfx.clang(); }], ['Leave it alone', null]]);
   else if (u === 'lock') { if (!r.key) { G.toast('Locked. One of the marked ones on this level has the key.'); sfx.no(); return true; } take(); r.key = 0; sfx.gate(); chest(q.x, q.y + 6, 0.22, 2); G.xp(20); }
-  else if (u === 'sack') { take(); const b = D().bag; D().bag = null; removeProp(q); if (!b) return true; for (const it of b.items) { const { n, ...o } = it; if (ITEMS[it.id]) G.give(it.id, n, true, Object.keys(o).length > 1 ? it : undefined); } s.caps += b.caps; s.rounds += b.rounds; sfx.quest(); G.toast('Your own bag. Somebody has been through it and put everything back.', 'rope'); }
+  else if (u === 'sack') { take(); const b = D().bag; D().bag = null; removeProp(q); if (b) regain(b); }
   return true;
 }
 function entrance() {

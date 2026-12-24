@@ -2,15 +2,14 @@
 // are bent by noise, so the world does not look like a grid of boxes.
 import { T, NOISE, nz, hash2, bayer, clamp, trackY } from '../util.js';
 import { S, B, R, G, C, E, K, A, U, INK, rgb } from '../palette.js';
-import { canvas, text, textW } from './kit.js';
+import { canvas, text, textW, pack, ramp, sh, mul } from './kit.js';
+import { house, street, brush, wear } from './town.js';
 
-export const M = { NONE: 0, CONC: 1, MARB: 2, DIRT: 3, GRAV: 4, WATER: 5, WOOD: 6, GRATE: 7, MOSS: 8, TILE: 9, SLUDGE: 10 };
-export const W = { NONE: 0, ROCK: 1, LINING: 2, CREAM: 3, BRICK: 4, METAL: 5, RED: 6, TEAL: 7 };
-const HARD_MAT = new Set([M.MARB, M.WOOD, M.GRATE, M.TILE]);
+export const M = { NONE: 0, CONC: 1, MARB: 2, DIRT: 3, GRAV: 4, WATER: 5, WOOD: 6, GRATE: 7, MOSS: 8, TILE: 9, SLUDGE: 10, ASPH: 11, PAVE: 12, GRASS: 13, DEBRIS: 14 };
+export const W = { NONE: 0, ROCK: 1, LINING: 2, CREAM: 3, BRICK: 4, METAL: 5, RED: 6, TEAL: 7, RUIN: 8 };
+const HARD_MAT = new Set([M.MARB, M.WOOD, M.GRATE, M.TILE]), FREE = q => q > M.SLUDGE;
 export const FACE = 27; // how tall a wall looks from the front, in pixels
 
-const pack = h => { const [r, g, b] = rgb(h); return (255 << 24) | (b << 16) | (g << 8) | r; };
-const ramp = a => a.map(pack);
 const rS = ramp(S), rB = ramp(B), rR = ramp(R), rG = ramp(G), rC = ramp(C), rInk = pack(INK);
 const rMarb = ramp(['#1d2027', '#30343a', '#4a4d4f', '#66675f', '#858272', '#a49d85']);
 const rCream = ramp(['#211f1f', '#3d3a35', '#5f594c', '#857c66', '#aca184', '#cdc4a3']);
@@ -19,12 +18,11 @@ const rTealT = ramp(['#0f1a1d', '#1a2f32', '#2a4a4a', '#416a65', '#648e84', '#97
 const rBrick = ramp(['#170f10', '#2b1a19', '#432723', '#5e382e', '#7a4d3c', '#94674e']);
 const rTop = ramp(['#090b10', '#0c0f15', '#11151c', '#181d26', '#252c37', '#3a4452']);
 
-const sh = (r, v, x, y, d = 0.5) => r[clamp(Math.floor(v * r.length + (bayer(x, y) - 0.5) * d), 0, r.length - 1)];
-const mul = (c, f) => { const r = (c & 255) * f, g = ((c >> 8) & 255) * f, b = ((c >> 16) & 255) * f; return (255 << 24) | (b << 16) | (g << 8) | r; };
 
 function ground(m, x, y) {
   const big = nz(NOISE.big, x, y), mid = nz(NOISE.mid, x, y), fine = nz(NOISE.fine, x * 2, y * 2), h = hash2(x, y, 5);
   switch (m) {
+    case M.ASPH: case M.PAVE: case M.GRASS: case M.DEBRIS: return street(m, x, y, big, mid, fine, h);
     case M.CONC: {
       let v = 0.33 + (big - 0.5) * 0.45 + (mid - 0.5) * 0.22 + (fine - 0.5) * 0.12;
       if (x % 48 === 0 || y % 48 === 0) v -= mid > 0.42 ? 0.13 : 0;
@@ -103,7 +101,7 @@ function face(st, x, v) { // v = height above the floor in pixels
       let q = 0.6 + (id - 0.5) * 0.12 - grime - drip; if (x % 7 === 0 || (v - 6) % 6 === 0) q -= 0.18; if (x % 7 === 1 && (v - 6) % 6 === 4) q += 0.13;
       return sh(r, clamp(q, 0.07, 0.86), x, v, 0.25);
     }
-    case W.BRICK: {
+    case W.BRICK: case W.RUIN: {
       const row = (v / 4) | 0, off = row & 1 ? 4 : 0, id = hash2(((x + off) / 8) | 0, row, 31);
       let q = 0.42 + (id - 0.5) * 0.3 - grime * 0.7 + (h - 0.5) * 0.06; if (v % 4 === 0 || (x + off) % 8 === 0) q = 0.16; else if (v % 4 === 3) q += 0.08;
       return sh(rBrick, clamp(q, 0.05, 0.85), x, v, 0.2);
@@ -120,21 +118,25 @@ function face(st, x, v) { // v = height above the floor in pixels
 export function bake(map) {
   const w = map.w * T, h = map.h * T, [cv, x] = canvas(w, h), im = x.createImageData(w, h), out = new Uint32Array(im.data.buffer);
   const solid = new Uint8Array(w * h), mats = new Uint8Array(w * h), sty = new Uint8Array(w * h);
+  const lot = map.lot, city = map.city, scars = city && wear(map), bend = 26;
   const at = (a, tx, ty) => (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h ? -1 : a[ty * map.w + tx]);
   for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
-    const i = y * w + xx, bx = xx >> 4, by = y >> 4, mb = at(map.mat, bx, by), wb = at(map.wall, bx, by);
-    const wx = Math.round(xx + (nz(NOISE.mid, xx, y) - 0.5) * 26) >> 4, wy = Math.round(y + (nz(NOISE.mid, xx + 91, y + 47) - 0.5) * 26) >> 4;
-    let ww = at(map.wall, wx, wy); if (ww < 0) ww = W.ROCK;
+    const i = y * w + xx, bx = xx >> 4, by = y >> 4, own = lot && lot[by * map.w + bx];
+    if (own) { const b = map.houses[own - 1], q = b.h * T - 1 - (y - b.y * T); solid[i] = q < b.H ? 2 : 1; sty[i] = 99; out[i] = house(b, xx - b.x * T, y - b.y * T); continue; }
+    const mb = at(map.mat, bx, by), wb = at(map.wall, bx, by);
+    const wx = Math.round(xx + (nz(NOISE.mid, xx, y) - 0.5) * bend) >> 4, wy = Math.round(y + (nz(NOISE.mid, xx + 91, y + 47) - 0.5) * bend) >> 4;
+    let ww = at(map.wall, wx, wy); if (ww < 0) ww = W.ROCK; if (lot && ww && lot[wy * map.w + wx]) ww = 98;
     let wl = 0, m = mb;
     if (wb > W.ROCK) wl = wb;
     else if (wb === W.ROCK) { if (ww === 0) m = at(map.mat, wx, wy) || M.CONC; else wl = W.ROCK; }
     else {
       const mw = ww === 0 ? at(map.mat, wx, wy) : 0, wet = q => q === M.WATER || q === M.SLUDGE;
-      if (HARD_MAT.has(mb)) m = wet(mw) ? mw : mb; // floods lap over laid floors
+      if (HARD_MAT.has(mb) || (city && (mb === M.ASPH || mb === M.PAVE) && (mw === M.ASPH || mw === M.PAVE))) m = wet(mw) ? mw : mb; // floods lap over laid floors
       else if (ww === W.ROCK) wl = W.ROCK;
       else if (mw > 0 && (!HARD_MAT.has(mw) || wet(mb))) m = mw;
     }
     if (xx < 2 || y < 2 || xx > w - 3 || y > h - 3) wl = wl || (map.open && map.open(bx, by) ? 0 : W.ROCK);
+    if (scars && !wl && FREE(m)) { const q = scars[i]; if (q) m = q === 2 ? M.WATER : q === 1 ? M.DIRT : q === 3 ? M.DEBRIS : m; }
     solid[i] = wl ? 1 : 0; sty[i] = wl; mats[i] = m;
   }
   // Front faces: walk each column from the bottom up.
@@ -142,24 +144,25 @@ export function bake(map) {
     let base = -1, st = 0;
     for (let y = h - 1; y >= 0; y--) {
       const i = y * w + xx;
+      if (sty[i] === 99) { base = -1; continue; }
       if (!solid[i]) { base = -1; out[i] = ground(mats[i], xx, y); continue; }
       if (base < 0) { if (y < h - 1 && !solid[i + w]) { base = y + 1; st = sty[i]; } else base = 99999; }
-      const v = base - y - 1;
-      if (base < 99999 && v < FACE) { solid[i] = 2; out[i] = face(st, xx, v); }
+      const v = base - y - 1, tall = st === W.RUIN ? 9 + ((nz(NOISE.mid, xx, base) * 24) | 0) : FACE;
+      if (base < 99999 && v < tall) { solid[i] = 2; out[i] = city && st === W.ROCK ? brush(xx, y, 1 + v * 0.12) : face(st, xx, v); }
       else out[i] = 0;
     }
   }
   // Tops of walls fade into black, with a thin lit rim where they meet open space.
   const open = (xx, y) => xx >= 0 && y >= 0 && xx < w && y < h && solid[y * w + xx] !== 1;
   for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
-    const i = y * w + xx; if (solid[i] !== 1) continue;
+    const i = y * w + xx; if (solid[i] !== 1 || sty[i] === 99) continue;
     let d = 9; for (const k of [1, 2, 4, 7]) if (open(xx + k, y) || open(xx - k, y) || open(xx, y + k) || open(xx, y - k)) { d = k; break; }
-    const n = nz(NOISE.mid, xx, y);
+    const n = nz(NOISE.mid, xx, y); if (city && sty[i] === W.ROCK) { out[i] = brush(xx, y, d); continue; } if (sty[i] === W.RUIN) { out[i] = sh(rBrick, 0.2 + n * 0.45 + (d === 1 ? 0.14 : 0) - (hash2(xx >> 1, y >> 1, 4) > 0.86 ? 0.15 : 0), xx, y, 0.6); continue; }
     out[i] = d === 1 ? rTop[4] : d === 2 ? rTop[3] : d === 4 ? sh(rTop, 0.3 + n * 0.12, xx, y) : d === 7 ? sh(rTop, 0.14 + n * 0.14, xx, y) : rTop[n > 0.58 ? 1 : 0];
   }
   // Contact shadows, shorelines and platform edges.
   for (let xx = 0; xx < w; xx++) {
-    let d = 99, wd = 0, eg = 0;
+    let d = 99, wd = 0, eg = 0, kerb = 0;
     for (let y = 0; y < h; y++) {
       const i = y * w + xx;
       if (solid[i]) { d = 0; wd = 0; eg = 0; continue; }
@@ -167,6 +170,7 @@ export function bake(map) {
       if ((m === M.WATER || m === M.SLUDGE) && !upSolid) { if (up !== m) wd = 1; else if (wd) wd++; } else wd = 0;
       if (wd && wd < 7) out[i] = wd < 3 ? mul(out[i], 0.45) : wd === 3 ? (m === M.WATER ? rC[3] : rG[4]) : wd < 5 ? (m === M.WATER ? rC[2] : rG[3]) : out[i];
       if (m === M.DIRT && !upSolid && (up === M.CONC || up === M.MARB || up === M.TILE)) out[i] = rTop[1];
+      if (city && !upSolid && up === M.PAVE && m === M.ASPH) { kerb = 3; } if (kerb) { out[i] = kerb === 3 ? rMarb[nz(NOISE.mid, xx, y) > 0.42 ? 4 : 3] : mul(out[i], 0.5); kerb--; }
       if (up === M.MARB && !upSolid && m !== M.MARB && m !== M.CONC) eg = 1; else if (eg) eg++;
       if (eg && eg <= 9 && m !== M.MARB) out[i] = eg === 1 ? rMarb[4] : sh(rS, 0.36 - eg * 0.026 + (nz(NOISE.mid, xx, y) - 0.5) * 0.15, xx, y, 0.3); else if (eg > 9 && eg < 13) out[i] = mul(out[i], 0.55);
       if (d < 7) out[i] = mul(out[i], [0.42, 0.5, 0.58, 0.68, 0.78, 0.88, 0.95][d - 1] || 1);
@@ -179,6 +183,7 @@ export function bake(map) {
     }
   }
   x.putImageData(im, 0, 0);
+  if (city) for (const r of map.lines || []) r(x, mats, solid, w);
   for (const r of map.rails || []) rails(x, r, solid, w);
   if (map.track) points(x, map.track, solid, w);
   for (const d of map.decals || []) d(x, map);

@@ -7,6 +7,7 @@ import { PROPS3 } from './props3.js';
 import { PROPS4 } from './props4.js';
 import { PROPS5 } from './props5.js';
 import { PROPS6 } from './props6.js';
+import { PROPS7 } from './props7.js';
 
 const frames = (n, w, h, fn, o) => Array.from({ length: n }, (_, i) => sprite(w, h, g => fn(g, i), o));
 const one = (w, h, fn, o) => frames(1, w, h, fn, o);
@@ -87,4 +88,4 @@ export const CROPART = {
   potato: s => sprite(16, 20, g => { if (s === 0) { g.p(8, 17, G[4]); g.p(7, 16, G[4]); } else { const n = [0, 3, 5, 7][s], h = [0, 5, 8, 11][s]; for (let i = 0; i < n; i++) { const x = 3 + (i * 10) / (n - 1 || 1); g.l(8, 18, x, 18 - h + ((i * 3) % 4), G[3]); g.ball(x, 18 - h + ((i * 3) % 4), 2.2, 1.8, [G[2], G[3], G[4]]); } if (s === 3) { g.p(6, 8, A[2]); g.p(11, 7, A[2]); g.r(5, 17, 3, 2, R[4]); g.r(10, 17, 3, 2, R[4]); } } }),
   wormwood: s => sprite(16, 22, g => { if (s === 0) { g.p(8, 19, G[5]); g.p(7, 18, G[4]); } else { const n = [0, 2, 4, 5][s], h = [0, 5, 10, 15][s]; for (let i = 0; i < n; i++) { const x = 3 + (i * 10) / (n - 1 || 1), t = 20 - h + ((i * 5) % 4); g.l(8, 20, x, t, G[3]); for (let y = t; y < 17; y += 2) g.p(x + ((y >> 1) & 1 ? 1 : -1) + (8 - x) * ((y - t) / 18), y, G[5]); if (s === 3) g.r(x - 1, t - 1, 2, 2, R[5]); } } }),
 };
-Object.assign(PROPS, PROPS2, PROPS3, PROPS4, PROPS5, PROPS6); Object.assign(CROPART, CROPART2);
+Object.assign(PROPS, PROPS2, PROPS3, PROPS4, PROPS5, PROPS6, PROPS7); Object.assign(CROPART, CROPART2);

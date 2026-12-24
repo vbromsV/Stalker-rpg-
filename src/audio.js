@@ -21,7 +21,11 @@ export function setScene(tone) {
   scene = tone; if (!ac) return; const t = ac.currentTime, cosy = ['home', 'market', 'title', 'quay', 'forge'].includes(tone);
   amb.gain.setTargetAtTime(cosy ? 0.35 : 1, t, 1.2); music.gain.setTargetAtTime(cosy ? 0.5 : 0, t, 1.5);
 }
-let scene = 'title';
+let scene = 'title', air;
+export function wind(v, rain = 0) { // outdoors: a wind that rises and falls, and rain on tin
+  if (!ac || (!air && !v)) return; const t = ac.currentTime; if (!air) { air = {}; const mk = (type, f, q) => { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; s.connect(b); b.connect(g); g.connect(master); s.start(0, Math.random()); return [b, g]; }; air.w = mk('bandpass', 320, 1.1); air.h = mk('bandpass', 900, 5); air.r = mk('highpass', 2600, 0.4); }
+  const k = 0.6 + 0.4 * Math.sin(t * 0.43) * Math.sin(t * 0.17 + 1); air.w[0].frequency.setTargetAtTime(240 + v * 330 * k, t, 0.5); air.w[1].gain.setTargetAtTime(v * 0.22 * k, t, 0.4); air.h[0].frequency.setTargetAtTime(560 + v * 520 * k, t, 0.7); air.h[1].gain.setTargetAtTime(Math.max(0, v - 0.3) * 0.13 * k, t, 0.5); air.r[1].gain.setTargetAtTime(rain * 0.035, t, 0.5);
+}
 function nz({ t = 0, dur = 0.1, f = 1000, q = 1, type = 'bandpass', g = 0.3, f2, wet = 0, at = 0.002 }) {
   if (!ac) return; const s = ac.createBufferSource(); s.buffer = noiseBuf; const b = ac.createBiquadFilter(), a = ac.createGain(), n = ac.currentTime + t;
   b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, n); if (f2) b.frequency.exponentialRampToValueAtTime(f2, n + dur);
@@ -49,10 +53,17 @@ export function tickAudio(dt, rad, now) {
   // By the water: slow waves against the piles, and somebody who only knows half a song.
   if (scene === 'quay') { nextBar -= dt; if (nextBar <= 0) { nextBar = 3.4 + Math.random() * 2; nz({ dur: 1.9, f: 420, f2: 200, g: 0.05, q: 0.7, at: 0.8, wet: 0.5 }); const c = CH[bar++ % CH.length]; if (bar % 5) c.slice().reverse().forEach((i, k) => pluck(SCALE[i] / (k ? 1 : 2), k * 0.7 + Math.random() * 0.04, 0.17)); } }
   if (scene === 'forge') { nextBar -= dt; if (nextBar <= 0) { nextBar = 5 + Math.random() * 6; nz({ dur: 1.6, f: 500, f2: 900, type: 'lowpass', g: 0.07, at: 0.7 }); if (Math.random() < 0.6) for (const f of [55, 82.4]) tn({ dur: 3, f, type: 'sawtooth', g: 0.012, wet: 0.9 }); } }
+  if (scene === 'city') { nextDrip -= dt; if (nextDrip <= 0) { nextDrip = 3 + Math.random() * 8; const r = Math.random(); if (r < 0.3) sfx.caw(0.35); else if (r < 0.5) tn({ f: 170 + Math.random() * 60, f2: 120, dur: 1.3, type: 'sawtooth', g: 0.01, wet: 1.3 }); else if (r < 0.7) nz({ f: 1600, f2: 900, dur: 0.5, g: 0.03, q: 2, wet: 0.8, at: 0.1 }); else if (r < 0.82) tn({ f: 250, f2: 330, dur: 1.1, type: 'triangle', g: 0.018, wet: 2 }); } }
   // Geiger counter: random clicks, faster with more radiation.
   if (rad > 0.05) { gei -= dt * (1.2 + rad * rad * 3.4 + rad * 5); while (gei <= 0) { gei += -Math.log(1 - Math.random()); nz({ t: Math.random() * dt, dur: 0.012, f: 3600, q: 0.8, g: 0.26, at: 0.0005 }); tn({ dur: 0.006, f: 2200, g: 0.05 }); } }
 }
 export const sfx = {
+  bark: () => { for (const t of [0, 0.19]) { tn({ t, dur: 0.1, f: 330 + Math.random() * 60, f2: 150, type: 'sawtooth', g: 0.1, wet: 0.5 }); nz({ t, dur: 0.09, f: 900, f2: 400, g: 0.22, q: 1.4, wet: 0.4 }); } },
+  caw: (v = 1) => { for (let i = 0; i < (v < 1 ? 2 : 5); i++) { const t = i * 0.24 + Math.random() * 0.05; tn({ t, dur: 0.17, f: 560 + Math.random() * 90, f2: 420, type: 'sawtooth', g: 0.05 * v, wet: 0.9 }); nz({ t, dur: 0.16, f: 1500, f2: 1000, g: 0.12 * v, q: 3, wet: 0.7 }); } if (v >= 1) sfx.leaves(); },
+  shriek: () => { tn({ dur: 0.9, f: 2100, f2: 1250, type: 'sawtooth', g: 0.045, wet: 1.7 }); nz({ dur: 0.8, f: 2600, f2: 1500, g: 0.1, q: 5, wet: 1.2 }); },
+  gust: () => { nz({ dur: 2.6, f: 260, f2: 900, g: 0.5, q: 0.9, at: 1.1, wet: 0.5 }); nz({ t: 0.6, dur: 1.6, f: 1400, f2: 2200, g: 0.07, q: 3, at: 0.7 }); },
+  siren: () => { for (const f of [1, 1.5]) for (const t of [0, 2.4]) { tn({ t, dur: 2.3, f: 190 * f, f2: 430 * f, type: 'sawtooth', g: 0.028, wet: 1.8 }); } },
+  cough: () => { for (const t of [0, 0.22]) { nz({ t, dur: 0.13, f: 620, f2: 300, g: 0.32, q: 1.3, wet: 0.2 }); tn({ t, dur: 0.1, f: 170, f2: 110, type: 'sawtooth', g: 0.05 }); } },
   step: w => nz({ dur: 0.05, f: w ? 700 : 260 + Math.random() * 120, q: 0.8, g: w ? 0.09 : 0.055, f2: w ? 300 : 150 }),
   dig: () => { nz({ dur: 0.14, f: 500, f2: 160, g: 0.3, q: 0.7 }); nz({ t: 0.05, dur: 0.1, f: 1500, g: 0.08 }); },
   water: () => { for (let i = 0; i < 5; i++) tn({ t: i * 0.03, dur: 0.08, f: 500 + Math.random() * 700, f2: 300, type: 'sine', g: 0.05 }); nz({ dur: 0.28, f: 1800, g: 0.07, q: 0.6 }); },

@@ -15,7 +15,7 @@ export const fresh = () => { G.gore = { pools: [], drips: [], falls: [], clouds:
 
 let CR; // which picture a creature is showing right now
 export function foeArt(f) {
-  const fr = (f.fr | 0) % 4; if (f.kind === 'bandit') return f.look[f.dir][fr]; const c = (CR ||= creatures())[f.kind];
+  const fr = (f.fr | 0) % 4; if (f.kind === 'bandit') return f.look[f.dir][fr]; const c = (CR ||= creatures())[f.lead ? 'leader' : f.kind];
   const set = f.kind === 'blind' ? (f.st === 'sleep' ? c.sleep : f.wind > 0 || f.rec > 0.35 ? c.attack : c.walk) : f.kind === 'vod' ? (f.st === 'rise' ? c.rise : f.atk > 0 ? c.attack : c.walk) : c[f.pose] || c.walk;
   return (f.face > 0 ? set.r : set.l)[fr];
 }
@@ -64,7 +64,7 @@ export function player(n, a) { const p = G.p; spray(p.x, p.y, 11, Math.round(cla
 
 // ---------- the dead ----------
 function laid(f) { // the last picture of it, on its side or on its back, and darker
-  const src = foeArt(f), up = !['rat', 'moth', 'wolf', 'puffer'].includes(f.kind), [c, x] = up ? canvas(src.height, src.width) : canvas(src.width, src.height), left = Math.random() < 0.5;
+  const src = foeArt(f), up = !['rat', 'moth', 'wolf', 'puffer', 'dog', 'boar', 'kite', 'bear'].includes(f.kind), [c, x] = up ? canvas(src.height, src.width) : canvas(src.width, src.height), left = Math.random() < 0.5;
   if (up) { x.translate(left ? 0 : src.height, left ? src.width : 0); x.rotate(left ? -Math.PI / 2 : Math.PI / 2); } else { x.translate(0, src.height); x.scale(1, -1); } x.drawImage(src, 0, 0); const t = tint(c, E[0], 0.34), g = t.getContext('2d'), cols = inkOf(f); g.globalCompositeOperation = 'source-atop';
   for (let i = 0, cx = range(0.35, 0.65) * t.width, cy = range(0.4, 0.7) * t.height; i < 26; i++) { g.fillStyle = pick([cols[1], cols[2]]); g.fillRect((cx + range(-1, 1) * Math.random() * 9) | 0, (cy + range(-1, 1) * Math.random() * 7) | 0, 2, 1); } return Math.random() < 0.5 ? flip(t) : t;
 }

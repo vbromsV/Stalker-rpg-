@@ -2,6 +2,12 @@
 import { INK, rgb } from '../palette.js';
 import { bayer, clamp } from '../util.js';
 
+// Colours as whole numbers, for pictures painted pixel by pixel.
+export const pack = h => { const [r, g, b] = rgb(h); return (255 << 24) | (b << 16) | (g << 8) | r; };
+export const ramp = a => a.map(pack);
+export const sh = (r, v, x, y, d = 0.5) => r[clamp(Math.floor(v * r.length + (bayer(x, y) - 0.5) * d), 0, r.length - 1)];
+export const mul = (c, f) => { const r = (c & 255) * f, g = ((c >> 8) & 255) * f, b = ((c >> 16) & 255) * f; return (255 << 24) | (b << 16) | (g << 8) | r; };
+
 export function canvas(w, h) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false;

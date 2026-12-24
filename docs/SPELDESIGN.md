@@ -23,7 +23,9 @@ Spelet ska hålla länge utan att någon hela tiden skapar nytt innehåll. Berä
 - Faller du behåller du det du hade med dig och förlorar fynden. De ligger kvar i en väska på samma djup, men bara den senaste.
 - Djupet har inget slut. Fiender får 14 % mer hälsa och 8 % mer skada per nivå, fynden ökar också. Från var tredje nivå du kommit upp ifrån kan du börja nästa gång.
 
-**Steg 2:** hemmet får alltid ett nytt behov, och prylar slits. **Steg 3:** priser, brist och bråk mellan linjerna rör sig av sig själva. **Steg 4:** ytan, upp genom metrotrapporna: spelets farligaste nivå med muterade djur, strålning och de bästa fynden.
+**Steg 2:** hemmet får alltid ett nytt behov, och prylar slits. **Steg 3:** priser, brist och bråk mellan linjerna rör sig av sig själva. **Steg 4, byggt:** ytan, upp genom den hermetiska dörren hemma. Gatorna ligger fast så att man lär sig dem. Fynd, djur, strålning och väder är nya varje dag.
+
+**Så fungerar staden.** Ju längre från trappan, desto bättre fynd och farligare djur (nattetid 30 % mer av allt i högar). Filtret räcker två minuter, arméfiltret fyra. En mätare visar den svarta vinden som kommer efter ungefär fem och en halv minut: då måste man vara under tak. Två eller tre ställen om dagen är utmärkta: en kraschad lastbil, en röd sändare, en död stalker eller ett arméskåp som tar 18 sekunder att öppna. Tre brunnslock kan brytas upp för gott och blir nya vägar in och ut. Faller man behåller man det man tog med sig, och väskan med fynden ligger kvar där man föll.
 
 ## 1. Var spelet är nu
 
@@ -35,7 +37,7 @@ Det finns en spelbar början på alla delar. Hemmet är utbyggt, och i tunnlarna
 | Maskiner för ström, vatten och luft | Pedalgenerator, dieselgenerator, vattenrenare, fläkt, odlingslampa, droppbevattning, destilleri, torkställning, patronpress, grisstia. Räcker inte strömmen stannar de nyaste | Kablar, rör, slitage, reparationer |
 | Odling | Spade, kanna, svag ram runt rutan, sex grödor som växer över natten, en gris | Fler djur, gödsel, svampsorter |
 | Mat som läker och hjälper | 19 sorters mat och medicin, fyra tillfälliga effekter | Fler recept |
-| Hantverk och isärplockning | 56 recept. Skrot, vapen och kläder kan brytas ned | Fler föremål, bygga ihop egna vapen |
+| Hantverk och isärplockning | 61 recept. Skrot, vapen och kläder kan brytas ned | Fler föremål, bygga ihop egna vapen |
 | Utsmyckning | Mattor, ljusslinga, böcker, grammofon, gran, akvarium, schack, klocka och mer. Trivseln höjer stämningen | Måla väggar och golv |
 | Utforska och skjuta | En tunnel, servicegångar, en översvämmad station och fem karavanvägar som byggs om för varje resa | Resten av tunnelbanan |
 | Monster och banditer | Råttor, de blinda, nattfjärilar, banditer och en boss | Fler sorter, en egen för varje linje |
@@ -47,7 +49,7 @@ Det finns en spelbar början på alla delar. Hemmet är utbyggt, och i tunnlarna
 | Nivåer, egenskaper, perks | Fyra bakgrunder med för- och nackdel, 14 perks | Fler val som ändrar samtal och slut |
 | Karavaner, resenärer, stalkers | Fem karavanvägar att satsa på eller följa med på, egen dressin, sju sorters resande vid km 4 | Banditer och resande på fler ställen |
 | Eget fordon | Dressin på räls mellan hemmet och marknaden med lyktor, lastlåda, pansar, växlar och färg | Räls till fler stationer |
-| Ytan | Nämns bara | Hela ytan |
+| Ytan | En övervuxen stadskärna med nio hus att gå in i, fem sorters djur, fyra väder och den svarta vinden | Fler stadsdelar, människor där uppe |
 
 ## 2. Mina förslag
 
@@ -75,7 +77,7 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 12. **Årstider under jorden.** *Struket. Möjligen vattennivåer på våren, långt senare.*
 13. **Dressin.** Ett eget fordon på rälsen att bygga ut med lampa, last och pansar. *Klart*
 14. **Karavaner att satsa på.** Lägg in kulor, välj väg, följ med som vakt eller vänta hemma och hoppas. *Klart, fem vägar*
-15. **Ytan.** Upp genom metrotrapporna. Mycket fientligt: muterade djur, stark strålning, förfall. Hög risk och hög belöning. *S, steg 4 i loopen*
+15. **Ytan.** Upp genom metrotrapporna. Mycket fientligt: muterade djur, stark strålning, förfall. Hög risk och hög belöning. *Byggt*
 16. **Rykte på varje station.** Hjälper du Gula linjen blir Rostlinjen kallare mot dig. *Klart.*
 17. **Vapen med minne.** Ett vapen du haft länge får ett namn, repor och en egen egenhet. *Klart.*
 
@@ -98,7 +100,7 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 1. **Hemmet blir levande.** Klart.
 2. **Tunnlarna lever.** Klart: karavaner, resande, dressin, Rybachya (Blå linjen), Kuznechnaya (Rostlinjen), rykte och vapen med minne.
 3. **Loopen.** Steg 1 klart, steg 2 och 3 därefter.
-4. **Ytan** som loopens farligaste nivå.
+4. **Ytan** som loopens farligaste nivå. *Byggt*
 5. **I bakgrunden:** fler linjer, den tysta ringen och Zarya.
 
 ## 5. Saker att tänka på
