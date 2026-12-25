@@ -40,7 +40,7 @@ Det finns en spelbar början på alla delar. Hemmet är utbyggt, och i tunnlarna
 | Hantverk och isärplockning | 61 recept. Skrot, vapen och kläder kan brytas ned | Fler föremål, bygga ihop egna vapen |
 | Utsmyckning | Mattor, ljusslinga, böcker, grammofon, gran, akvarium, schack, klocka och mer. Trivseln höjer stämningen | Måla väggar och golv |
 | Utforska och skjuta | En tunnel, servicegångar, en översvämmad station och fem karavanvägar som byggs om för varje resa | Resten av tunnelbanan |
-| Monster och banditer | Råttor, de blinda, nattfjärilar, banditer och en boss | Fler sorter, en egen för varje linje |
+| Monster och banditer | Råttor, de blinda, nattfjärilar, banditer, ghouls, råttmodern, dödgrävaren, ekot och den stående. Varelserna jagar varandra och dras till kroppar. Nya flyttar in på linjerna efter några dagar | Djur som lär sig av hur du spelar, bon som sprider sig mellan linjer |
 | Ljus och mörker | Ficklampa med skuggor. Mörkret är grått så att man kan ta sig fram | Lampor som tar slut, facklor, egna lampor i tunneln |
 | Strålning | Mätare, Geigerljud som knastrar tätare, gasmask med filter | Heta fläckar som flyttar sig |
 | Gammal karta | Sliten tunnelbanekarta med sju linjer och bortrivna delar. En egen karta ritas när du går | Fler platser att gå till |

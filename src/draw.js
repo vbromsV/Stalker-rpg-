@@ -20,6 +20,7 @@ import { MARKS } from './data/deep.js';
 import { fires, lures } from './deep.js';
 import * as SF from './surface.js';
 import { clouds, falling, foeArt } from './gore.js';
+import * as WL from './wild.js';
 import { view, sx, gx, beginLight, drawLight, cast, present } from './render.js';
 
 export const ICON = icons();
@@ -104,8 +105,9 @@ function guardDraw(n, t) { // somebody from home with a gun in their hands
 function wantsYou(id) { const { q, flags: f } = G.S; return wants(id) || roadWants(id) || placeWants(id) || loreWants(id) || (id === 'zoya' && !q.soil) || (id === 'matvei' && (!f.armed || (q.air === 2 && !q.west) || (q.west === 1 && G.westReady()))) || (id === 'vesna' && (!q.quiet || (q.quiet === 1 && f.tape))) || (id === 'anya' && f.sawtrain && !f.anya); }
 function foeDraw(f, t) {
   if (f.hidden && f.kind !== 'vod' && f.kind !== 'rus') return; if (f.hidden) { if (f.seen) { sx.fillStyle = C[4]; for (let i = 0; i < 3; i++) { const r = ((t * 18 + i * 9) % 27) + 4; for (let a = 0; a < 6.28; a += 0.35) if (Math.sin(a * 3 + i) > -0.2) sx.fillRect(Math.round(f.x + Math.cos(a) * r - view.cx), Math.round(f.y + Math.sin(a) * r * 0.45 - view.cy), 2, 1); } } return; }
-  let dy = 0; const a = foeArt(f); if (f.kind === 'bandit' && f.st === 'hunt') weapon(f.gun, f.x, f.y, f.aim, f.dir === 1, 0); if (f.kind === 'moth') dy = 14 + Math.sin(t * 5 + f.hx) * 3; if (f.kind === 'kite') dy = f.z || 0;
-  if (f.kind !== 'vod' && f.kind !== 'rus' && f.kind !== 'kite') shadow(f.x, f.y, f.r); put(f.hit > 0 ? whiteOf(a) : a, f.x - (a.width >> 1), f.y - a.height + 1 - dy); if (f.kind === 'bandit' && f.st === 'hunt' && f.dir !== 1) weapon(f.gun, f.x, f.y, f.aim, false, 0);
+  let dy = 0; const a = foeArt(f); if (f.kind === 'bandit' && (f.st === 'hunt' || f.q)) weapon(f.gun, f.x, f.y, f.aim, f.dir === 1, 0); if (f.kind === 'moth') dy = 14 + Math.sin(t * 5 + f.hx) * 3; if (f.kind === 'kite') dy = f.z || 0;
+  if (f.kind !== 'vod' && f.kind !== 'rus' && f.kind !== 'kite') shadow(f.x, f.y, f.r); put(f.hit > 0 ? whiteOf(a) : a, f.x - (a.width >> 1), f.y - a.height + 1 - dy); if (f.kind === 'bandit' && (f.st === 'hunt' || f.q) && f.dir !== 1) weapon(f.gun, f.x, f.y, f.aim, false, 0);
+  if (WL.mine(f)) eyes8(f);
   // eyes in the dark
   gx.fillStyle = f.kind === 'rat' ? '#7a1f18' : f.kind === 'moth' ? '#8a5a20' : '#8a8630'; const X0 = Math.round(f.x - view.cx), Y0 = Math.round(f.y - view.cy); if (f.kind === 'rat') gx.fillRect(X0 + (f.face > 0 ? 6 : -7), Y0 - 7, 1, 1); else if (f.kind === 'moth') { gx.fillRect(X0 - 1, Y0 - 13 - Math.round(dy), 1, 1); gx.fillRect(X0 + 1, Y0 - 13 - Math.round(dy), 1, 1); } else if (f.kind === 'vod') { const up = f.st === 'rise' ? 14 : 0; gx.fillRect(X0 - 12, Y0 - 35 + up, 4, 4); gx.fillRect(X0 + 9, Y0 - 35 + up, 4, 4); drawLight(f.x, f.y - 20, 60, X[0], 0.4); }
   else if (f.kind === 'lesh') { if (f.pose !== 'still') { gx.fillStyle = X[1]; gx.fillRect(X0 - 4, Y0 - 56, 1, 1); gx.fillRect(X0 + 4, Y0 - 56, 1, 1); } } else if (f.kind === 'wolf') { gx.fillStyle = '#e0a53e'; gx.fillRect(X0 + (f.face > 0 ? 15 : -17), Y0 - (f.pose === 'low' ? 15 : 23), 2, 1); } else if (f.kind === 'kik') { if (f.pose !== 'shy') { gx.fillStyle = '#b8402f'; gx.fillRect(X0 + (f.face > 0 ? 3 : -5), Y0 - 25, 2, 1); } } else if (f.kind === 'rus') drawLight(f.x, f.y - 22, 74, C[4], f.mad ? 0.5 : 0.38);
@@ -115,6 +117,10 @@ function foeDraw(f, t) {
   if (f.burn > 0) drawLight(f.x, f.y - 8, 54, R[4], 0.6 + Math.sin(t * 27) * 0.12);
   if (f.hp < f.max && !f.boss) { gx.fillStyle = '#3a1016'; gx.fillRect(X0 - 8, Y0 - f.h - 16 - dy, 16, 2); gx.fillStyle = '#b8402f'; gx.fillRect(X0 - 8, Y0 - f.h - 16 - dy, Math.round((16 * f.hp) / f.max), 2); }
   if (f.st === 'sleep' && (t * 0.7 + f.hx) % 3 < 1.6 && dist(f.x, f.y, G.p.x, G.p.y) < 100) text(gx, 'z', X0 + 9, Y0 - 26 - Math.round(((t * 0.7 + f.hx) % 3) * 4), '#5a6470'); if (f.aimT > 0) { gx.fillStyle = '#d4513d'; gx.fillRect(X0 - 1, Y0 - 34, 2, 4); gx.fillRect(X0 - 1, Y0 - 29, 2, 1); }
+}
+function eyes8(f) {
+  const X0 = Math.round(f.x - view.cx), Y0 = Math.round(f.y - view.cy), at = (x, y, c, n = 1) => { gx.fillStyle = c; gx.fillRect(X0 + (f.face > 0 ? x : -x - n), Y0 - y, n, n); };
+  if (f.kind === 'ghoul' && f.st === 'hunt') at(7, 24, '#a8a06a'); else if (f.kind === 'brood') at(21, 19 - (f.pose === 'eat' ? 5 : 0), '#b8402f', 2); else if (f.kind === 'scav') at(f.pose === 'eat' ? 8 : 4, f.pose === 'eat' ? 19 : 37, '#c08a2e'); else if (f.kind === 'shade') { at(-2, 39, '#4a5560'); at(2, 39, '#4a5560'); }
 }
 function weapon(id, x, y, a, behind, kick = 0, rot = 0) { const ic = id.id ? iconOf(id) : ICON[id]; sx.save(); sx.translate(Math.round(x + Math.cos(a) * (6 - kick) - view.cx), Math.round(y - 9 + Math.sin(a) * (4 - kick) - view.cy)); sx.rotate(a + rot); if (Math.cos(a) < 0) sx.scale(1, -1); sx.drawImage(ic, -5, -8); sx.restore(); }
 function playerDraw(t) {

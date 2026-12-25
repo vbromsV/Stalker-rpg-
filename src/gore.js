@@ -1,21 +1,24 @@
 // Blood. It flies the way the blow went, stays where it lands, runs down walls, spreads under the dead and sticks to boots.
 import { clamp, nz, NOISE, pick, range } from './util.js';
-import { E, G as GR, INK, K, R, S as SL, A } from './palette.js';
+import { E, G as GR, INK, K, R, S as SL, A, U } from './palette.js';
 import { G, burst, matAt } from './game.js';
 import { M } from './art/bake.js';
 import { canvas, flip, tint } from './art/kit.js';
 import { creatures } from './art/creatures.js';
 import { sfx } from './audio.js';
+import { person } from './art/people.js';
+
+const COATS = [{ coat: U, ci: 1, hat: 'ushanka' }, { coat: SL, ci: 2, hat: 'hood', hatc: SL, hi: 1 }, { coat: GR, ci: 2, hat: 'cap' }, { coat: E, ci: 1, hat: 'kerchief', skirt: 1 }]; // what the Echo wears
 
 // Four shades each: dried, dark, wet, shine.
-const RED = [E[0], E[1], E[2], E[3]], KINDS = { lesh: [R[0], R[1], R[2], R[3]], obkhod: [INK, SL[0], E[0], E[1]], vod: [GR[0], E[0], E[1], GR[4]], rus: [E[0], E[1], E[2], GR[4]] };
-const HOLLOW = ['vod', 'rus', 'lesh']; // these leave no body behind
+const RED = [E[0], E[1], E[2], E[3]], KINDS = { lesh: [R[0], R[1], R[2], R[3]], obkhod: [INK, SL[0], E[0], E[1]], vod: [GR[0], E[0], E[1], GR[4]], ghoul: [E[0], '#451419', '#7d2426', '#8f7a3a'], shade: ['#020307', '#05070d', '#0a0d16', '#29313d'], rus: [E[0], E[1], E[2], GR[4]] };
+const HOLLOW = ['vod', 'rus', 'lesh', 'shade']; // these leave no body behind
 const inkOf = f => KINDS[f?.kind] || RED;
 export const fresh = () => { G.gore = { pools: [], drips: [], falls: [], clouds: [] }; };
 
 let CR; // which picture a creature is showing right now
 export function foeArt(f) {
-  const fr = (f.fr | 0) % 4; if (f.kind === 'bandit') return f.look[f.dir][fr]; const c = (CR ||= creatures())[f.lead ? 'leader' : f.kind];
+  const fr = (f.fr | 0) % 4; if (f.kind === 'bandit') return f.look[f.dir][fr]; if (f.kind === 'echo' && f.st !== 'hunt') return person(COATS[f.coat])[1][0]; const c = (CR ||= creatures())[f.lead ? 'leader' : f.kind];
   const set = f.kind === 'blind' ? (f.st === 'sleep' ? c.sleep : f.wind > 0 || f.rec > 0.35 ? c.attack : c.walk) : f.kind === 'vod' ? (f.st === 'rise' ? c.rise : f.atk > 0 ? c.attack : c.walk) : c[f.pose] || c.walk;
   return (f.face > 0 ? set.r : set.l)[fr];
 }
@@ -64,7 +67,7 @@ export function player(n, a) { const p = G.p; spray(p.x, p.y, 11, Math.round(cla
 
 // ---------- the dead ----------
 function laid(f) { // the last picture of it, on its side or on its back, and darker
-  const src = foeArt(f), up = !['rat', 'moth', 'wolf', 'puffer', 'dog', 'boar', 'kite', 'bear'].includes(f.kind), [c, x] = up ? canvas(src.height, src.width) : canvas(src.width, src.height), left = Math.random() < 0.5;
+  const src = foeArt(f), up = !['rat', 'moth', 'wolf', 'puffer', 'dog', 'boar', 'kite', 'bear', 'brood'].includes(f.kind) && f.pose !== 'down', [c, x] = up ? canvas(src.height, src.width) : canvas(src.width, src.height), left = Math.random() < 0.5;
   if (up) { x.translate(left ? 0 : src.height, left ? src.width : 0); x.rotate(left ? -Math.PI / 2 : Math.PI / 2); } else { x.translate(0, src.height); x.scale(1, -1); } x.drawImage(src, 0, 0); const t = tint(c, E[0], 0.34), g = t.getContext('2d'), cols = inkOf(f); g.globalCompositeOperation = 'source-atop';
   for (let i = 0, cx = range(0.35, 0.65) * t.width, cy = range(0.4, 0.7) * t.height; i < 26; i++) { g.fillStyle = pick([cols[1], cols[2]]); g.fillRect((cx + range(-1, 1) * Math.random() * 9) | 0, (cy + range(-1, 1) * Math.random() * 7) | 0, 2, 1); } return Math.random() < 0.5 ? flip(t) : t;
 }

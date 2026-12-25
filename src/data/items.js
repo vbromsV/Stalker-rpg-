@@ -105,6 +105,9 @@ export const ITEMS = {
   medal: { n: 'Labour Medal', t: 'junk', val: 75, parts: { scrap: 1 }, d: 'For building the Metro.' },
   button: { n: 'Brass Button', t: 'junk', val: 8, st: 40, parts: { scrap: 1 }, d: 'Polished. By somebody with very small hands.' },
   oldphoto: { n: 'Photograph', t: 'junk', val: 40, d: 'A platform with all its lamps lit. On the back, in pencil: next year here again.' },
+  passport: { n: 'Old Passport', t: 'junk', val: 16, st: 20, d: 'The photograph is smiling. You know the coat.' },
+  voice: { n: 'Voice Box', t: 'junk', val: 85, st: 10, parts: { elec: 2, chem: 1 }, d: 'Still warm. If you hold it to your ear it says your name.' },
+  umbra: { n: 'Black Glass', t: 'junk', val: 110, st: 10, parts: { glass: 3, chem: 3 }, d: 'It throws no reflection. Collectors keep it in a drawer, and lock the drawer.' },
   tail: { n: 'Rat Tail', t: 'junk', val: 5, st: 40, parts: { chem: 1 }, d: 'Some stations pay a bounty.' },
   heart: { n: "Vodyanoy's Heart", t: 'junk', val: 260, parts: { chem: 6 }, d: 'It is still warm. It is still beating.' },
   spindle: { n: 'Spindle', t: 'junk', val: 90, parts: { wood: 1, cloth: 2 }, d: 'It turns a little if you put it down. Always the same way.' },
@@ -284,6 +287,11 @@ export const LOOT = {
   boar: [['pork', 1, 2, 3], ['claw', 0.3, 1, 1], ['pelt', 0.3, 1, 1]],
   kite: [['claw', 1, 1, 3], ['round', 0.3, 1, 2]],
   bear: [['pelt', 1, 3, 4], ['claw', 1, 4, 6], ['pork', 1, 2, 4], ['round', 1, 6, 12]],
+  ghoul: [['cloth', 0.5, 1, 2], ['caps', 0.4, 2, 8], ['passport', 0.22, 1, 1], ['rev', 0.12, 1, 3]],
+  brood: [['tail', 1, 4, 7], ['claw', 1, 2, 3], ['round', 1, 3, 6], ['pork', 0.7, 1, 2]],
+  scav: [['caps', 1, 10, 30], ['round', 0.7, 1, 4], ['rev', 0.7, 3, 8], ['passport', 0.6, 1, 2], ['medal', 0.15, 1, 1], ['clock', 0.3, 1, 1]],
+  echo: [['voice', 0.8, 1, 1], ['cloth', 0.6, 1, 2]],
+  shade: [['umbra', 0.8, 1, 1]],
   vod: [['heart', 1, 1, 1], ['round', 1, 6, 10], ['chem', 1, 3, 5], ['drum', 1, 1, 1]],
 };
 
