@@ -32,8 +32,11 @@ export const COVERS = [{ id: 'yard', x: 48.4, y: 19.4, n: 'the yard behind the h
 export const COVER_COST = { scrap: 10, wood: 4 };
 // What the sky does. wet = noise is drowned, far = how far things see you, amb = colour of the light.
 export const WEATHER = {
-  grey: { n: 'Overcast', w: 4, hush: 1, see: 1, amb: [1, 1, 1] }, rain: { n: 'Rain', w: 3, hush: 0.55, see: 0.85, amb: [0.8, 0.87, 0.95], d: 'Rain on the roofs. It covers your steps.' }, fog: { n: 'Fog', w: 2.4, hush: 1, see: 0.6, amb: [0.9, 0.95, 0.94], d: 'Fog. They see less of you, and you see less of them.' }, ash: { n: 'Ash in the air', w: 1.4, hush: 1, see: 1, amb: [0.98, 0.9, 0.8], hot: 1.6, d: 'Ash is falling. The counter does not like it.' },
+  grey: { n: 'Overcast', w: 4, hush: 1, see: 1, amb: [1, 1, 1] }, rain: { n: 'Rain', w: 3, hush: 0.55, see: 0.85, amb: [0.8, 0.87, 0.95], d: 'Rain on the roofs. It covers your steps.' }, fog: { n: 'Patches of fog', w: 2.4, hush: 1, see: 1, amb: [0.95, 0.98, 0.97], d: 'Fog is settling here and there. Inside it they see less of you, and you see less of them.' }, ash: { n: 'Ash in the air', w: 1.4, hush: 1, see: 1, amb: [0.98, 0.9, 0.8], hot: 1.6, d: 'Ash is falling. The counter does not like it.' },
 };
+// Where fog likes to gather: [x, y, half width, half height, how often it is there]. Damp and low places mostly, never by the stairs home.
+export const HOLLOWS = [[87, 88, 13, 8, 0.95], [109, 60, 9, 11, 0.8], [109, 86, 9, 9, 0.6], [51, 88, 13, 6, 0.65], [70, 80, 9, 9, 0.45], [40, 38, 9, 9, 0.5], [84, 34, 12, 6, 0.55], [70, 14, 10, 9, 0.5], [28, 12, 9, 8, 0.45], [98, 26, 11, 6, 0.45], [58, 47, 9, 6, 0.35], [92, 60, 11, 6, 0.35]];
+export const FOGGY = { fog: 1, grey: 0.4, rain: 0.25, ash: 0 }; // how many of them are filled, in each kind of weather
 export const FRONT = [[0, 'Still'], [45, 'Wind is rising'], [78, 'Get indoors soon'], [100, 'Black wind']];
 // Something worth walking for. Two or three of these are out there every day.
 export const LEADS = {

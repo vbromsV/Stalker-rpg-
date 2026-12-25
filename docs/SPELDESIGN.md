@@ -25,7 +25,7 @@ Spelet ska hålla länge utan att någon hela tiden skapar nytt innehåll. Berä
 
 **Steg 2:** hemmet får alltid ett nytt behov, och prylar slits. **Steg 3:** priser, brist och bråk mellan linjerna rör sig av sig själva. **Steg 4, byggt:** ytan, upp genom den hermetiska dörren hemma. Gatorna ligger fast så att man lär sig dem. Fynd, djur, strålning och väder är nya varje dag.
 
-**Så fungerar staden.** Ju längre från trappan, desto bättre fynd och farligare djur (nattetid 30 % mer av allt i högar). Filtret räcker två minuter, arméfiltret fyra. En mätare visar den svarta vinden som kommer efter ungefär fem och en halv minut: då måste man vara under tak. Två eller tre ställen om dagen är utmärkta: en kraschad lastbil, en röd sändare, en död stalker eller ett arméskåp som tar 18 sekunder att öppna. Tre brunnslock kan brytas upp för gott och blir nya vägar in och ut. Faller man behåller man det man tog med sig, och väskan med fynden ligger kvar där man föll.
+**Så fungerar staden.** Ju längre från trappan, desto bättre fynd och farligare djur (nattetid 30 % mer av allt i högar). Filtret räcker två minuter, arméfiltret fyra. En mätare visar den svarta vinden som kommer efter ungefär fem och en halv minut: då måste man vara under tak. Två eller tre ställen om dagen är utmärkta: en kraschad lastbil, en röd sändare, en död stalker eller ett arméskåp som tar 18 sekunder att öppna. Dimma ligger i bankar på vissa platser, mest i parken och vid Rechnaya. De tätnar, lättar och försvinner, och aldrig vid trappan. I en bank ser fienderna dig senare. Tre brunnslock kan brytas upp för gott och blir nya vägar in och ut. Faller man behåller man det man tog med sig, och väskan med fynden ligger kvar där man föll.
 
 ## 1. Var spelet är nu
 
