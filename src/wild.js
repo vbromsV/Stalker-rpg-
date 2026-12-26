@@ -5,6 +5,7 @@ import { G, bark, burst, chaseDir, drop, flash, free, hurt, mapState, maul, nois
 import { spray } from './gore.js';
 import { sfx } from './audio.js';
 import { puff } from './metro.js';
+import { foes, hostile } from './front.js';
 
 const S = () => G.S, SMOKE = ['#0a0d16', '#121724', '#29313d'], L = { bodies: [], heard: [] };
 export const mine = f => !!FOES8[f.kind];
@@ -52,9 +53,9 @@ export function hunts(f, dt, go) { // true = it has something better to do than 
   if (f.kind === 'rat' && f.fear > 0) { f.fear -= dt; f.st = 'idle'; go(toP(f) + Math.PI + Math.sin(G.time * 3 + f.hx) * 0.5, 100); return true; }
   if (apart(f) || f.st === 'sleep' || f.st === 'down' || f.wind > 0 || f.leap > 0 || f.back > 0 || f.rec > 0 || f.fear > 0 || f.stun > 0 || f.run > 0 || (f.kind === 'bear' && f.st !== 'hunt')) { f.q = null; return false; }
   const l = EATS[f.kind], pd = dist(f.x, f.y, G.p.x, G.p.y); f.qt = (f.qt ?? Math.random() * 0.4) - dt;
-  if (l && f.qt <= 0) { f.qt = 0.4; const far = f.kind === 'blind' ? (f.st === 'hunt' ? 50 : 26) : 118; let b = null, bd = far; for (const o of G.foes) if (o !== f && (l.includes(o.kind) || o.q === f) && fair(o)) { const d = dist(f.x, f.y, o.x, o.y); if (d < bd && sees(f.x, f.y - 3, o.x, o.y - 3)) { bd = d; b = o; } } f.q = b; }
+  if (l && f.qt <= 0) { f.qt = 0.4; const far = f.side ? (f.mg ? 220 : 170) : f.kind === 'blind' ? (f.st === 'hunt' ? 50 : 26) : 118; let b = null, bd = far; for (const o of G.foes) if (o !== f && (l.includes(o.kind) || o.q === f || foes(f, o)) && !(o.kind === 'bandit' && f.kind === 'bandit' && !foes(f, o)) && fair(o)) { const d = dist(f.x, f.y, o.x, o.y); if (d < bd && sees(f.x, f.y - 3, o.x, o.y - 3)) { bd = d; b = o; } } f.q = b; }
   if (f.q && fair(f.q)) {
-    const q = f.q, d = dist(f.x, f.y, q.x, q.y), a = Math.atan2(q.y - f.y, q.x - f.x); if (pd < d * 0.8 && f.st === 'hunt') { f.q = null; return false; } f.hx = f.x; f.hy = f.y;
+    const q = f.q, d = dist(f.x, f.y, q.x, q.y), a = Math.atan2(q.y - f.y, q.x - f.x); if (pd < d * 0.8 && f.st === 'hunt' && !(f.side && !hostile(f))) { f.q = null; return false; } f.hx = f.x; f.hy = f.y;
     if (f.kind === 'bandit') { const c = Math.cos(a); f.dir = Math.abs(c) > 0.67 ? (c > 0 ? 2 : 3) : Math.sin(a) > 0 ? 0 : 1; f.aim = a; f.aimT = 0; if (d > 100) go(a, f.v); else if (d < 40) go(a + Math.PI, f.v * 0.8); if (f.cd <= 0) { f.cd = f.gun === 'truba' ? range(1.5, 2.3) : range(0.8, 1.6); const n = f.gun === 'truba' ? 5 : 1; for (let i = 0; i < n; i++) { const b = a + range(-1, 1) * (n > 1 ? 0.2 : 0.1); G.shots.push({ x: f.x + Math.cos(b) * 9, y: f.y + Math.sin(b) * 6, a: b, v: 290, dmg: n > 1 ? 7 : f.dmg * 1.4, life: n > 1 ? 0.4 : 0.9, wild: f }); } flash(f.x + Math.cos(a) * 12, f.y + Math.sin(a) * 8, 90, '#efb85a', 0.9, 0.08); n > 1 ? sfx.boom() : sfx.shot(); noise(f.x, f.y, 180); } return true; }
     f.pose = ['dog', 'boar', 'ghoul', 'brood'].includes(f.kind) ? 'run' : 'walk'; if (d > f.r + q.r + 2) go(a, f.v); else if (f.cd <= 0) { f.cd = range(0.7, 1.1); maul(q, f.dmg * range(0.9, 1.3), a, f); sfx.hit(); } return true;
   }
@@ -68,7 +69,7 @@ function feeds(f, dt, go, pd) { // the dead do not lie alone for long
   if (b.m <= 0) { f.on = null; f.pose = 'walk'; if (f.kind === 'scav') { f.fed = (f.fed || 0) + 1; const [id, a, c] = pick(LEFT); drop(id, irange(a, c), f.x, f.y); if (Math.random() < 0.3) drop('round', 1, f.x, f.y); } } return true;
 }
 export function stray(b) { // a shot that was not meant for you
-  if (!b.wild) return false; for (const f of G.foes) if (f !== b.wild && f.kind !== 'bandit' && !f.hidden && !f.peace && !(f.boss && f.kind !== 'bear') && Math.abs(b.x - f.x) < f.r && Math.abs(b.y - 9 - (f.y - f.h * 0.6)) < f.r + 4) { maul(f, b.dmg, b.a, b.wild); return true; } return false;
+  if (!b.wild) return false; for (const f of G.foes) if (f !== b.wild && (f.kind !== 'bandit' || foes(b.wild, f)) && !f.hidden && !f.peace && !(f.boss && f.kind !== 'bear') && Math.abs(b.x - f.x) < f.r && Math.abs(b.y - 9 - (f.y - f.h * 0.6)) < f.r + 4) { maul(f, b.dmg, b.a, b.wild); return true; } return false;
 }
 
 // ---------- how they think ----------

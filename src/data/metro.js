@@ -1,6 +1,27 @@
 // The lines you can learn by heart: what they are called, what shifts from time to time, and what you can change for good.
 export const SHIFT = 3; // days between one state of things and the next
 export const LINE = {
+  rustrun: {
+    quest: 'front', places: [
+      ['range', 'The Shooting Range', 18, 31, 21, 8, 'The figures at the far end have been given names. Somebody has crossed them out again, one at a time.'],
+      ['toll', 'The Toll', 59, 11, 14, 14, 'A tin with a slit in the lid, and a machine gun, in case you do not feel charitable.'],
+      ['hall', 'Workshop 6', 78, 22, 17, 7, 'They used to mend trains here. Now they mend the holes in each other.'],
+      ['nest', "The Finders' Nest", 73, 34, 25, 11, 'Everything in here belonged to somebody. There is a shelf only for shoes.'],
+      ['noman', "No Man's Land", 109, 11, 15, 14, 'Fourteen steps wide. They have been fighting over it since the spring.'],
+      ['train', 'Zapasnaya', 103, 33, 31, 13, 'An armoured train with washing on it. It will never go anywhere, and that is the point.'],
+      ['depot', 'The Arms Depot', 137, 11, 14, 14, 'Every crate has a number, and every number is in a book, and the book is about you now.'],
+      ['staff', "The Colonel's Office", 141, 33, 18, 10, 'The cup is still warm. They refill it every morning. He has been dead for two years.'],
+      ['gate', 'The Iron Gate', 157, 11, 12, 14, 'Behind it somebody is hammering, and nobody is shooting. You had forgotten what that sounds like.'],
+      ['cable', 'The Cable Passage', 64, 4, 40, 3, 'You can hear them through the floor. One of them is singing. He has a nice voice.'],
+    ],
+    fixes: {
+      cable: { n: 'A choked passage', d: 'Cable, silt and somebody\'s barricade from the other side. Behind it the passage goes on, right over the heads of the Column, and comes down behind the Iron Gate.', b: 'Shore it up and dig', cost: { wood: 6, scrap: 4 }, done: 'You are through. Now there is a way past all of them.' },
+      cave: { n: 'A cave-in', d: 'The Deserters brought down the roof here on the day they left. On the other side is the office they left.', b: 'Shore it up and dig', cost: { wood: 8, scrap: 4 }, done: 'The stones give way. The train and the staff have not been neighbours for a long time.' },
+      cave2: { n: 'A cave-in', d: 'It is warm, and it shakes, twice a second. That is the big hammer at Kuznechnaya.', b: 'Shore it up and dig', cost: { wood: 8, scrap: 4 }, done: 'You are through. This comes out behind the slag heaps at Kuznechnaya.' },
+    },
+    camp: { cost: { wood: 5, cloth: 2, scrap: 3 } },
+    guests: { range: [['ghouls', 3], ['none', 3], ['blind', 2], ['rats', 2]], wire: [['none', 4], ['moths', 2], ['rats', 2], ['shade', 1]], wireE: [['none', 3], ['ghouls', 2], ['blind', 2], ['echo', 1]], back: [['none', 4], ['scav', 2], ['rats', 3]] },
+  },
   bluerun: {
     quest: 'tide', places: [
       ['wet', 'The Wet Tunnel', 5, 15, 40, 8, 'The rails run on boards now. Under the boards there is another set of rails.'],

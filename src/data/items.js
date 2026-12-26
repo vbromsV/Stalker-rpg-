@@ -16,9 +16,11 @@ export const ITEMS = {
   tarakan: { n: 'Tarakan', t: 'gun', val: 340, dmg: 12, mag: 22, ammo: 'rev', rate: 0.095, reload: 1.9, spread: 0.13, noise: 240, pel: 1, auto: 1, d: 'Workshop machine pistol. Named for the cockroach: ugly, everywhere, hard to kill.' },
   obrez: { n: 'Obrez', t: 'gun', val: 290, dmg: 11, mag: 2, ammo: 'shell', rate: 0.24, reload: 1.5, spread: 0.24, noise: 310, pel: 9, d: 'A double-barrelled hunting gun that somebody sawed the hunting off. Two shells.' },
   vint: { n: 'Trekhlineyka', t: 'gun', val: 520, dmg: 78, mag: 5, ammo: 'long', rate: 0.95, reload: 2.3, spread: 0.012, noise: 340, pel: 1, d: 'Rifle, 1891. It has been in four wars and thinks this is one of the smaller ones.' },
+  karabin: { n: 'Column Carbine', t: 'gun', val: 430, dmg: 40, mag: 10, ammo: 'long', rate: 0.34, reload: 1.8, spread: 0.03, noise: 320, pel: 1, d: 'Ten rifle cartridges and no opinion of its own. The Column files off the names of the last owner.' },
+  shveika: { n: 'Shveika', t: 'gun', val: 380, dmg: 15, mag: 28, ammo: 'rev', rate: 0.11, reload: 1.7, spread: 0.1, noise: 230, pel: 1, auto: 1, d: 'The Sewing Machine. Straight stitches, and then a tangle.' },
   // Ammunition
-  long: { n: 'Rifle Cartridges', t: 'ammo', val: 8, st: 40, d: 'Long, heavy, and made at Kuznechnaya. For the Trekhlineyka.' },
-  rev: { n: 'Pistol Reloads', t: 'ammo', val: 3, st: 120, d: 'Tunnel-made cartridges for the Nagan and the Tarakan.' },
+  long: { n: 'Rifle Cartridges', t: 'ammo', val: 8, st: 40, d: 'Long, heavy, and made at Kuznechnaya. For the Trekhlineyka and the Column Carbine.' },
+  rev: { n: 'Pistol Reloads', t: 'ammo', val: 3, st: 120, d: 'Tunnel-made cartridges for the Nagan, the Tarakan and the Shveika.' },
   shell: { n: 'Shells', t: 'ammo', val: 5, st: 60, d: 'Packed with ball bearings and rivets.' },
   // Weapon parts
   barrel_long: { n: 'Long Barrel', t: 'mod', val: 120, mod: { dmg: 1.3, spread: 0.7 }, d: '+30% damage, tighter spread.' },
@@ -40,6 +42,10 @@ export const ITEMS = {
   rope: { n: 'Climbing Rope', t: 'rope', val: 70, st: 5, d: 'Gets you out of the Shaft at once, from anywhere, with everything you found. It is not coming back up with you.' },
   firebottle: { n: 'Fire Bottle', t: 'throw', val: 26, st: 10, d: 'Throw it. The floor burns for a while, and so does everybody standing on it. Works on plated things too.' },
   lure: { n: 'Wind-up Clock', t: 'throw', val: 22, st: 10, d: 'Throw it. It ticks and rings for nine seconds, and everything that wants to eat you goes to look.' },
+  gunpart: { n: 'Gun Parts', t: 'mat', val: 16, st: 60, d: 'Bolts, springs and barrels from people who no longer need them. The lathe at Kuznechnaya turns them into something better.' },
+  bandD: { n: 'White Armband', t: 'mat', val: 12, st: 40, d: "A Deserter's armband. The Column and the Finders pay for them." },
+  bandF: { n: 'Red Scarf', t: 'mat', val: 12, st: 40, d: "A Finder's scarf. The Column and the Deserters pay for them." },
+  tagK: { n: 'Column Tag', t: 'mat', val: 14, st: 40, d: 'A number, and on the back a pillar. The Deserters and the Finders pay for them. One of these gets you past the Column once.' },
   core: { n: 'Pre-war Part', t: 'mat', val: 30, st: 40, d: 'A bearing, a spring, a gear with a serial number. Nobody can make them any more. At a workbench they make a weapon or a coat better than it was, as many times as you like.' },
   // Food and medicine
   pale: { n: 'Pale Cap', t: 'food', val: 6, st: 50, heal: 6, en: 6, meal: 1, d: 'The bread of the tunnels. Better cooked.' },

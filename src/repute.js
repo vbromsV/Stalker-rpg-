@@ -4,6 +4,7 @@ import { ITEMS } from './data/items.js';
 import { PEOPLE, SHOPS } from './data/people.js';
 import { GREET, HEARD, LINE, STANDING, WANTED } from './data/places.js';
 import { G } from './game.js';
+import { safer } from './front.js';
 import { sfx } from './audio.js';
 
 const S = () => G.S, R = () => G.S.rep, RIVAL = { amber: 'rust', rust: 'amber' };
@@ -22,10 +23,10 @@ export function dawn(lines) { const r = R(); for (const l of [...r.later]) if (l
 
 // ---------- things that get about ----------
 export function killed(f) { // the men at the toll road
-  if (f.rust) { add('rust', -4); return; } if (f.kind === 'vod') { did('vod', { blue: 10 }); return; } if (f.kind !== 'bandit' || f.idx == null || G.map.id !== 'line4') return; const r = R(); if ((r.toll4 = (r.toll4 || 0) + 1) === 4) did('toll', { amber: 10, rust: -5 });
+  if (f.side) return;  if (f.rust) { add('rust', -4); return; } if (f.kind === 'vod') { did('vod', { blue: 10 }); return; } if (f.kind !== 'bandit' || f.idx == null || G.map.id !== 'line4') return; const r = R(); if ((r.toll4 = (r.toll4 || 0) + 1) === 4) did('toll', { amber: 10, rust: -5 });
 }
 export function van(k, how) { if (how === 'lost') return; const n = how === 'ok' ? 1 : 0.5, o = { salt: { amber: 5 }, fish: { blue: 7, amber: 2 }, iron: { rust: 7 }, zav: { amber: 2 }, green: { amber: 5 } }[k]; for (const f in o) add(f, o[f] * n); did('van_' + k); }
-export function risk(k) { const r = R(); let a = 0; if (['salt', 'fish', 'iron'].includes(k) && r.leak >= S().day) a += 0.15; const f = { salt: 'amber', fish: 'blue', iron: 'rust' }[k]; if (f && r[f] >= 40) a -= 0.08; if ((k === 'salt' || k === 'iron') && r.rust < -40) a += 0.08; return a; }
+export function risk(k) { const r = R(); let a = 0; if (['salt', 'fish', 'iron'].includes(k) && r.leak >= S().day) a += 0.15; const f = { salt: 'amber', fish: 'blue', iron: 'rust' }[k]; if (f && r[f] >= 40) a -= 0.08; if ((k === 'salt' || k === 'iron') && r.rust < -40) a += 0.08; if (k === 'iron' || k === 'salt') a -= safer(); return a; }
 export const friends = () => LINES3.filter(f => at(f, 40)); // they send somebody when raiders come
 
 // ---------- what they say ----------

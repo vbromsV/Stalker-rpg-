@@ -29,6 +29,5 @@ export const LODGERS = {
   line4: [['ghoul', 4, 3], ['scav', 2, 3], ['brood', 2, 5], ['echo', 2, 6]],
   ducts: [['shade', 3, 5], ['scav', 2, 3], ['ghoul', 2, 3]],
   bluerun: [['ghoul', 3, 3], ['echo', 4, 4], ['scav', 2, 3]],
-  rustrun: [['brood', 3, 4], ['ghoul', 3, 3], ['shade', 2, 6]],
 };
 export const LEFT = [['caps', 3, 9], ['rev', 1, 4], ['scrap', 1, 3], ['bandage', 1, 1], ['round', 1, 2], ['cloth', 1, 2]]; // what the Undertaker has no use for

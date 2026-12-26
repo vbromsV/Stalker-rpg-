@@ -2,7 +2,7 @@
 import { T, clamp, hash2, dist, lerp, nz, NOISE } from './util.js';
 import { S as SL, B, R, G as GR, C, E, X, A, INK } from './palette.js';
 import { ITEMS, CROPS } from './data/items.js';
-import { G, matAt, targetTile, held, mapState, ripe } from './game.js';
+import { G, propArt, matAt, targetTile, held, mapState, ripe } from './game.js';
 import { LOOKS } from './maps.js';
 import { M } from './art/bake.js';
 import { person } from './art/people.js';
@@ -11,6 +11,7 @@ import { CROPART } from './art/props.js';
 import { icons } from './art/icons.js';
 import { DOMO } from './art/props2.js';
 import { wants, NEED } from './home.js';
+import * as FR from './front.js';
 import { wants as roadWants } from './roads.js';
 import { wants as placeWants } from './places.js';
 import { wants as loreWants } from './lore.js';
@@ -65,7 +66,7 @@ export function draw() {
   for (const b of G.shots) { const c = b.gold ? '#fff0b0' : b.me ? '#efb85a' : '#d4513d', n = b.gold ? 14 : 8; gx.fillStyle = c; for (let i = 0; i < n; i++) { gx.globalAlpha = 1 - i / n; gx.fillRect(Math.round(b.x - Math.cos(b.a) * i - cx), Math.round(b.y - 9 - Math.sin(b.a) * i - cy), 1, 1); } gx.globalAlpha = 1; drawLight(b.x, b.y - 6, b.gold ? 34 : 18, c, 0.4); }
   SF.weather(sx, view, t); if (G.fish) line(t);
   if (!G.title) { target(); torch(t); } for (const f of G.flashes) drawLight(f.x, f.y, f.r, f.col, f.k * (f.t / f.m), f.pts);
-  dust(t); labels(t);
+  dust(t); FR.draw(); labels(t);
   const low = clamp(1 - s.hp / 35, 0, 1) * (0.35 + Math.sin(t * 4) * 0.12); present({ time: t, rad: G.title ? 0 : Math.min(9, G.radNow) * (s.maskOn ? 0.6 : 1), hurt: Math.max(G.hurt * 0.85, G.title ? 0 : low), dark: G.fade });
 }
 function propDraw(q, t) {
@@ -102,9 +103,11 @@ function guardDraw(n, t) { // somebody from home with a gun in their hands
 }
 function wantsYou(id) { const { q, flags: f } = G.S; return wants(id) || roadWants(id) || placeWants(id) || loreWants(id) || (id === 'zoya' && !q.soil) || (id === 'matvei' && (!f.armed || (q.air === 2 && !q.west) || (q.west === 1 && G.westReady()))) || (id === 'vesna' && (!q.quiet || (q.quiet === 1 && f.tape))) || (id === 'anya' && f.market && !f.anya); }
 function foeDraw(f, t) {
-  if (f.hidden && f.kind !== 'vod' && f.kind !== 'rus') return; if (f.hidden) { if (f.seen) { sx.fillStyle = C[4]; for (let i = 0; i < 3; i++) { const r = ((t * 18 + i * 9) % 27) + 4; for (let a = 0; a < 6.28; a += 0.35) if (Math.sin(a * 3 + i) > -0.2) sx.fillRect(Math.round(f.x + Math.cos(a) * r - view.cx), Math.round(f.y + Math.sin(a) * r * 0.45 - view.cy), 2, 1); } } return; }
+  if (f.hidden && f.kind !== 'vod' && f.kind !== 'rus') return; if (f.shield && f.dir === 1) put(propArt('shield11')[0], f.x - 5, f.y - 25); if (f.hidden) { if (f.seen) { sx.fillStyle = C[4]; for (let i = 0; i < 3; i++) { const r = ((t * 18 + i * 9) % 27) + 4; for (let a = 0; a < 6.28; a += 0.35) if (Math.sin(a * 3 + i) > -0.2) sx.fillRect(Math.round(f.x + Math.cos(a) * r - view.cx), Math.round(f.y + Math.sin(a) * r * 0.45 - view.cy), 2, 1); } } return; }
   let dy = 0; const a = foeArt(f); if (f.kind === 'bandit' && (f.st === 'hunt' || f.q)) weapon(f.gun, f.x, f.y, f.aim, f.dir === 1, 0); if (f.kind === 'moth') dy = 14 + Math.sin(t * 5 + f.hx) * 3; if (f.kind === 'kite') dy = f.z || 0;
   if (f.kind !== 'vod' && f.kind !== 'rus' && f.kind !== 'kite') shadow(f.x, f.y, f.r); put(f.hit > 0 ? whiteOf(a) : a, f.x - (a.width >> 1), f.y - a.height + 1 - dy); if (f.kind === 'bandit' && (f.st === 'hunt' || f.q) && f.dir !== 1) weapon(f.gun, f.x, f.y, f.aim, false, 0);
+  if (f.band && f.dir !== 1) { sx.fillStyle = f.band; sx.fillRect(Math.round(f.x - view.cx) + (f.dir === 3 ? -3 : -5), Math.round(f.y - view.cy) - 14, 3, 2); }
+  if (f.shield && f.dir !== 1) put(propArt('shield11')[0], f.x + (f.dir === 2 ? 1 : f.dir === 3 ? -14 : -7), f.y - 20);
   if (WL.mine(f)) eyes8(f);
   // eyes in the dark
   gx.fillStyle = f.kind === 'rat' ? '#7a1f18' : f.kind === 'moth' ? '#8a5a20' : '#8a8630'; const X0 = Math.round(f.x - view.cx), Y0 = Math.round(f.y - view.cy); if (f.kind === 'rat') gx.fillRect(X0 + (f.face > 0 ? 6 : -7), Y0 - 7, 1, 1); else if (f.kind === 'moth') { gx.fillRect(X0 - 1, Y0 - 13 - Math.round(dy), 1, 1); gx.fillRect(X0 + 1, Y0 - 13 - Math.round(dy), 1, 1); } else if (f.kind === 'vod') { const up = f.st === 'rise' ? 14 : 0; gx.fillRect(X0 - 12, Y0 - 35 + up, 4, 4); gx.fillRect(X0 + 9, Y0 - 35 + up, 4, 4); drawLight(f.x, f.y - 20, 60, X[0], 0.4); }

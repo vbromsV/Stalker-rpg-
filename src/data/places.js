@@ -60,13 +60,13 @@ export const LOCALS = {
   fish1: { n: 'Net mender', r: '', look: { coat: S, ci: 4, hat: 'kerchief', hatc: E, skirt: 1, skin: 1 } },
   fish2: { n: 'Old fisher', r: '', look: { coat: B, ci: 3, hat: 'hood', hatc: U.concat(U[3]), hi: 1, beard: S[6], skin: 2 } },
   // Kuznechnaya
-  bronya: { n: 'Colonel Bronya', r: 'Commands the Rust Line, this week', look: { coat: S, ci: 2, hair: S[6], hat: 'cap', hatc: E, armor: 1, scarf: E[2], skin: 2 } },
+  bronya: { n: 'Colonel Bronya', r: 'Commands Kuznechnaya, this week', look: { coat: S, ci: 2, hair: S[6], hat: 'cap', hatc: E, armor: 1, scarf: E[2], skin: 2 } },
   ignat: { n: 'Ignat', r: 'Gunsmith. Talks to them, not to you', look: { coat: B, ci: 2, hair: S[5], beard: S[5], glasses: 1, apron: 1, skin: 2 } },
   zhanna: { n: 'Zhanna', r: 'Counts what goes out', look: { coat: G, ci: 2, hair: R[3], hat: 'bun', armor: 1, skin: 3 } },
   kolun: { n: 'Sergeant Kolun', r: 'Has nailed the roadblock together himself', look: { coat: S, ci: 2, hat: 'helmet', armor: 1, beard: R[2], scarf: E[2], skin: 1 } },
   rust1: { n: 'Hammer hand', r: '', look: { coat: B, ci: 1, hat: 'cap', hatc: B, apron: 1, beard: B[1], skin: 1 } },
   rust2: { n: 'Stoker', r: '', look: { coat: R, ci: 1, hat: 'balaclava', hatc: S, skin: 0 } },
-  rust3: { n: 'Rust Line guard', r: 'Looks past you', look: { coat: S, ci: 2, hat: 'helmet', armor: 1, scarf: E[2] } },
+  rust3: { n: 'Town guard', r: 'Looks past you', look: { coat: S, ci: 2, hat: 'helmet', armor: 1, scarf: E[2] } },
   lyova: { n: 'Lyova', r: 'Eight. Counts cartridges', look: { coat: S, ci: 3, hat: 'cap', hatc: E, small: 1, skin: 3 } },
 };
 

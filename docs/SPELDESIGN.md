@@ -135,6 +135,14 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - Slussen lagas en gång, sedan bestämmer du nivån själv. Två genvägar grävs fram: källaren–slussen och slussen–Rybachya.
 - Rybachya är byggt på pålar: tätt runt ståndet, lugnare mot kanterna.
 
+**Rostlinjen (km 14, Kuznechnaya)** har samma grund, men här är det människorna som är faran:
+- Fem spärrar längs samma tunnel: Tullen, Hallen, Ingenmansland, Depån och Järnporten. Tre grupper slåss om dem: Desertörerna, Upphittarna och Kolonnen. Fronten rör sig högst ett steg per natt, även när spelaren är borta. Ju mer någon håller, desto svagare står de, så ingen vinner för gott.
+- Vid varje spärr: betala (tull, böter eller mat), vara vän, smyga utan att synas, gå Kabelgången förbi allihop, eller skjuta. Går man förbi osedd händer inget. Blir man sedd skjuter hela gruppen resten av dagen.
+- Strålkastaren avslöjar, men går att skjuta sönder. Kulsprutan ser bara åt väster. Skölden stoppar skott framifrån. Taggtråden river, bromsar och skramlar. Sandsäckar stoppar kulor.
+- Egna poster: töm en spärr och res flaggan vid skrivbordet. Bygg plåt, taggtråd, torn och kulspruta, sätt dit någon hemifrån eller lejda vakter, ta tullen, vila där. De vill ha tillbaka den och varnar en dag i förväg. Är man inte där avgör postens styrka.
+- Ledarna (Stepan, Shilo, kapten Orlov) köper troféer och ger uppdrag. Inna i Kuznechnaya flyttar nålarna, ordnar fred och hittar vakter. Svarven bygger och förbättrar vapen av vapendelar.
+- Regler i `src/front.js`, siffror och repliker i `src/data/front.js`, kartan i `src/maps6.js`, bilder i `src/art/props11.js`.
+
 **Folk på stationerna** (src/data/crowd.js): bakgrundsfolk i Rybachya, Rynochnaya och Kuznechnaya. Några går rundor, alla har repliker, några saknas vissa dagar, de flesta sover efter tio.
 
 **Schaktets svårighet.** En enkel testrobot med startutrustning föll oftast på djup 2 till 5. Med bra utrustning och start på djup 6 föll den på 6 till 9. En människa spelar smartare, så siffrorna är bara en början.
