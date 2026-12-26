@@ -11,7 +11,7 @@ import { listens } from './repute.js';
 import * as LO from './lore.js';
 
 PLC.also(HM.extend); LO.also(HM.extend); // who asks for what, and who has heard about you
-listens('amber', ['gleb', 'faina', 'seed', 'osip', 'crowd1', 'guard', 'marfa', 'arkady', 'lukerya']); listens('blue', ['lavr', 'nonna', 'vadim', 'glasha', 'fish1', 'fish2']); listens('rust', ['bronya', 'zhanna', 'rust1', 'rust2', 'rust3', 'kolun']);
+listens('amber', ['gleb', 'faina', 'seed', 'osip', 'crowd1', 'guard', 'marfa', 'arkady', 'lukerya']); listens('blue', ['b_wash', 'b_boat', 'b_gut', 'lavr', 'nonna', 'vadim', 'glasha', 'fish1', 'fish2']); listens('rust', ['bronya', 'zhanna', 'rust1', 'rust2', 'rust3', 'kolun']);
 const cv = document.getElementById('game');
 initRender(cv); G.p = { x: 0, y: 0, dir: 0, aim: 1.57, fr: 0, cd: 0, inv: 0, hit: 0, kick: 0, reload: 0, kx: 0, ky: 0 };
 initInput(cv, startAudio); G.ui = UI; UI.init();

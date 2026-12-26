@@ -129,6 +129,14 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - *Grön av fukt, inte av skog.* Alger på vattnet, gröna rinnmärken på väggarna, mossa i sprickor och enstaka rankor, vass och ogräs vid läckor. Mellan dem är det betong, kakel, rost och jord. Tänder du perrongen börjar det gro under lamporna.
 - Regler i `src/metro.js`, kartan i `src/maps4.js`, texter, kostnader och gäster i `src/data/metro.js`, bilder i `src/art/props9.js`.
 
+**Blå linjen (km 11, Rybachya)** använder samma grund, men här är det vattnet som styr:
+- Två dagar högt vatten, två dagar lågt. Högt: båtar till Båtgalleriet, allt annat går på bryggor. Lågt: källaren, golvet på Kolodeznaya och fynd i slammet.
+- Dressinspåret ligger på en träbrygga och är alltid framkomligt. Mätstickorna berättar när vattnet vänder.
+- Slussen lagas en gång, sedan bestämmer du nivån själv. Två genvägar grävs fram: källaren–slussen och slussen–Rybachya.
+- Rybachya är byggt på pålar: tätt runt ståndet, lugnare mot kanterna.
+
+**Folk på stationerna** (src/data/crowd.js): bakgrundsfolk i Rybachya, Rynochnaya och Kuznechnaya. Några går rundor, alla har repliker, några saknas vissa dagar, de flesta sover efter tio.
+
 **Schaktets svårighet.** En enkel testrobot med startutrustning föll oftast på djup 2 till 5. Med bra utrustning och start på djup 6 föll den på 6 till 9. En människa spelar smartare, så siffrorna är bara en början.
 
 **Blod.** Ska vara mycket och synas. Det flyger åt slagets håll, stannar på golv och väggar, rinner, blir pölar under döda och följer med stövlarna. Kroppar ligger kvar. Ute städas det efter tre dagar, hemma efter en. Allt ligger i `src/gore.js`.

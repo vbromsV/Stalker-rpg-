@@ -5,6 +5,7 @@ import { S, B, R, G, C, E, K, A, U, INK, rgb } from '../palette.js';
 import { canvas, text, textW, pack, ramp, sh, mul } from './kit.js';
 import { house, street, brush, wear } from './town.js';
 
+import { decks } from './decks.js';
 export const M = { NONE: 0, CONC: 1, MARB: 2, DIRT: 3, GRAV: 4, WATER: 5, WOOD: 6, GRATE: 7, MOSS: 8, TILE: 9, SLUDGE: 10, ASPH: 11, PAVE: 12, GRASS: 13, DEBRIS: 14 };
 export const W = { NONE: 0, ROCK: 1, LINING: 2, CREAM: 3, BRICK: 4, METAL: 5, RED: 6, TEAL: 7, RUIN: 8 };
 const HARD_MAT = new Set([M.MARB, M.WOOD, M.GRATE, M.TILE]), FREE = q => q > M.SLUDGE;
@@ -115,6 +116,7 @@ function face(st, x, v) { // v = height above the floor in pixels
   return rInk;
 }
 
+const chipped = (map, x, y) => { const bite = (nz(NOISE.fine, x * 0.7, y * 0.7) - 0.42) * 13; if (bite < 1) return false; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (map.mat[((y + b * bite) >> 4) * map.w + ((x + a * bite) >> 4)] === M.WATER) return true; return false; }; // a platform edge that has lost pieces
 export function bake(map) {
   const w = map.w * T, h = map.h * T, [cv, x] = canvas(w, h), im = x.createImageData(w, h), out = new Uint32Array(im.data.buffer);
   const solid = new Uint8Array(w * h), mats = new Uint8Array(w * h), sty = new Uint8Array(w * h);
@@ -131,9 +133,9 @@ export function bake(map) {
     else if (wb === W.ROCK) { if (ww === 0) m = at(map.mat, wx, wy) || M.CONC; else wl = W.ROCK; }
     else {
       const mw = ww === 0 ? at(map.mat, wx, wy) : 0, wet = q => q === M.WATER || q === M.SLUDGE;
-      if (HARD_MAT.has(mb) || (city && (mb === M.ASPH || mb === M.PAVE) && (mw === M.ASPH || mw === M.PAVE))) m = wet(mw) ? mw : mb; // floods lap over laid floors
+      if (HARD_MAT.has(mb) || (city && (mb === M.ASPH || mb === M.PAVE) && (mw === M.ASPH || mw === M.PAVE))) m = map.sea ? (mb === M.MARB && chipped(map, xx, y) ? M.WATER : mb) : wet(mw) ? mw : mb; // floods lap over laid floors
       else if (ww === W.ROCK) wl = W.ROCK;
-      else if (mw > 0 && (!HARD_MAT.has(mw) || wet(mb))) m = mw;
+      else if (mw > 0 && (!HARD_MAT.has(mw) || (wet(mb) && !map.sea))) m = mw;
     }
     if (xx < 2 || y < 2 || xx > w - 3 || y > h - 3) wl = wl || (map.open && map.open(bx, by) ? 0 : W.ROCK);
     if (scars && !wl && FREE(m)) { const q = scars[i]; if (q) m = q === 2 ? M.WATER : q === 1 ? M.DIRT : q === 3 ? M.DEBRIS : m; }
@@ -184,6 +186,7 @@ export function bake(map) {
   }
   x.putImageData(im, 0, 0);
   if (city) for (const r of map.lines || []) r(x, mats, solid, w);
+  if (map.sea) decks(x, map, { w, h, mats, solid }, M);
   for (const r of map.rails || []) rails(x, r, solid, w);
   if (map.track) points(x, map.track, solid, w);
   for (const d of map.decals || []) d(x, map, { w, h, solid, mats });

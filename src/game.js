@@ -24,6 +24,7 @@ import { FOES7 } from './data/surface.js';
 import * as GORE from './gore.js';
 import * as WL from './wild.js';
 import * as MT from './metro.js';
+import * as CW from './crowd.js';
 import { FOES8 } from './data/wild.js';
 import { FOES6, MARKS } from './data/deep.js';
 
@@ -75,9 +76,9 @@ export function enter(id, at) {
   def.foes.forEach((f, i) => { const d = ms.dead[i]; if (d && (f.kind === 'vod' || s.day - d < 3)) return; delete ms.dead[i]; spawnFoe(f.kind, f.x, f.y, { idx: i, sleep: f.sleep, mark: f.mark, key: f.key, pack: f.pack, lead: f.lead, host: f.host }); });
   if (at) { const sp = (at === 'camp' && s.metro[id]?.stand) || def.spawn[at] || Object.values(def.spawn)[0]; s.x = sp[0] * T; s.y = sp[1] * T; }
   Object.assign(G.p, { x: s.x, y: s.y, kx: 0, ky: 0, brake: 0 });
-  const n = def.w * def.h; G.fog = new Uint8Array(n); if (def.safe) G.fog.fill(1); else for (let i = 0; i < ms.fog.length; i++) { const v = parseInt(ms.fog[i], 16); for (let b = 0; b < 4; b++) if (v & (1 << b)) G.fog[i * 4 + b] = 1; }
+  const n = def.w * def.h; G.fog = new Uint8Array(n); if (def.safe) G.fog.fill(1); else if (ms.fog.length === Math.ceil(n / 4)) for (let i = 0; i < ms.fog.length; i++) { const v = parseInt(ms.fog[i], 16); for (let b = 0; b < 4; b++) if (v & (1 << b)) G.fog[i * 4 + b] = 1; }
   if (!s.flags[id]) { s.flags[id] = 1; s.known[id] = 1; if (id !== 'home') G.xp(25); }
-  if (id === 'home') HM.populate(); CAR.arrive(id, at); RD.arrive(id); PLC.arrive(id); LO.arrive(id); DP.arrive(id); SF.arrive(id); WL.arrive(id); MT.arrive(id); if (!G.p.ride) unstick(G.p); setScene(def.tone); G.ui.place(def.name, def.sub); flow.t = 0;
+  if (id === 'home') HM.populate(); CAR.arrive(id, at); RD.arrive(id); PLC.arrive(id); LO.arrive(id); DP.arrive(id); SF.arrive(id); WL.arrive(id); MT.arrive(id); CW.arrive(id); if (!G.p.ride) { unstick(G.p); if (!free(G.p.x, G.p.y, 3)) { const sp = Object.values(def.spawn)[0]; G.p.x = sp[0] * T; G.p.y = sp[1] * T; } } setScene(def.tone); G.ui.place(def.name, def.sub); flow.t = 0;
 }
 export function saveFog() { if (!G.map || G.map.safe) return; let o = ''; for (let i = 0; i < G.fog.length; i += 4) o += (G.fog[i] | (G.fog[i + 1] << 1) | (G.fog[i + 2] << 2) | (G.fog[i + 3] << 3)).toString(16); mapState(G.map.id).fog = o; }
 export function persist() { if (G.title || G.dead || G.onFade || !S()) return; S().x = G.p.x; S().y = G.p.y; saveFog(); ST.save(S()); }
@@ -316,7 +317,7 @@ function homeBoard() { const s = S(), h = s.h, o = ['WATER IS COUNTED. SO ARE YO
 export function update(dt) {
   G.time += dt; if (G.fade !== G.fadeTo) { const d = dt * 2.6; G.fade = Math.abs(G.fadeTo - G.fade) < d ? G.fadeTo : G.fade + Math.sign(G.fadeTo - G.fade) * d; if (G.fade === 1 && G.onFade) { const f = G.onFade; G.onFade = null; f(); } }
   if (!G.map) return; G.shake = Math.max(0, G.shake - dt * 14); G.hurt = Math.max(0, G.hurt - dt * 2.2); effects(dt); if (G.title) { npcs(dt); return; } if (G.paused || G.dead) return;
-  const s = S(), p = G.p; clock(dt); player(dt); npcs(dt); updateFlow(dt); for (const f of [...G.foes]) foe(f, dt); if (G.map.id === 'home') HM.tick(dt); RD.tick(dt); PLC.tick(dt); LO.tick(dt); DP.tick(dt); SF.tick(dt); MT.tick(dt); radiation(dt); reveal(dt);
+  const s = S(), p = G.p; clock(dt); player(dt); npcs(dt); updateFlow(dt); for (const f of [...G.foes]) foe(f, dt); if (G.map.id === 'home') HM.tick(dt); RD.tick(dt); PLC.tick(dt); LO.tick(dt); DP.tick(dt); SF.tick(dt); MT.tick(dt); CW.tick(dt); radiation(dt); reveal(dt);
   for (const k in s.buffs) { s.buffs[k] -= dt; if (s.buffs[k] <= 0) delete s.buffs[k]; } if (s.buffs.warm) s.en = Math.min(100, s.en + dt * 0.35); const cap = ST.hpCap(s); if (s.hp > cap) s.hp = cap; else if (G.map.safe && !G.raid && s.rad < 60) s.hp = Math.min(cap, s.hp + dt * 0.4);
   for (const d of [...G.drops]) { d.t += dt; d.vz -= 180 * dt; d.z += d.vz * dt; if (d.z < 0) { d.z = 0; d.vz = 0; } const r = dist(d.x, d.y, p.x, p.y); if (d.t > 0.45 && r < 34) { const a = Math.atan2(p.y - d.y, p.x - d.x), v = 150 * dt; d.x += Math.cos(a) * v; d.y += Math.sin(a) * v; if (r < 8) { if (d.id === 'caps') { s.caps += d.n; G.toast(d.n + ' caps', 'cap'); sfx.coin(); } else if (d.id === 'round') { s.rounds += d.n; G.toast(d.n + ' clean rounds', 'round'); sfx.coin(); } else { const left = ST.add(s, d.id, d.n, d.inst); if (left === d.n) { d.t = -2; if (!d.told) { d.told = 1; G.toast('Your pockets are full'); } continue; } G.toast(`${d.n - left > 1 ? d.n - left + ' ' : ''}${ITEMS[d.id].n}`, d.id); sfx.pick(); if (left) { d.n = left; continue; } } G.drops.splice(G.drops.indexOf(d), 1); } } }
   const ex = p.ride ? p.x - 9 + Math.sign(s.car.v || 0) * 31 : p.x;

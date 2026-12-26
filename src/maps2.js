@@ -4,51 +4,6 @@ import { M, W, sign, poster, mosaic, stain, scrawl, cable } from './art/bake.js'
 import { S, B, R, G, U, E, C, X } from './palette.js';
 import { Map0 } from './maps.js';
 
-export function bluerun() { // half under water
-  const w = 126, m = new Map0('bluerun', w, 40, 606), y = 18.4;
-  Object.assign(m, { name: 'Blue Line, km 11', sub: 'Between Rynochnaya and Rybachya', amb: [0.178, 0.208, 0.255], tone: 'tunnel', spawn: { west: [3.5, 21], east: [w - 3.5, 21] } });
-  m.floor(0, 15, w, 11, M.GRAV); m.style(0, 0, w, 40, W.ROCK).style(0, 10, w, 5, W.TEAL).style(0, 26, w, 4, W.TEAL); m.open = (a, b) => b >= 15 && b < 26;
-  m.paint(0, 21, w, 5, M.WATER); for (const x of [4, 24, 48, 70, 96, 119]) m.blob(x, 23, 4.5, 3.4, M.GRAV, 1); for (const [x, r] of [[14, 6], [37, 7], [60, 6], [84, 8], [108, 7]]) m.blob(x, 18, r, 1.7, M.WATER, 1);
-  // the drowned siding to the south
-  m.blob(37, 30, 8, 4.4, M.WATER).blob(43, 33, 5, 3, M.MOSS).blob(32, 32, 4, 3, M.WATER).blob(84, 29.4, 7, 3.6, M.WATER).blob(90, 32, 4, 3, M.CONC);
-  // Sadovaya, which does not open
-  m.floor(48, 11, 16, 5, M.MARB); m.style(46, 6, 20, 5, W.CREAM);
-  m.rails.push({ y: y * T, x0: 0, x1: w * T, worn: 0.12 }, { y: 23.6 * T, x0: 0, x1: w * T, worn: 0.5, gap: x => (x > 420 && x < 700) || (x > 1200 && x < 1500) }); m.track = [[0, y * T], [w * T, y * T]]; m.carAt = { west: 3.2, east: w - 3.2 };
-  for (const x of [9, 22, 35, 73, 88, 101, 114, 122]) m.put('lantern', x, 16.2); for (const x of [50, 61]) m.put('redlamp', x, 12.4);
-  m.put('slot', 56, 11.9, { id: 'sadova' }).put('bench', 52, 13.6).put('collapse', 47.4, 13.4).put('collapse', 64.6, 13.4).put('suitcase', 60, 13, { id: 'sc1', loot: 'suitcase' });
-  m.put('boat', 36.6, 31.4).put('corpse', 43.6, 32.4, { id: 'c1', loot: 'corpse' }).put('locker', 90.6, 30.6, { id: 'l1', loot: 'locker', always: 'grip' }).put('crate', 92.6, 32.4, { id: 'cr1', loot: 'crate' }).put('net', 17.6, 16.3).put('boat', 66, 25);
-  m.put('spot', 26.6, 24.4, { id: 'f1', cast: [34, -4] }).put('bench', 23.4, 24.8).put('fire', 21, 24.4).put('spot', 97.8, 24.2, { id: 'f2', cast: [-34, -2] });
-  m.put('glows', 45, 34, { id: 'g1' }).put('glows', 41, 34.6, { id: 'g2' }).put('puffs', 71.4, 25, { id: 'p1' }).put('puffs', 69, 24.4, { id: 'p2' }).put('worms', 93, 33.4, { id: 'w1' }).put('scrap', 46.6, 24.8, { id: 's1' }).put('scrap', 80, 16.6, { id: 's2' }).put('scrap', 106, 16.6, { id: 's3' }).put('radbarrel', 81, 30.4).put('radbarrel', 87, 28);
-  m.foe('rat', 44, 23).foe('rat', 46.4, 24).foe('rat', 72, 23.6).foe('rat', 69.4, 23).foe('moth', 41, 31).foe('moth', 58, 13.4).foe('blind', 40, 32.4, { sleep: 1 }).foe('blind', 91, 31.6, { sleep: 1 }).foe('blind', 82, 23.4).foe('rat', 109, 23);
-  m.rad(84, 29.6, 6, 3.4); m.npc('timokha', 25.2, 24.4, { dir: 2 });
-  m.exit(0, 15, 1.2, 11, 'market', 'east', 'Rynochnaya').exit(w - 1.2, 15, 1.2, 11, 'rybachya', 'west', 'Rybachya');
-  m.dec(sign(52, 11 * T, 'SADOVAYA', S[1]), scrawl(49 * T, 11 * T, 'SLEEPING', S[5]), scrawl(28 * T, 15 * T, 'MIND THE STEP'), scrawl(76 * T, 15 * T, 'THERE IS NO STEP'), sign(112, 15 * T, 'RYBACHYA', U[0]), poster(62.6 * T, 11 * T, 1), poster(18 * T, 15 * T, 2), stain(82 * T, 22 * T, 14, E[0], 0.5), stain(56 * T, 14 * T, 18, C[1], 0.4, 3), cable(5 * T, 15.2 * T, 21 * T, 15.3 * T), cable(90 * T, 15.2 * T, 104 * T, 15.3 * T));
-  return m;
-}
-
-export function rybachya() { // a platform by black water
-  const m = new Map0('rybachya', 68, 46, 707);
-  Object.assign(m, { name: 'Rybachya', sub: 'Blue Line. The fishing station.', safe: 1, amb: [0.172, 0.196, 0.25], tone: 'quay', spawn: { west: [4, 17.6] } });
-  m.floor(0, 13, 62, 5, M.GRAV).floor(5, 18, 57, 7, M.MARB).floor(4, 25, 59, 15, M.WATER); m.style(0, 8, 68, 5, W.TEAL).style(2, 40, 64, 4, W.TEAL).style(0, 18, 5, 4, W.LINING); m.open = (a, b) => a < 2 && b >= 13 && b < 18;
-  // jetties, and the smokehouse on its own piles
-  m.floor(13, 25, 3, 9, M.WOOD).floor(26, 25, 3, 11, M.WOOD).floor(20, 33, 9, 3, M.WOOD).floor(40, 25, 3, 4, M.WOOD).floor(38, 28, 17, 7, M.WOOD);
-  m.blob(8, 26, 4, 2, M.DIRT).blob(59, 25.6, 3.4, 2.2, M.MOSS); m.deep = [[4, 27, 59, 13]];
-  // where they sleep, tied together
-  m.floor(22, 3, 16, 7, M.WOOD).floor(28, 9, 4, 5, M.CONC); m.style(20, 0, 20, 3, W.TEAL).style(20, 9, 8, 4, W.TEAL).style(32, 9, 8, 4, W.TEAL);
-  m.rails.push({ y: 15.4 * T, x0: 0, x1: 58 * T, worn: 0.1 }); m.track = [[0, 15.4 * T], [55 * T, 15.4 * T]]; m.carAt = { west: 3.2 };
-  m.put('collapse', 60, 17.4).put('collapse', 60.6, 15.6).put('turnstile', 7, 20.2).put('sboard', 32.6, 19.4);
-  for (const x of [10, 19, 37, 46, 55]) m.put('column', x, 20.4).put('columnB', x + 3.4, 24.6);
-  for (const x of [15.4, 23.4, 42.4, 50.6]) m.put('bulb', x, 22.4); m.put('lantern', 12.6, 33.4).put('lantern', 29.6, 35.4).put('lantern', 20.6, 35.6).put('lantern', 37.4, 34.6).put('lantern', 55, 29.6).put('lantern', 6.6, 24.8).put('lantern', 60, 25.6);
-  m.put('smoker', 51, 32.2).put('fishrack', 43, 31).put('fishrack', 42.4, 34.4).put('crate', 47, 30.4, { deco: 1 }).put('barrel', 53.8, 33.6).put('barrel', 54, 31.4).put('stove', 47.8, 34.2);
-  m.put('bell', 34.6, 24.6, { id: 'bigbell' }).put('net', 23.8, 19.4).put('net', 50.4, 19.4).put('boat', 18.6, 30.6).put('boat', 33.6, 29.4).put('boat', 58, 32).put('bales', 58, 19.6).put('bench', 28, 20.2).put('fire', 30, 23.2).put('bench', 27, 23.4).put('table', 14, 20.2);
-  m.put('spot', 13.6, 33.2, { id: 'f1', cast: [-28, 6] }).put('spot', 21, 34.6, { id: 'f2', cast: [-30, 8] }).put('spot', 27.4, 35.4, { id: 'f3', cast: [6, 30] }).put('spot', 39, 34.2, { id: 'f4', cast: [-28, 10] });
-  for (const x of [24, 27.2, 33, 36]) m.put('bunk', x, 5.4); m.put('rope', 30, 8.2).put('tube', 30, 5.6).put('fern', 37, 9.4, { deco: 1 });
-  m.npc('lavr', 31.2, 21.4, { dir: 0 }).npc('nonna', 48.4, 32, { dir: 0 }).npc('glasha', 36.6, 23.4).npc('vadim', 17.4, 23.6, { dir: 0 }).npc('fish1', 24.8, 20.6, { dir: 0 }).npc('fish2', 28.2, 34.2, { dir: 0 });
-  m.exit(0, 13, 1.2, 5, 'bluerun', 'east', 'the tunnel');
-  m.dec(sign(17, 13 * T, 'RYBACHYA', U[0]), sign(43, 13 * T, 'RYBACHYA', U[0]), mosaic(33 * T, 13 * T, 40), poster(12 * T, 13 * T, 1), poster(52 * T, 13 * T, 0), scrawl(24 * T, 3 * T, 'COUNT THE LOOPS', S[6]), stain(30 * T, 22 * T, 22, C[1], 0.4), stain(48 * T, 23 * T, 18, C[1], 0.4, 2), stain(47 * T, 32 * T, 14, B[0], 0.4, 3), cable(8 * T, 13.2 * T, 16 * T, 13.4 * T));
-  return m;
-}
-
 export function rustrun() { // scrap, smoke, and a man with a hammer
   const w = 132, m = new Map0('rustrun', w, 42, 808), y = 18.4;
   Object.assign(m, { name: 'Rust Line, km 14', sub: 'Between Rynochnaya and Kuznechnaya', amb: [0.202, 0.19, 0.238], tone: 'tunnel', spawn: { west: [3.5, 21], east: [w - 3.5, 21] } });
