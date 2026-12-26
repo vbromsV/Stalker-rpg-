@@ -27,7 +27,7 @@ import { FOES8 } from './data/wild.js';
 import { FOES6, MARKS } from './data/deep.js';
 
 export const G = {
-  S: null, map: null, world: null, props: [], npcs: [], foes: [], drops: [], shots: [], parts: [], floats: [], flashes: [], globs: [], p: null, time: 0, paused: true, title: true, shake: 0, hurt: 0, fade: 1, fadeTo: 0, onFade: null, radNow: 0, train: null, near: null, target: null, ui: null, pick, car: null, carts: [], walk: [], trek: null, fish: null,
+  S: null, map: null, world: null, props: [], npcs: [], foes: [], drops: [], shots: [], parts: [], floats: [], flashes: [], globs: [], p: null, time: 0, paused: true, title: true, shake: 0, hurt: 0, fade: 1, fadeTo: 0, onFade: null, radNow: 0, near: null, target: null, ui: null, pick, car: null, carts: [], walk: [], trek: null, fish: null,
 };
 const S = () => G.S, sprCache = {};
 export const propArt = k => (sprCache[k] ||= PROPS[k].f());
@@ -66,7 +66,7 @@ export function enter(id, at) {
   const world = (baked[key] ||= bake(def)); G.map = def; G.world = world; s.map = id;
   world.occ = new Uint8Array(world.w * world.h); for (let i = 0; i < world.occ.length; i++) world.occ[i] = world.solid[i] === 1 ? 1 : 0; world.block = new Uint8Array(world.w * world.h);
   for (const [X, Y, W, H] of def.deep || []) for (let y = Y * T; y < (Y + H) * T; y++) for (let x = X * T; x < (X + W) * T; x++) if (world.mats[y * world.w + x] === M.WATER) world.block[y * world.w + x] = 1; // too deep to walk in
-  G.props = []; G.npcs = []; G.foes = []; G.drops = []; G.shots = []; G.parts = []; G.floats = []; G.flashes = []; G.globs = []; GORE.fresh(); G.train = null; G.raid = null; G.trainWait = range(100, 190);
+  G.props = []; G.npcs = []; G.foes = []; G.drops = []; G.shots = []; G.parts = []; G.floats = []; G.flashes = []; G.globs = []; GORE.fresh(); G.raid = null;
   const back = { scrap: 4, puffs: 3, glows: 4, worms: 5 };
   def.props.forEach((d, i) => { const pid = d.id || d.p + i, gone = ms.gone[pid]; if (PLC.hide({ ...d, id: pid }, ms) || LO.hide({ ...d, id: pid }, id)) return; if (ms.gone[pid] && !(back[d.p] && s.day - gone >= LO.back(id, back[d.p]))) return; if (gone) delete ms.gone[pid]; if ((d.p === 'gate' && s.flags[d.flag || 'gate']) || (d.p === 'plate' && !HM.plateOut())) return; if (d.p === 'purifier' && d.fixed) d.run = 1; addProp({ ...d, id: pid }); });
   for (const d of ms.placed) addProp({ ...d, placed: 1 });
@@ -265,7 +265,7 @@ export function sleep(hurtNight) {
     s.rad = Math.max(0, s.rad - 8); s.hp = hurtNight ? ST.hpCap(s) * 0.5 : ST.hpCap(s); s.bought = {};
     if (s.flags.westSoon && !s.flags.west) { s.flags.west = 1; s.flags.westSoon = 0; G.finish('west'); lines.push('At four there was a bang. The West Gallery is open.'); }
     if (s.day === 3) { const g = pick([['medal', 1], ['tushonka', 1], ['filter', 1], ['matryoshka', 1], ['s_worm', 3], ['clock', 1]]); s.flags.gift = g; lines.push('Something was left on the step of your wagon. A slice of bread is missing.'); }
-    if (s.flags.sawtrain && s.day % 3 === 0) lines.push('At 03:00 the loudspeakers chimed. There is no power to the loudspeakers.');
+    if (s.flags.market && s.day % 3 === 0) lines.push('At 03:00 the loudspeakers chimed. There is no power to the loudspeakers.');
     if (hurtNight && s.flags.sick) { s.hp = ST.hpCap(s) * 0.85; s.en = 80; lines.push('You woke in the Sick Bay, washed and bandaged.'); } RD.dawn(lines); REP.dawn(lines); LO.dawn(lines); HM.dawn(lines, hurtNight); CAR.dawn(lines);
     s.map = 'home'; enter('home', 'bed'); if (s.flags.gift) { drop(s.flags.gift[0], s.flags.gift[1], 20.6 * T, 19.6 * T); s.flags.gift = 0; } ST.save({ ...s, x: G.p.x, y: G.p.y });
     G.ui.summary(`Day ${s.day}`, lines, () => { G.fadeTo = 0; G.paused = false; });
@@ -315,7 +315,7 @@ function homeBoard() { const s = S(), h = s.h, o = ['WATER IS COUNTED. SO ARE YO
 export function update(dt) {
   G.time += dt; if (G.fade !== G.fadeTo) { const d = dt * 2.6; G.fade = Math.abs(G.fadeTo - G.fade) < d ? G.fadeTo : G.fade + Math.sign(G.fadeTo - G.fade) * d; if (G.fade === 1 && G.onFade) { const f = G.onFade; G.onFade = null; f(); } }
   if (!G.map) return; G.shake = Math.max(0, G.shake - dt * 14); G.hurt = Math.max(0, G.hurt - dt * 2.2); effects(dt); if (G.title) { npcs(dt); return; } if (G.paused || G.dead) return;
-  const s = S(), p = G.p; clock(dt); player(dt); npcs(dt); updateFlow(dt); for (const f of [...G.foes]) foe(f, dt); if (G.map.train) night(dt); if (G.map.id === 'home') HM.tick(dt); RD.tick(dt); PLC.tick(dt); LO.tick(dt); DP.tick(dt); SF.tick(dt); radiation(dt); reveal(dt);
+  const s = S(), p = G.p; clock(dt); player(dt); npcs(dt); updateFlow(dt); for (const f of [...G.foes]) foe(f, dt); if (G.map.id === 'home') HM.tick(dt); RD.tick(dt); PLC.tick(dt); LO.tick(dt); DP.tick(dt); SF.tick(dt); radiation(dt); reveal(dt);
   for (const k in s.buffs) { s.buffs[k] -= dt; if (s.buffs[k] <= 0) delete s.buffs[k]; } if (s.buffs.warm) s.en = Math.min(100, s.en + dt * 0.35); const cap = ST.hpCap(s); if (s.hp > cap) s.hp = cap; else if (G.map.safe && !G.raid && s.rad < 60) s.hp = Math.min(cap, s.hp + dt * 0.4);
   for (const d of [...G.drops]) { d.t += dt; d.vz -= 180 * dt; d.z += d.vz * dt; if (d.z < 0) { d.z = 0; d.vz = 0; } const r = dist(d.x, d.y, p.x, p.y); if (d.t > 0.45 && r < 34) { const a = Math.atan2(p.y - d.y, p.x - d.x), v = 150 * dt; d.x += Math.cos(a) * v; d.y += Math.sin(a) * v; if (r < 8) { if (d.id === 'caps') { s.caps += d.n; G.toast(d.n + ' caps', 'cap'); sfx.coin(); } else if (d.id === 'round') { s.rounds += d.n; G.toast(d.n + ' clean rounds', 'round'); sfx.coin(); } else { const left = ST.add(s, d.id, d.n, d.inst); if (left === d.n) { d.t = -2; if (!d.told) { d.told = 1; G.toast('Your pockets are full'); } continue; } G.toast(`${d.n - left > 1 ? d.n - left + ' ' : ''}${ITEMS[d.id].n}`, d.id); sfx.pick(); if (left) { d.n = left; continue; } } G.drops.splice(G.drops.indexOf(d), 1); } } }
   const ex = p.ride ? p.x - 9 + Math.sign(s.car.v || 0) * 31 : p.x;
@@ -390,12 +390,6 @@ function vod(f, dt, d) {
   else if (f.st === 'rise') { if (f.t <= 0) { f.st = 'up'; f.t = 3.1; f.cd = 0.25; f.n = 0; sfx.vod(); if (d < 44) bite(f, 46, 220); } }
   else if (f.st === 'up') { f.face = p.x > f.x ? 1 : -1; f.atk = Math.max(0, (f.atk || 0) - dt); if (f.cd <= 0) { f.cd = f.hp < f.max / 2 ? 0.75 : 1.05; f.atk = 0.35; if (d < 46) bite(f, 50, 220); else { const n = f.hp < f.max / 2 ? 5 : 3, a = Math.atan2(p.y - f.y, p.x - f.x); for (let i = 0; i < n; i++) { const b = a + (i - (n - 1) / 2) * 0.24, tt = clamp(d / 125, 0.5, 1.5); G.globs.push({ x: f.x, y: f.y, z: 26, vx: Math.cos(b) * 125, vy: Math.sin(b) * 125, vz: 90 * tt - 26 / tt, t: tt }); } sfx.splash(); } } if (f.hp < f.max * 0.5 && !f.called) { f.called = 1; for (let i = 0; i < 3; i++) spawnFoe('rat', p.x + range(-90, 90), p.y + range(-50, 50), { sum: 1 }).st = 'hunt'; G.toast('Rats pour out of the walls.'); } if (f.t <= 0) { f.st = 'hide'; f.t = range(1.6, 2.7); f.hidden = 1; sfx.splash(); burst(f.x, f.y, 2, 20, ['#58b096', '#2f7672'], 70); } }
   f.last = f.st;
-}
-function night(dt) { // the Night Train
-  const p = G.p, s = S(), y = G.map.train; if (!G.train) { if (!s.flags.sawtrain) { if (p.x > 40 * T && p.x < 100 * T && p.y > 16 * T && p.y < 26 * T) G.train = { st: 'hum', t: 6 }; } else if ((G.trainWait -= dt) <= 0) G.train = { st: 'hum', t: 6 }; if (G.train) { sfx.hum(6.5); G.toast('The rails are humming.'); } return; }
-  const t = G.train; t.t -= dt; if (t.st === 'hum') { G.shake = Math.max(G.shake, 1.2 * (1 - t.t / 6)); if (Math.random() < dt * 26) { const x = p.x + range(-190, 190); burst(x, y + pick([-9, 8]), 1, 1, ['#ffe7a6', '#d48536'], 26); } if (t.t < 3 && !t.warn) { t.warn = 1; sfx.horn(); if (!s.flags.sawtrain) G.toast('Get off the south track!'); } if (t.t <= 0) { t.st = 'run'; t.x = Math.min(G.world.w + 40, p.x + 720); t.len = 6 * 186; sfx.train(3.6); } return; }
-  t.x -= 640 * dt; G.shake = Math.max(G.shake, Math.abs(p.x - clamp(p.x, t.x, t.x + t.len)) < 260 ? 5 : 0); if (Math.abs(p.y - 2 - y) < 17 && p.x > t.x - 4 && p.x < t.x + t.len) { p.inv = 0; hurt(85, p.y < y ? -1.57 : 1.57, 420, 'The Night Train does not stop.'); }
-  CAR.train(t, y); for (const f of [...G.foes]) if (!f.fly && Math.abs(f.y - 2 - y) < 15 && f.x > t.x && f.x < t.x + 200) killFoe(f); if (t.x + t.len < p.x - 700 || t.x + t.len < -60) { G.train = null; G.trainWait = range(150, 280); if (!s.flags.sawtrain) { s.flags.sawtrain = 1; G.toast('It did not stop. There was someone in the windows.'); G.xp(30); s.log.push('A train passed me at km 4. There is no power on this line.'); } }
 }
 function radiation(dt) {
   const p = G.p, s = S(); let r = G.map.air || 0; for (const f of G.foes) if (f.mark === 'hot') { const d = dist(p.x, p.y, f.x, f.y); if (d < 62) r += MARKS.hot.rad * (1 - d / 62); } for (const z of G.map.rads) { const d = dist(p.x, p.y, z.x, z.y); if (d < z.r) r += z.a * Math.pow(1 - d / z.r, 0.65); } G.radNow = lerp(G.radNow, r, Math.min(1, dt * 5)); if (s.maskOn) { s.filter -= dt * DP.sum('air'); if (s.filter <= 0) { s.filter = 0; if (G.count('filter') || G.count('bigfilter')) fitFilter(); else { s.maskOn = 0; G.toast('The filter is dead. You pull the mask off.'); } } }

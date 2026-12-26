@@ -94,7 +94,7 @@ function home(state) {
 
 function line4() {
   const m = new Map0('line4', 150, 42, 202);
-  Object.assign(m, { name: 'Grey Line, km 4', sub: 'Between Polynnaya and Rynochnaya', amb: [0.19, 0.205, 0.255], tone: 'tunnel', train: 23.4 * T, spawn: { west: [3, 21], east: [146, 21], hatch: [71, 11.9] } });
+  Object.assign(m, { name: 'Grey Line, km 4', sub: 'Between Polynnaya and Rynochnaya', amb: [0.19, 0.205, 0.255], tone: 'tunnel', spawn: { west: [3, 21], east: [146, 21], hatch: [71, 11.9] } });
   m.floor(0, 16, 150, 10, M.GRAV); m.style(0, 0, 150, 42, W.ROCK); m.style(0, 12, 150, 4, W.LINING); m.style(0, 26, 150, 4, W.LINING);
   m.open = (x, y) => y >= 16 && y < 26;
   // guard post
@@ -125,7 +125,7 @@ function line4() {
   m.foe('bandit', 110, 33.2).foe('bandit', 114.6, 35).foe('bandit', 107, 35.6).foe('bandit', 113, 27.4);
   m.rad(89, 13, 6, 5).rad(88, 18.6, 5, 2.2);
   m.exit(0, 16, 1.2, 10, 'home', 'east', 'Polynnaya').exit(148.8, 16, 1.2, 10, 'market', 'west', 'Rynochnaya');
-  m.dec(sign(4, 16 * T, 'POLYNNAYA 200 M'), sign(134, 16 * T, 'RYNOCHNAYA'), scrawl(38 * T, 16 * T, 'WALK ON THE LEFT SIDE'), scrawl(76.4 * T, 16 * T, 'IT DOES NOT STOP'), scrawl(104 * T, 16 * T, 'TOLL AHEAD'), poster(31.6 * T, 6 * T, 1), stain(62 * T, 21 * T, 20, E[0], 0.5), stain(33 * T, 11 * T, 14, E[1], 0.4, 2), stain(112 * T, 27 * T, 15, E[0], 0.5, 4), cable(40 * T, 16.2 * T, 52 * T, 16.4 * T));
+  m.dec(sign(4, 16 * T, 'POLYNNAYA 200 M'), sign(134, 16 * T, 'RYNOCHNAYA'), scrawl(38 * T, 16 * T, 'WALK ON THE LEFT SIDE'), scrawl(76.4 * T, 16 * T, 'NOBODY IS COMING'), scrawl(104 * T, 16 * T, 'TOLL AHEAD'), poster(31.6 * T, 6 * T, 1), stain(62 * T, 21 * T, 20, E[0], 0.5), stain(33 * T, 11 * T, 14, E[1], 0.4, 2), stain(112 * T, 27 * T, 15, E[0], 0.5, 4), cable(40 * T, 16.2 * T, 52 * T, 16.4 * T));
   return m;
 }
 

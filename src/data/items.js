@@ -144,7 +144,7 @@ export const ITEMS = {
   m_chess: { n: 'Chess Table', t: 'place', prop: 'chess', val: 70, cosy: 3, d: 'The black queen is a cartridge.' },
   m_fish: { n: 'Blind Fish', t: 'place', prop: 'fish', val: 210, cosy: 5, d: 'A tank with one pale fish. It turns towards you all the same. Uses 1 power.' },
   m_pclock: { n: 'Platform Clock', t: 'place', prop: 'pclock', val: 85, cosy: 2, d: 'It shows ten past four. Twice a day it is right.' },
-  m_drawing: { n: "Anya's Drawing", t: 'place', prop: 'drawing', val: 20, cosy: 2, d: 'A train with yellow windows. Everyone in it is waving.' },
+  m_drawing: { n: "Anya's Drawing", t: 'place', prop: 'drawing', val: 20, cosy: 2, d: 'All of us round the samovar. There is one chair too many.' },
   m_net: { n: 'Net from Rybachya', t: 'place', prop: 'net', val: 90, cosy: 4, d: 'Hung up to dry. It has caught one fish, and nobody has the heart to take it down.' },
   m_loco: { n: 'Locomotive Plate', t: 'place', prop: 'loco', val: 120, cosy: 5, d: 'P36. Brass and red enamel. Matvei touches it when he thinks nobody sees.' },
   m_orchid: { n: 'Cave Orchid', t: 'place', prop: 'orchid', val: 160, cosy: 6, d: 'From the hothouses at Botanicheskaya. It turns towards whoever is speaking.' },

@@ -7,7 +7,7 @@ export const LINES = {
   green: { n: 'Green Line', c: '#56783f', d: 'Overgrown. The fungus has started to build.' },
   rust: { n: 'Rust Line', c: '#9a3b2b', d: 'Depots and warlords. Weapons are made here.' },
   violet: { n: 'Violet Line', c: '#7a4f86', d: 'Shallow and irradiated. The stalkers go up from here.' },
-  ring: { n: 'The Silent Ring', c: '#5b4a3c', d: 'Nobody goes in. At night you can hear a train.' },
+  ring: { n: 'The Silent Ring', c: '#5b4a3c', d: 'Nobody goes in. At night somebody reads out the stations.' },
 };
 export const STATIONS = [
   { id: 'home', n: 'Polynnaya', l: 'grey', x: 46, y: 118, k: 1, real: 1 },

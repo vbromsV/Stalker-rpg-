@@ -74,13 +74,6 @@ function wagon(g, lived) {
   for (const x of [22, 44, 128, 150]) { g.ball(x, 59, 5, 5, [S[1], S[2], S[4]]); g.ball(x, 59, 2, 2, [S[1], S[3]]); }
   if (lived) { g.l(74, 15, 116, 15, B[4]); for (const [x, c] of [[78, A[1]], [88, E[2]], [99, U[2]]]) g.r(x, 16, 7, 8, c); g.r(146, 41, 8, 8, B[4]); g.r(147, 37, 2, 4, G[4]); g.r(150, 36, 2, 5, G[5]); }
 }
-export function trainCar() { // the Night Train: every window lit, and someone standing in some of them
-  return sprite(184, 60, g => {
-    g.r(1, 1, 182, 12, S[1]); g.r(1, 1, 182, 1, S[3]); g.r(1, 13, 182, 38, '#1a1418'); g.r(1, 13, 182, 2, '#4a2a2c'); g.r(1, 40, 182, 2, '#7d5a3a'); g.r(1, 51, 182, 5, INK);
-    for (let k = 0; k < 4; k++) { const dx = 10 + k * 45; g.box(dx, 17, 18, 34, INK, '#241a1f', '#3a262b'); for (const o of [2, 10]) g.r(dx + o, 20, 6, 14, '#e9d9a0'); if (k < 4) for (const o of [21, 32]) { if (dx + o > 172) continue; g.r(dx + o, 20, 10, 13, '#e9d9a0'); g.r(dx + o, 20, 10, 2, '#fff6cf'); if (hash2(k, o, 6) > 0.55) { g.r(dx + o + 3, 24, 4, 9, '#1a1418'); g.r(dx + o + 4, 22, 2, 2, '#1a1418'); } } }
-    for (const x of [22, 46, 136, 160]) g.ball(x, 55, 4, 4, [INK, S[2]]);
-  });
-}
 // Crops: four growth steps each.
 export const CROPART = {
   pale: s => sprite(16, 20, g => { if (s === 0) { g.p(6, 17, A[1]); g.p(9, 16, A[1]); g.p(11, 18, A[0]); } else if (s === 1) { for (const x of [5, 10]) { g.r(x, 15, 1, 3, A[1]); g.r(x - 1, 14, 3, 2, A[2]); } } else for (const [x, y, r] of s === 2 ? [[5, 13, 2.5], [11, 12, 3]] : [[4, 11, 3.6], [11, 8, 4.4], [9, 14, 2.6]]) { g.r(x - 1, y, 2, 18 - y, A[1]); g.ball(x, y, r, r * 0.75, ['#544238', '#8f7a62', '#c9b48c', '#efe6c8']); } }),

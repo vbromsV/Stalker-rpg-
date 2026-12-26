@@ -58,7 +58,7 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 ### Det som skulle göra spelet eget
 
 1. **Ljuset drar åt två håll.** Råttor skyr lampan, nattfjärilar dras till den och de blinda bryr sig inte om ljus men hör dina steg. Du väljer hela tiden mellan att se och att inte märkas. *Grunden finns redan. Mer: M*
-2. **Nattåget.** Ett tänt tåg kör genom tunnlar som inte har haft ström på tjugo år. Någon står i fönstren. *Tåget finns redan i tunneln. Hela berättelsen: S*
+2. **Nattåget.** *Borttaget på begäran: inget tåg kör i tunnlarna.*
 3. **Zarya.** Klockan tre på natten ropar döda högtalare ut en station som inte finns på någon karta. Det är spelets stora fråga, och svaret ligger bakom Den tysta ringen. *Första ledtråden finns. Resten: S*
 4. **Monster ur rysk folktro.** Folk kallar det i vattnet för Vodyanoy, näcken. Ingen vet vad det egentligen är. Leshy i svampskogen, Kikimora i ventilationen, Rusalka på Blå linjen, varulven på Rostlinjen och Domovoi hemma. *Klart*
 5. **Någon bor redan hemma.** Bröd försvinner på natten och något ligger kvar i stället, en knapp eller en medalj. Lämnar du mat ute får du bättre gåvor. Slutar du blir det något annat. *Klart*
@@ -93,7 +93,7 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 | Grön | Svampen har börjat bygga | Sporer, folk som inte vill bli hittade |
 | Rost | Depåer och krigsherrar | De bästa vapnen, de sämsta villkoren |
 | Violett | Nära ytan, strålning | Stalkers, vägen upp |
-| Tysta ringen | Ingen går dit | Nattåget |
+| Tysta ringen | Ingen går dit | Högtalarrösten |
 
 ## 4. Ordning framåt
 

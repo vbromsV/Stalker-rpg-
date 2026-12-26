@@ -7,7 +7,7 @@ import { LOOKS } from './maps.js';
 import { M } from './art/bake.js';
 import { person } from './art/people.js';
 import { creatures } from './art/creatures.js';
-import { CROPART, trainCar } from './art/props.js';
+import { CROPART } from './art/props.js';
 import { icons } from './art/icons.js';
 import { DOMO } from './art/props2.js';
 import { wants, NEED } from './home.js';
@@ -30,7 +30,7 @@ export function iconOf(it) {
   const spots = []; for (let b = 1; b < 15; b++) for (let a = 1; a < 15; a++) if (solid(a, b) && solid(a + 1, b) && solid(a, b + 1)) spots.push([a, b]); spots.sort((a, b) => hash2(a[0], a[1], 8) - hash2(b[0], b[1], 8)); const put = (l, col) => { x.fillStyle = col; for (const [a, b] of l) x.fillRect(a, b, 1, 1); };
   put(spots.slice(0, 2 + n), '#e2e4d4'); put(spots.slice(5, 6 + n), '#2c130f'); if (n > 1) put(spots.slice(9, 12), R[3]); if (n > 2) put(spots.slice(12, 18), R[5]); return (ICON[k] = c);
 }
-const DM = DOMO(), CR = creatures(), CAR = trainCar(), CART = cartArt(), crop = {}, soilArt = {}, white = new Map();
+const DM = DOMO(), CR = creatures(), CART = cartArt(), crop = {}, soilArt = {}, white = new Map();
 const cropArt = (id, s) => ((crop[id] ||= [0, 1, 2, 3].map(i => CROPART[id](i)))[s]);
 const whiteOf = s => { let w = white.get(s); if (!w) { w = tint(s, '#f4ead2', 0.85); white.set(s, w); } return w; };
 function soil(mask, wet) { // mask: which neighbours are also turned
@@ -57,7 +57,6 @@ export function draw() {
   for (const d of G.drops) list.push([d.y, () => { shadow(d.x, d.y + 1, 5); const ic = d.inst ? iconOf(d.inst) : ICON[{ caps: 'cap' }[d.id] || d.id]; sx.drawImage(ic, Math.round(d.x - 6 - cx), Math.round(d.y - 11 - d.z - Math.sin(t * 4 + d.x) * 1.2 - cy), 12, 12); }]);
   for (const k in ms.soil) { const so = ms.soil[k]; if (!so.crop) continue; const [x, y] = k.split(',').map(Number), c = CROPS[so.crop], st = ripe(so) ? 3 : Math.min(2, Math.floor((so.d / c.days) * 3)), a = cropArt(so.crop, st); list.push([y * T + 13, () => { put(a, x * T, y * T + 15 - a.height); if (ripe(so) && Math.sin(t * 3 + x) > 0.96) { gx.fillStyle = '#fff2c4'; gx.fillRect(Math.round(x * T + 8 - cx), Math.round(y * T - 2 - cy), 1, 1); } }]); if (c.glow && st > 0) drawLight(x * T + 8, y * T + 6, 20 + st * 11, C[4], 0.2 + st * 0.11); }
   for (const n of G.npcs) list.push([n.y + (n.carried ? 1 : 0), () => npcDraw(n, t)]); for (const f of G.foes) if (!SF.covered(f)) list.push([f.kind === 'moth' || f.kind === 'kite' ? f.y + 20 : f.y, () => foeDraw(f, t)]); list.push(...SF.extras(sx, gx, view, drawLight, t)); if (!G.title && !G.p.ride) list.push([G.p.y, () => playerDraw(t)]);
-  const tr = G.train; if (tr && tr.st === 'run') for (let i = 0; i < 6; i++) list.push([m.train + 15, () => put(CAR, tr.x + i * 186, m.train + 17 - 60)]);
   for (const q of lures()) list.push([q.y, () => { shadow(q.x, q.y, 5); sx.drawImage(ICON.lure, Math.round(q.x - 6 - cx + Math.sin(t * 60)), Math.round(q.y - 12 - cy), 12, 12); drawLight(q.x, q.y - 5, 40, R[4], 0.35 + Math.sin(t * 12) * 0.12); }]);
   for (const q of fires()) { const k = clamp(q.t, 0, 1) * (0.86 + Math.sin(t * 13 + q.x) * 0.09 + Math.sin(t * 29) * 0.05); drawLight(q.x, q.y - 4, 118, '#e0792c', 0.95 * k); drawLight(q.x, q.y, 46, '#ffd27a', 0.6 * k); }
   for (const g of G.globs) list.push([g.y + 10, () => { shadow(g.x, g.y, 4); if (g.toss) { sx.save(); sx.translate(Math.round(g.x - cx), Math.round(g.y - g.z - cy)); sx.rotate(t * 11); sx.drawImage(ICON[g.toss], -6, -6, 12, 12); sx.restore(); if (g.toss === 'firebottle') drawLight(g.x, g.y - g.z, 44, R[5], 0.7); return; } sx.fillStyle = g.wet ? C[3] : X[0]; sx.fillRect(Math.round(g.x - 3 - cx), Math.round(g.y - g.z - 3 - cy), 6, 6); sx.fillStyle = g.wet ? C[5] : X[1]; sx.fillRect(Math.round(g.x - 2 - cx), Math.round(g.y - g.z - 3 - cy), 3, 3); drawLight(g.x, g.y - g.z, 26, g.wet ? C[4] : X[1], 0.6); }]);
@@ -66,7 +65,6 @@ export function draw() {
   for (const b of G.shots) { const c = b.gold ? '#fff0b0' : b.me ? '#efb85a' : '#d4513d', n = b.gold ? 14 : 8; gx.fillStyle = c; for (let i = 0; i < n; i++) { gx.globalAlpha = 1 - i / n; gx.fillRect(Math.round(b.x - Math.cos(b.a) * i - cx), Math.round(b.y - 9 - Math.sin(b.a) * i - cy), 1, 1); } gx.globalAlpha = 1; drawLight(b.x, b.y - 6, b.gold ? 34 : 18, c, 0.4); }
   SF.weather(sx, view, t); if (G.fish) line(t);
   if (!G.title) { target(); torch(t); } for (const f of G.flashes) drawLight(f.x, f.y, f.r, f.col, f.k * (f.t / f.m), f.pts);
-  if (tr && tr.st === 'run') { drawLight(tr.x - 40, m.train, 210, '#fff0c0', 1); drawLight(tr.x - 130, m.train, 190, '#fff0c0', 0.8); for (let i = 0; i < 12; i++) drawLight(tr.x + 46 + i * 93, m.train + 10, 78, '#e9d9a0', 0.7); }
   dust(t); labels(t);
   const low = clamp(1 - s.hp / 35, 0, 1) * (0.35 + Math.sin(t * 4) * 0.12); present({ time: t, rad: G.title ? 0 : Math.min(9, G.radNow) * (s.maskOn ? 0.6 : 1), hurt: Math.max(G.hurt * 0.85, G.title ? 0 : low), dark: G.fade });
 }
@@ -102,7 +100,7 @@ function guardDraw(n, t) { // somebody from home with a gun in their hands
   const a = person(LOOKS[n.id])[n.face][0], X = Math.round(n.x - view.cx), Y = Math.round(n.y - view.cy) - (n.carried ? 22 : 0); if (n.hp <= 0) { sx.save(); sx.translate(X, Y - 5); sx.rotate(-Math.PI / 2); sx.drawImage(a, -9, -13); sx.restore(); return; }
   shadow(n.x, n.y, 6); if (n.face === 1) weapon('nagan', n.x, n.y, n.aim, true, 0); put(n.hit > 0 ? whiteOf(a) : a, n.x - 9, n.y - 25); if (n.face !== 1) weapon('nagan', n.x, n.y, n.aim, false, 0); if (n.hp < n.max) { gx.fillStyle = '#1b2a20'; gx.fillRect(X - 8, Y - 32, 16, 2); gx.fillStyle = '#73935c'; gx.fillRect(X - 8, Y - 32, Math.round((16 * n.hp) / n.max), 2); }
 }
-function wantsYou(id) { const { q, flags: f } = G.S; return wants(id) || roadWants(id) || placeWants(id) || loreWants(id) || (id === 'zoya' && !q.soil) || (id === 'matvei' && (!f.armed || (q.air === 2 && !q.west) || (q.west === 1 && G.westReady()))) || (id === 'vesna' && (!q.quiet || (q.quiet === 1 && f.tape))) || (id === 'anya' && f.sawtrain && !f.anya); }
+function wantsYou(id) { const { q, flags: f } = G.S; return wants(id) || roadWants(id) || placeWants(id) || loreWants(id) || (id === 'zoya' && !q.soil) || (id === 'matvei' && (!f.armed || (q.air === 2 && !q.west) || (q.west === 1 && G.westReady()))) || (id === 'vesna' && (!q.quiet || (q.quiet === 1 && f.tape))) || (id === 'anya' && f.market && !f.anya); }
 function foeDraw(f, t) {
   if (f.hidden && f.kind !== 'vod' && f.kind !== 'rus') return; if (f.hidden) { if (f.seen) { sx.fillStyle = C[4]; for (let i = 0; i < 3; i++) { const r = ((t * 18 + i * 9) % 27) + 4; for (let a = 0; a < 6.28; a += 0.35) if (Math.sin(a * 3 + i) > -0.2) sx.fillRect(Math.round(f.x + Math.cos(a) * r - view.cx), Math.round(f.y + Math.sin(a) * r * 0.45 - view.cy), 2, 1); } } return; }
   let dy = 0; const a = foeArt(f); if (f.kind === 'bandit' && (f.st === 'hunt' || f.q)) weapon(f.gun, f.x, f.y, f.aim, f.dir === 1, 0); if (f.kind === 'moth') dy = 14 + Math.sin(t * 5 + f.hx) * 3; if (f.kind === 'kite') dy = f.z || 0;

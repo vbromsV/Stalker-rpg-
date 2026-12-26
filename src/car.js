@@ -49,7 +49,6 @@ export function drive(dt) {
 }
 export const brake = () => { G.p.brake = 1; };
 export const shield = b => { const c = C(); if (!c.plate || Math.random() > 0.66) return false; burst(b.x, b.y, 9, 5, ['#ffe7a6', '#939e9f'], 60); sfx.clang(); damage(3); return true; }; // two bullets of three stop in the plates
-export function train(t, y) { const c = C(); if (!G.car || !(c.hp > 0) || !c.ok || Math.abs(trackY(G.map.track, c.x) - y) > 16 || c.x < t.x - 20 || c.x > t.x + 200) return; wreck(); if (c.map === 'line4') c.x = clamp(c.x, 0, 149 * T); }
 
 // ---------- what you can do beside it ----------
 export function near(px, py, r) { // the freight box at one end, the lever at the other
