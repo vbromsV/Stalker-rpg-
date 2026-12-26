@@ -4,7 +4,7 @@
 html, body { height: 100%; background: var(--ink); overflow: hidden; overscroll-behavior: none; }
 body { font: 20px/1.15 Jersey, 'Courier New', monospace; color: var(--text); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 canvas, img { image-rendering: pixelated; }
-#game { position: fixed; inset: 0 auto auto 0; cursor: crosshair; touch-action: none; display: block; }
+#game { position: fixed; inset: 0 auto auto 0; cursor: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAAcUlEQVR4nGNkIBFw8Qj+xyb+7ct7RlLMYSLVYmoBsi3+ensqw9fbU+lvMaVg1OJRi4efxSSVNgwMw6DkYsTlA1qDAfMxC4xBqNzlVs1G4X/1UIeI77iJKk6kOaNxTDcw8vLxaAtk1OJRi4e+xSOv5AIAtd0lGWEEe9IAAAAASUVORK5CYII=) 15 15, crosshair; touch-action: none; display: block; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 3px solid var(--amber); outline-offset: 1px; }
 [hidden] { display: none !important; }
