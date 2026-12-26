@@ -126,7 +126,7 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - *Det du lagar förblir lagat.* Ett ras och en igentäppt gång att gräva ut, ett galler, en pump som sänker vattnet i dräneringen och ett elskåp som tänder perrongen.
 - *Tre egna läger.* Eld, lampa, låda och vila en gång per dag, och härifrån kan du gå hem på en timme.
 - *Sporsäckar* öppnar sig i ficklampans ljus eller av skott. Släck eller ta på masken. Molnet skadar fiender också.
-- *Växtligheten är sparsam.* Mest betong, kakel, rost och jord. Några rötter och blek svamp där det läcker.
+- *Grön av fukt, inte av skog.* Alger på vattnet, gröna rinnmärken på väggarna, mossa i sprickor och enstaka rankor, vass och ogräs vid läckor. Mellan dem är det betong, kakel, rost och jord. Tänder du perrongen börjar det gro under lamporna.
 - Regler i `src/metro.js`, kartan i `src/maps4.js`, texter, kostnader och gäster i `src/data/metro.js`, bilder i `src/art/props9.js`.
 
 **Schaktets svårighet.** En enkel testrobot med startutrustning föll oftast på djup 2 till 5. Med bra utrustning och start på djup 6 föll den på 6 till 9. En människa spelar smartare, så siffrorna är bara en början.

@@ -186,7 +186,7 @@ export function bake(map) {
   if (city) for (const r of map.lines || []) r(x, mats, solid, w);
   for (const r of map.rails || []) rails(x, r, solid, w);
   if (map.track) points(x, map.track, solid, w);
-  for (const d of map.decals || []) d(x, map);
+  for (const d of map.decals || []) d(x, map, { w, h, solid, mats });
   return { canvas: cv, solid, mats, w, h };
 }
 
@@ -243,3 +243,17 @@ export const stain = (px, py, r, col, a = 0.35, seed = 1) => x => {
 };
 export const scrawl = (px, base, s, col = E[2]) => x => { x.globalAlpha = 0.8; text(x, s, px, base - 14, col); x.globalAlpha = 1; };
 export const cable = (x0, y0, x1, y1, col = INK) => x => { x.fillStyle = col; const n = Math.abs(x1 - x0) + Math.abs(y1 - y0); for (let i = 0; i <= n; i++) { const t = i / n; x.fillRect(Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * 5), 1, 1); } };
+
+// Damp that has turned green: a film on still water, runs down the walls, moss where the floor has cracked. spots = [tx, ty, radius] where it is worst
+export const damp = (spots, base = 0.1) => (x, map, { w, h, solid, mats }) => {
+  const im = x.getImageData(0, 0, w, h), d = im.data, rg = ramp(G), px = new Uint32Array(d.buffer);
+  for (let i = 0; i < w; i++) { let top = 0; for (let j = 0; j < h; j++) {
+    const k = j * w + i, s = solid[k]; if (s === 1) { top = j; continue; } let f = base; for (const [a, b, r] of spots) f = Math.max(f, 1 - Math.hypot(i - a * T, (j - b * T) * 1.3) / (r * T)); if (f <= 0) continue;
+    const big = nz(NOISE.big, i, j), mid = nz(NOISE.mid, i * 2, j * 2), fine = nz(NOISE.fine, i * 2, j * 2), q = k * 4, l = (d[q] + d[q + 1] + d[q + 2]) / 765; let v = -1;
+    if (s === 2) { const run = nz(NOISE.mid, i * 5, 40), len = 5 + nz(NOISE.fine, i * 3, 9) * 26 * (0.4 + f), y = j - top; if (run > 0.66 - f * 0.34 && y < len) v = 0.2 + l * 0.8 + (fine - 0.5) * 0.2; }
+    else if (mats[k] === M.WATER) { if (mid * 0.6 + big * 0.4 + fine * 0.12 > 0.62 - f * 0.17) v = 0.33 + (mid - 0.5) * 0.5 + (fine - 0.5) * 0.3; }
+    else if (mid * 0.75 + fine * 0.25 + (l < 0.13 ? 0.14 : 0) > 0.86 - f * 0.34) v = 0.14 + l * 0.85 + (fine - 0.5) * 0.22;
+    if (v >= 0) px[k] = sh(rg, clamp(v, 0.06, 0.6), i, j, 0.4);
+  } }
+  x.putImageData(im, 0, 0);
+};

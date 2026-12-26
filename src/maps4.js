@@ -1,6 +1,6 @@
 // The Green Line, km 7. Mostly concrete, tile and damp. What grows here grows where the water comes in, and not much of it.
 import { T, rng } from './util.js';
-import { M, W, sign, poster, stain, scrawl, cable, mosaic } from './art/bake.js';
+import { M, W, sign, poster, stain, scrawl, cable, mosaic, damp } from './art/bake.js';
 import { S, B, R, E, A, C } from './palette.js';
 import { Map0 } from './maps.js';
 import { GUESTS, LINE, SHIFT } from './data/metro.js';
@@ -8,7 +8,7 @@ import { GUESTS, LINE, SHIFT } from './data/metro.js';
 export const period = day => Math.floor(((day || 1) - 1) / SHIFT);
 export function greenrun(state) {
   const g = state?.metro?.greenrun || {}, open = g.open || {}, camp = g.camp || {}, per = period(state?.day), rnd = rng(per * 7919 + 77), m = new Map0('greenrun', 138, 72, 1717), dry = open.pump, k = '_' + per;
-  Object.assign(m, { name: 'Green Line, km 7', sub: 'Between Rynochnaya and Mokhovaya', amb: [0.19, 0.2, 0.235], tone: 'deep', key: 'greenrun' + (dry ? 'd' : ''), spawn: { west: [3.5, 22], pump: [80, 47.6], fuse: [100, 24.6] }, far: 60 });
+  Object.assign(m, { name: 'Green Line, km 7', sub: 'Between Rynochnaya and Mokhovaya', amb: [0.18, 0.207, 0.222], tone: 'deep', key: 'greenrun' + (dry ? 'd' : ''), spawn: { west: [3.5, 22], pump: [80, 47.6], fuse: [100, 24.6] }, far: 60 });
   const row = (p, l, y, o) => m.row(p, l, y, o), F = (x, y, w, h, q) => m.floor(x, y, w, h, q);
   // ---- the bones of it: these never move
   F(0, 18, 64, 8, M.GRAV); F(64, 18, 40, 4, M.GRAV); F(64, 22, 40, 9, M.MARB); F(64, 31, 40, 4, M.GRAV); F(104, 18, 30, 8, M.GRAV); F(104, 31, 15, 4, M.GRAV);
@@ -42,6 +42,11 @@ export function greenrun(state) {
   m.put('table', 34, 62).put('counter', 43, 61).put('table', 51.6, 66).put('chair2', 35.6, 63).put('cot', 32.4, 67.6).put('vault9', 51.6, 59, { id: 'vault' + k, loot: 'vault' }).put('shelf', 43.6, 58.4, { id: 'ls1' + k, loot: 'labshelf' }).put('shelf', 36.7, 58.4, { id: 'ls2' + k, loot: 'labshelf' });
   // the little that grows
   for (const [x, y] of [[19.6, 18.6], [37, 18.6], [66.4, 18.6], [104, 48.8], [124, 18.6], [49.6, 57.6]]) m.put('roots9', x, y); m.put('roots9', 99, 48.4).put('bigcap', 101.6, 53.4).put('stump9', 95.4, 53.4).put('bones', 104.4, 54.8);
+  // vines hang where a leak comes in, weeds stand in the cracks, reeds by the water. A few of each, never a thicket
+  for (const [x, y] of [[21.6, 18.7], [47, 18.7], [77.4, 18.7], [89.4, 18.7], [129.4, 18.7], [24, 44.7], [48, 44.7], [54, 57.7]]) m.put('vine9', x, y);
+  for (const [x, y] of [[24.6, 21.9], [49.6, 21.4], [86.6, 29.8], [95, 28.4], [125.6, 24.6], [18.6, 47.4], [30.6, 46.4], [72.6, 47]]) m.put('reed9', x, y);
+  [[15.4, 25.2], [33, 25.4], [52, 19.4], [66, 23.4], [77.4, 30.4], [92, 23.2], [103, 29], [108.6, 25], [128, 25], [13.4, 45.8], [46, 45.4], [68.6, 51.6], [53, 60.6], [50, 61.4], [32, 65], [98, 51.6], [103.4, 56]].forEach(([x, y], i) => m.put(i & 1 ? 'weed9b' : 'weed9', x, y));
+  if (open.fuse) for (const [x, y] of [[65.6, 27.8], [68.4, 28.6], [79.6, 28.4], [82, 27.6], [93.6, 28], [96.4, 28.8]]) m.put(x > 80 ? 'weed9b' : 'weed9', x, y); // light, for the first time in years
   // spore sacs: shut in the dark
   m.sacs = [[35, 21], [38, 24.6], [27, 11.4], [92, 13.6], [95, 9], [63.6, 45.6], [47, 46.2], [41.4, 58.6], [49.6, 67.6], [37.4, 66], [96.4, 50.4], [98.6, 56.6], [104.8, 52], [87.8, 48.4], [82, 63.4], [116.6, 42.6], [121, 20]]; m.sacs.forEach(([x, y], i) => m.put('sac9', x, y, { id: 'sac' + i }));
   // ---- what shifts: which side rooms are open, who has moved in, what has been left behind
@@ -54,6 +59,7 @@ export function greenrun(state) {
   for (const id in nests) { let r = rnd() * LINE.greenrun.guests[id].reduce((a, q) => a + q[1], 0); const who = LINE.greenrun.guests[id].find(q => (r -= q[1]) < 0)[0]; const near = camp.c2 && id === 'mokh' && who !== 'none' ? 'rats' : who; m.guests[id] = near; const [x, y] = nests[id]; GUESTS[near].forEach((f, i) => m.foe(f === 'host' ? 'ghoul' : f, x + (i - 1) * 1.7, y + (i & 1) * 0.9, { host: f === 'host' ? 1 : 0, sleep: f === 'blind' && rnd() < 0.6 ? 1 : 0 })); }
   for (const [x, y] of [[124, 21.6], [15, 47.6], [88, 63]]) if (rnd() < 0.6) m.foe(pick(['rat', 'blind', 'rat', 'moth']), x, y);
   m.exit(0, 18, 1.2, 8, 'market', 'green', 'Rynochnaya');
+  m.dec(damp([[21, 21, 8], [48, 19, 7], [77, 18, 6], [90, 28, 7], [122, 21, 8], [112, 33, 4], [25, 46, 9], [48, 46, 11], [68, 48, 7], [53, 59, 6], [100, 53, 6], [80, 40, 3]]));
   m.dec(sign(70, 18 * T, 'MOKHOVAYA', S[1]), sign(92, 18 * T, 'MOKHOVAYA', S[1]), sign(6, 18 * T, 'RYNOCHNAYA'), sign(25, 5 * T, 'SHELTER 9', E[0]), sign(30.2, 57 * T, 'INSTITUTE OF SEEDS', S[1]), sign(121, 18 * T, 'BOTANICHESKAYA'), poster(81 * T, 18 * T, 1), poster(87 * T, 18 * T, 0), poster(35 * T, 5 * T, 2), mosaic(97 * T, 18 * T, 34), scrawl(33 * T, 18 * T, 'LAMP DOWN. THEY SLEEP.'), scrawl(52 * T, 18 * T, 'STONES CAN BE MOVED', S[5]), scrawl(14 * T, 44 * T, 'IT USED TO RUN DRY', S[5]), scrawl(47 * T, 5 * T, 'ALL PRESENT'), scrawl(78 * T, 42 * T, 'NO. 2 STILL WORKS', S[6]), scrawl(107 * T, 18 * T, 'THEY WENT EAST'),
     cable(66 * T, 18.2 * T, 80 * T, 18.4 * T), cable(4 * T, 18.2 * T, 22 * T, 18.3 * T), cable(44 * T, 44.2 * T, 62 * T, 44.3 * T), stain(20 * T, 21 * T, 26, S[0], 0.5), stain(48 * T, 20 * T, 24, R[0], 0.4, 2), stain(90 * T, 28 * T, 26, S[0], 0.45, 3), stain(30 * T, 9 * T, 18, E[0], 0.35, 4), stain(45 * T, 63 * T, 16, E[1], 0.35, 5), stain(77 * T, 46 * T, 22, INKY, 0.5, 6), stain(122 * T, 22 * T, 22, R[0], 0.45, 7), stain(74 * T, 25 * T, 20, B[0], 0.4, 8));
   return m;

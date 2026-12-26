@@ -1,10 +1,14 @@
 // Fittings of the old lines: pumps, fuse boards, things that block the way, and the pale sacs that do not like lamps.
-import { S, B, R, C, E, A, X, INK } from '../palette.js';
+import { S, B, R, C, E, A, G, X, INK } from '../palette.js';
 import { sprite } from './kit.js';
 const one = (w, h, f, o) => [sprite(w, h, f, o)], PALE = ['#2a2723', '#4b453c', '#756b5a', '#a0937a', '#c8bb9c', '#e6dcc0'], ROOT = [B[1], B[2], B[3], B[4]];
 const sac = (g, o) => { for (const [x, y, r] of [[8, 11, 5], [17, 9, 6], [24, 13, 4]]) { if (o) { g.ball(x, y + 3, r, r * 0.6, PALE.slice(0, 4)); g.r(x - 2, y + 1, 5, 3, INK); for (const d of [-3, 0, 3]) g.l(x + d, y + 2, x + d * 1.7, y - 3, PALE[4]); } else { g.ball(x, y, r, r * 0.95, PALE); g.l(x, y - r + 1, x, y + 1, PALE[1]); g.p(x - 2, y - 2, PALE[5]); g.l(x + 2, y - 1, x + 3, y + 3, E[1]); } } g.l(3, 17, 28, 17, ROOT[1]); };
 const pump = (g, on) => { g.box(2, 22, 42, 10, S[0], S[2], S[4]); g.ball(15, 17, 12, 10, on ? [C[0], C[1], C[2], C[3]] : [S[1], S[2], S[3], S[4]]); g.ball(15, 17, 5, 5, [INK, S[1], S[3]]); g.r(24, 10, 18, 13, R[1]); g.r(24, 10, 18, 1, R[3]); for (let i = 0; i < 5; i++) g.r(26 + i * 3, 12, 1, 9, R[0]); g.r(12, 1, 6, 8, S[3]); g.r(12, 1, 1, 8, S[5]); g.r(10, 1, 10, 2, S[4]); g.r(38, 6, 4, 4, on ? X[1] : E[1]); };
+const weed = (g, seed) => { for (let i = 0; i < 7; i++) { const a = 5 + i * 1.6, x = 1 + ((i * 7 + seed * 5) % 17), h = 4 + ((i * 5 + seed * 3) % 9); g.l(a, 15, (a + x) / 2, 15 - h * 0.7, G[2]); g.l((a + x) / 2, 15 - h * 0.7, x, 15 - h, G[3]); if (i % 3 === 0) g.p(x, 14 - h, G[4]); } };
 export const PROPS8 = {
+  weed9: { f: () => one(20, 16, g => weed(g, 1)) }, weed9b: { f: () => one(20, 16, g => weed(g, 4)) },
+  vine9: { f: () => one(34, 36, g => { for (const [x, l, d] of [[4, 17, 2], [9, 31, -2], [15, 12, 1], [20, 26, 3], [27, 34, -2], [31, 15, 1]]) for (let i = 0; i < l; i++) { const a = Math.round(x + Math.sin(i / 7 + x) * d); g.p(a, i, i > l * 0.6 ? G[3] : G[2]); if (i % 4 === x % 4) { g.r(a + (i % 8 < 4 ? 1 : -2), i, 2, 1, i > l * 0.6 ? G[4] : G[3]); } } }) },
+  reed9: { f: () => one(22, 26, g => { for (const [x, h, d] of [[4, 14, -2], [8, 22, 1], [12, 18, 2], [16, 23, -1], [19, 11, 2]]) { g.l(x, 25, x + d, 25 - h, G[2]); g.l(x + 1, 25, x + d, 27 - h, G[3]); if (h > 17) g.r(x + d, 25 - h, 2, 4, B[3]); } }) },
   sac9: { f: () => one(32, 20, g => sac(g, 0)), flat: 0 }, sac9o: { f: () => one(32, 20, g => sac(g, 1)) },
   roots9: { f: () => one(46, 40, g => { for (const [x, l, d, c] of [[6, 20, 3, 1], [11, 33, -2, 2], [16, 15, 2, 0], [22, 38, 4, 2], [27, 24, -3, 1], [33, 30, 2, 2], [39, 12, -2, 0]]) { for (let i = 0; i < l; i++) { const a = x + Math.sin(i / 6 + x) * d; g.r(Math.round(a), i, i < l * 0.5 ? 2 : 1, 1, ROOT[Math.min(3, c + (i % 5 === 0 ? 1 : 0))]); } if (c === 2) g.l(x + 1, l * 0.5, x + d * 2, l * 0.8, ROOT[1]); } }) },
   stump9: { f: () => one(26, 22, g => { for (const [x, h] of [[6, 12], [13, 18], [20, 9]]) { g.r(x - 1, 21 - h, 3, h, PALE[2]); g.r(x - 1, 21 - h, 1, h, PALE[4]); g.ball(x, 21 - h, 4.4, 2.6, PALE); } }) },
