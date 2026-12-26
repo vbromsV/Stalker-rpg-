@@ -4,7 +4,7 @@ export const LINES = {
   grey: { n: 'Grey Line', c: '#7d8587', d: 'Forgotten. Few people, few monsters. This is home.' },
   amber: { n: 'Amber Line', c: '#c98a35', d: 'The trade road. Crowded, guarded, expensive.' },
   blue: { n: 'Blue Line', c: '#41618f', d: 'Flooded. They fish there, and something fishes back.' },
-  green: { n: 'Green Line', c: '#56783f', d: 'Overgrown. The fungus has started to build.' },
+  green: { n: 'Green Line', c: '#56783f', d: 'Damp and abandoned. What grows here is pale, and does not like lamps.' },
   rust: { n: 'Rust Line', c: '#9a3b2b', d: 'Depots and warlords. Weapons are made here.' },
   violet: { n: 'Violet Line', c: '#7a4f86', d: 'Shallow and irradiated. The stalkers go up from here.' },
   ring: { n: 'The Silent Ring', c: '#5b4a3c', d: 'Nobody goes in. At night somebody reads out the stations.' },
@@ -25,7 +25,7 @@ export const STATIONS = [
   { id: 'v1', n: 'Orlovskaya', l: 'violet', x: 206, y: 24, k: 1 },
   { id: 'v2', n: 'Kupolnaya', l: 'violet', x: 190, y: 50, k: 1 },
   { id: 'v3', n: 'Observatoriya', l: 'violet', x: 230, y: 12, k: 0 },
-  { id: 'e1', n: 'Mokhovaya', l: 'green', x: 232, y: 92, k: 1 },
+  { id: 'e1', n: 'Mokhovaya', l: 'green', x: 232, y: 92, k: 1, real: 1 },
   { id: 'e2', n: 'Botanicheskaya', l: 'green', x: 258, y: 78, k: 1 },
   { id: 'e3', n: 'Koren', l: 'green', x: 276, y: 104, k: 0 },
   { id: 'kuzn', n: 'Kuznechnaya', l: 'rust', x: 74, y: 44, k: 1, real: 1 },
@@ -43,4 +43,4 @@ export const TRACKS = [
 ];
 export const RING = { x: 170, y: 104, rx: 38, ry: 36 };
 // Unmarked passages, drawn in pencil once you have walked them.
-export const PENCIL = [{ flag: 'ducts', pts: [[70, 118], [66, 128], [78, 136], [72, 144], [74, 152]] }, { flag: 'wood', pts: [[92, 118], [88, 111], [94, 105], [88, 98]] }];
+export const PENCIL = [{ flag: 'greenrun', pts: [[98, 118], [130, 150], [180, 150], [214, 124], [232, 92]] }, { flag: 'ducts', pts: [[70, 118], [66, 128], [78, 136], [72, 144], [74, 152]] }, { flag: 'wood', pts: [[92, 118], [88, 111], [94, 105], [88, 98]] }];

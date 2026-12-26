@@ -1,4 +1,6 @@
 // Every item in the game. val = worth in caps (10 caps = 1 clean round). parts = what you get when you break it down.
+import { LOOT8 } from './metro.js';
+
 export const ITEMS = {
   // Tools
   shovel: { n: 'Sapper Shovel', t: 'tool', act: 'till', val: 40, dmg: 9, reach: 20, rate: 0.42, d: 'Turns dirt into beds. Works on skulls too.' },
@@ -247,6 +249,7 @@ export const RECIPES = [
 
 // What containers and creatures may hold: [item, chance, min, max]. "round" and "caps" go to the purse.
 export const LOOT = {
+  ...LOOT8,
   barricade: [['wood', 1, 2, 4], ['scrap', 0.6, 1, 2]],
   crate: [['scrap', 0.8, 2, 5], ['wood', 0.6, 1, 4], ['cloth', 0.5, 1, 3], ['wire', 0.45, 1, 3], ['glass', 0.35, 1, 2], ['bottle', 0.4, 1, 2], ['caps', 0.6, 3, 14]],
   ammobox: [['rev', 0.95, 5, 12], ['shell', 0.55, 2, 6], ['powder', 0.5, 1, 4], ['round', 0.35, 1, 2]],

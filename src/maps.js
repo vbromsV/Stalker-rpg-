@@ -9,6 +9,7 @@ import { wood } from './maps3.js';
 import { FOLK as LORE } from './data/lore.js';
 import { FOLK as BELOW } from './data/deep.js';
 import { deep } from './deepmap.js';
+import { greenrun } from './maps4.js';
 import { DEV } from './dev.js';
 import { surface } from './citymap.js';
 
@@ -131,7 +132,7 @@ function line4() {
 
 function market() {
   const m = new Map0('market', 64, 40, 303);
-  Object.assign(m, { name: 'Rynochnaya', sub: 'Amber Line. The market station.', safe: 1, amb: [0.19, 0.18, 0.23], tone: 'market', spawn: { west: [5.5, 30.5], marfa: [18.6, 30.4], east: [59.6, 30.6] } });
+  Object.assign(m, { name: 'Rynochnaya', sub: 'Amber Line. The market station.', safe: 1, amb: [0.19, 0.18, 0.23], tone: 'market', spawn: { west: [5.5, 30.5], marfa: [18.6, 30.4], east: [59.6, 30.6], green: [58.8, 31.6] } });
   m.floor(6, 13, 52, 4, M.GRAV).floor(7, 17, 50, 11, M.MARB).floor(0, 28, 64, 5, M.GRAV);
   m.style(3, 8, 58, 5, W.RED); m.style(3, 33, 58, 3, W.RED); m.style(0, 24, 7, 4, W.LINING); m.style(0, 33, 7, 3, W.LINING); m.style(58, 24, 6, 4, W.LINING); m.style(58, 33, 6, 3, W.LINING);
   m.open = (x, y) => (x < 2 || x > 61) && y >= 28 && y < 33;
@@ -209,7 +210,7 @@ function road(state) {
   m.dec(sign(w - 14, 10 * T, r.via[r.via.length - 1].toUpperCase()), poster(18 * T, 10 * T, tr.seed));
   m.exit(0, 10, 1.2, 9, r.back, r.back === 'home' ? 'east' : 'marfa', 'back').exit(w - 1.2, 10, 1.2, 9, r.back, r.back === 'home' ? 'east' : 'marfa', 'on'); return m;
 }
-export const MAPS = { surface, home, line4, market, ducts, tikhaya, road, bluerun, rybachya, rustrun, kuzn, wood, deep };
+export const MAPS = { surface, home, line4, market, ducts, tikhaya, road, bluerun, rybachya, rustrun, kuzn, wood, deep, greenrun };
 
 // How everyone looks.
 export const LOOKS = {

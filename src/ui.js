@@ -1,6 +1,7 @@
 // Everything drawn on top of the world: the readouts, the panels and the conversations.
 import { ITEMS, RECIPES, PERKS, TRAITS, CROPS } from './data/items.js';
 import { PEOPLE, SHOPS, QUESTS, TAPE } from './data/people.js';
+import * as MT from './metro.js';
 import { LINES, STATIONS } from './data/world.js';
 import { G, enter, persist, eat, equip, unequip, fitFilter, toggleMask, held, drop, mapState } from './game.js';
 import { LOOKS } from './maps.js';
@@ -107,7 +108,7 @@ function make(n) { const r = RECIPES[recipe]; let k = 0; for (; k < n && can(r);
 // ---------- map ----------
 function maps() {
   if (mapFor !== G.map.id) { mapFor = G.map.id; mapMode = G.map.city || S().run ? 'local' : 'paper'; }
-  const l = LINES[line]; tabbed(`<div class="mapbar"><button data-map="paper" class="${mapMode === 'paper' ? 'on' : ''}">The Metro</button><button data-map="local" class="${mapMode === 'local' ? 'on' : ''}">${esc(G.map.name)}</button></div><div class="mapwrap"><canvas id="mapc"></canvas></div>${mapMode === 'paper' ? `<div class="legend">${Object.entries(LINES).map(([k, v]) => `<button data-line="${k}" class="${k === line ? 'on' : ''}"><i style="background:${v.c}"></i>${v.n}</button>`).join('')}</div><p class="linetext"><b>${l.n}.</b> ${esc(l.d)} <span class="dim">You can travel to Polynnaya, Rynochnaya, Rybachya and Kuznechnaya, and to one place that is not on the map. With a caravan you see a little more. Carts on the map are caravans with your rounds in them.</span></p>` : `<p class="linetext dim">You draw this one yourself as you walk.${G.S.run ? ' The green mark is the ladder up.' : ''}${G.map.city ? ' The red M is the way home. Yellow marks are worth a look today, green ones are manholes you have opened, and dotted rings are places that make the counter scream.' : ''}</p>`}`);
+  const l = LINES[line]; tabbed(`<div class="mapbar"><button data-map="paper" class="${mapMode === 'paper' ? 'on' : ''}">The Metro</button><button data-map="local" class="${mapMode === 'local' ? 'on' : ''}">${esc(G.map.name)}</button></div><div class="mapwrap"><canvas id="mapc"></canvas></div>${mapMode === 'paper' ? `<div class="legend">${Object.entries(LINES).map(([k, v]) => `<button data-line="${k}" class="${k === line ? 'on' : ''}"><i style="background:${v.c}"></i>${v.n}</button>`).join('')}</div><p class="linetext"><b>${l.n}.</b> ${esc(l.d)}${line === 'green' && S().flags.greenrun ? ` Found: ${MT.tally('greenrun').join(' of ')} places.` : ''} <span class="dim">You can travel to Polynnaya, Rynochnaya, Rybachya, Kuznechnaya and Mokhovaya, and to one place that is not on the map. With a caravan you see a little more. Carts on the map are caravans with your rounds in them.</span></p>` : `<p class="linetext dim">You draw this one yourself as you walk.${G.S.run ? ' The green mark is the ladder up.' : ''}${G.map.city ? ' The red M is the way home. Yellow marks are worth a look today, green ones are manholes you have opened, and dotted rings are places that make the counter scream.' : ''}</p>`}`);
   const c = $('#mapc'); if (mapMode === 'paper') paperMap(c, G, line); else localMap(c, G);
 }
 

@@ -9,6 +9,7 @@ import { hit, input } from './input.js';
 import { sfx } from './audio.js';
 import * as MEM from './memory.js';
 import * as LO from './lore.js';
+import * as CAR from './car.js';
 import * as REP from './repute.js';
 
 const S = () => G.S, R = () => G.S.rep, bye = ['Leave', null], say = (t, ...o) => ({ t, o: [...o, bye] });
@@ -25,7 +26,7 @@ export function arrive(id) {
 }
 export function fork(e) { // east of the market the track splits in two
   const p = G.p, c = S().car; if (p.ride) { c.v = 0; c.x = e.x - 36; p.x = c.x + 9; if (G.car) G.car.x = c.x; } else p.x = e.x - 10; const go = id => () => travel(id, 'west');
-  G.ui.ask('The track splits', 'Two tunnels. Cold air comes out of the left one, warm air out of the right one. Somebody has painted a fish on one wall and a hammer on the other.', [['Left: Rybachya, on the Blue Line', go('bluerun')], ['Right: Kuznechnaya, on the Rust Line', go('rustrun')], ['Turn back', null]]);
+  G.ui.ask('The track splits', 'Two tunnels, and between them a low door that somebody once painted green. Cold air comes out of the left one, warm air out of the right one. Somebody has painted a fish on one wall and a hammer on the other.', [['Left: Rybachya, on the Blue Line', go('bluerun')], ['Right: Kuznechnaya, on the Rust Line', go('rustrun')], ['The low door: Mokhovaya, on the Green Line (on foot)', () => { if (p.ride) CAR.off(); travel('greenrun', 'west'); }], ['Turn back', null]]);
 }
 export function rammed() { if (R().toll === S().day) return; R().toll = S().day; REP.did('ram'); REP.add('rust', -6); for (const n of G.npcs) if (n.id === 'kolun') bark(n, pick(['MY BARRICADE!', 'Three HOURS! Three hours that took!']), 4); }
 export function listen(q) {

@@ -120,6 +120,15 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - Volkolak (Rostlinjen, km 14) är Rodion på dagen och varg efter klockan sex. Han anfaller när du tittar bort. Hans syster Zhanna har en visselpipa till honom. Dra ut kniven på dagen så blir han människa, på natten så förblir han varg.
 - Lukerya på Rynochnaya berättar hur de fungerar. När alla fyra är avgjorda ger hon en röd tråd som räddar livet en gång om dagen.
 
+**Linjerna lär man sig, schaktet chansar man med.** Gröna linjen (km 7, Mokhovaya) är först med grunden som de andra linjerna ska få:
+- *Stommen flyttar sig aldrig.* Tunnlar, station och rum ligger alltid på samma plats. Tio platser att hitta, och uppdraget "The Low Door" räknar dem.
+- *Innehållet skiftar var tredje dag.* Vilka som flyttat in, vad som ligger kvar och vilka två av fyra sidorum som är igenspikade.
+- *Det du lagar förblir lagat.* Ett ras och en igentäppt gång att gräva ut, ett galler, en pump som sänker vattnet i dräneringen och ett elskåp som tänder perrongen.
+- *Tre egna läger.* Eld, lampa, låda och vila en gång per dag, och härifrån kan du gå hem på en timme.
+- *Sporsäckar* öppnar sig i ficklampans ljus eller av skott. Släck eller ta på masken. Molnet skadar fiender också.
+- *Växtligheten är sparsam.* Mest betong, kakel, rost och jord. Några rötter och blek svamp där det läcker.
+- Regler i `src/metro.js`, kartan i `src/maps4.js`, texter, kostnader och gäster i `src/data/metro.js`, bilder i `src/art/props9.js`.
+
 **Schaktets svårighet.** En enkel testrobot med startutrustning föll oftast på djup 2 till 5. Med bra utrustning och start på djup 6 föll den på 6 till 9. En människa spelar smartare, så siffrorna är bara en början.
 
 **Blod.** Ska vara mycket och synas. Det flyger åt slagets håll, stannar på golv och väggar, rinner, blir pölar under döda och följer med stövlarna. Kroppar ligger kvar. Ute städas det efter tre dagar, hemma efter en. Allt ligger i `src/gore.js`.

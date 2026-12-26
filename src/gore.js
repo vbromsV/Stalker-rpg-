@@ -18,7 +18,7 @@ export const fresh = () => { G.gore = { pools: [], drips: [], falls: [], clouds:
 
 let CR; // which picture a creature is showing right now
 export function foeArt(f) {
-  const fr = (f.fr | 0) % 4; if (f.kind === 'bandit') return f.look[f.dir][fr]; if (f.kind === 'echo' && f.st !== 'hunt') return person(COATS[f.coat])[1][0]; const c = (CR ||= creatures())[f.lead ? 'leader' : f.kind];
+  const fr = (f.fr | 0) % 4; if (f.kind === 'bandit') return f.look[f.dir][fr]; if (f.kind === 'echo' && f.st !== 'hunt') return person(COATS[f.coat])[1][0]; const c = (CR ||= creatures())[f.lead ? 'leader' : f.host ? 'host' : f.kind];
   const set = f.kind === 'blind' ? (f.st === 'sleep' ? c.sleep : f.wind > 0 || f.rec > 0.35 ? c.attack : c.walk) : f.kind === 'vod' ? (f.st === 'rise' ? c.rise : f.atk > 0 ? c.attack : c.walk) : c[f.pose] || c.walk;
   return (f.face > 0 ? set.r : set.l)[fr];
 }

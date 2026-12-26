@@ -4,6 +4,7 @@ import { CALLS, CARRION, EATS, FIRST, FOES8, LEFT, LODGERS, MUTTER, WHY } from '
 import { G, bark, burst, chaseDir, drop, flash, free, hurt, mapState, maul, noise, sees, spawnFoe } from './game.js';
 import { spray } from './gore.js';
 import { sfx } from './audio.js';
+import { puff } from './metro.js';
 
 const S = () => G.S, SMOKE = ['#0a0d16', '#121724', '#29313d'], L = { bodies: [], heard: [] };
 export const mine = f => !!FOES8[f.kind];
@@ -37,7 +38,7 @@ export function falls(f, kb) { // a ghoul does not always stay down
   f.rose = 1; f.st = 'down'; f.pose = 'down'; f.hp = 10; f.h = 6; f.t = range(3.5, 5.5); f.wind = f.burst = 0; spray(f.x, f.y, 8, 24, range(0, 6.28)); sfx.gore(); if (!S().met8?.rise) { (S().met8 ||= {}).rise = 1; G.toast('It is not dead yet. Make sure.'); } return true;
 }
 export function died(f) {
-  if (f.w) { const l = mapState(G.map.id).wild?.l, i = l ? l.indexOf(f.w) : -1; if (i >= 0) l.splice(i, 1); }
+  if (f.host) puff(f.x, f.y); if (f.w) { const l = mapState(G.map.id).wild?.l, i = l ? l.indexOf(f.w) : -1; if (i >= 0) l.splice(i, 1); }
   if (!['moth', 'vod', 'rus', 'lesh', 'shade', 'pod', 'puffer', 'kik'].includes(f.kind)) { L.bodies.push({ x: f.x, y: f.y, m: 2 + f.r * 0.35 }); if (L.bodies.length > 14) L.bodies.shift(); }
   if (f.kind === 'brood') { sfx.scream(); G.toast('She is dead. The small ones have lost their courage.'); for (const o of G.foes) if (o.kind === 'rat') o.fear = range(6, 10); } if (f.kind === 'shade') burst(f.x, f.y, 14, 30, SMOKE, 80);
 }

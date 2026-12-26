@@ -5,7 +5,8 @@ import { sprite } from './kit.js';
 const SICK = ['#191713', '#33302a', '#565143', '#7b7560', '#a09a7e', '#c2bc9c'], RAG = ['#12151d', '#1d2230', '#2b3346', '#3f4a5f'], FUR = ['#100c0d', '#1f1717', '#33262a', '#4a3836', '#66504a', '#87705f'], SORE = ['#3b1d1c', '#7a332f', '#a8564a'], GREY = ['#16171b', '#2a2b31', '#45464c', '#64645f', '#87857a', '#aca894'];
 const sw = f => [0, 1, 0, -1][f];
 
-const ghoul = (f, mode) => sprite(32, 32, g => { // what is left of somebody who waited for a train
+const host = (f, mode) => sprite(32, 32, g => { body(g, f, mode); const P = ['#4b453c', '#756b5a', '#a0937a', '#c8bb9c', '#e6dcc0'], y = Math.abs(sw(f)); for (const [x, b, r] of mode === 'down' ? [[10, 23, 3], [16, 22, 3.6], [21, 24, 2.4]] : [[9, 13, 3.4], [13, 10, 3], [8, 18, 2.6], [17, 4, 2.8], [14, 7, 2.2]]) { g.r(x, b + y, 1, 3, P[1]); g.ball(x, b + y, r, r * 0.65, P); } }); // something has found a use for it
+const ghoul = (f, mode) => sprite(32, 32, g => body(g, f, mode)), body = (g, f, mode) => { // what is left of somebody who waited for a train
   if (mode === 'down') { const j = f & 1; g.ball(14, 26, 9, 3.6, RAG); g.ball(24, 26 - j, 4, 3.6, SICK, 0.05); g.l(6, 27, 1, 29, SICK[2]); g.l(7, 28, 2, 30, SICK[1]); g.l(17, 27, 20 + j, 30, SICK[3]); g.r(26, 26 - j, 2, 1, E[1]); g.r(11, 25, 5, 2, SORE[0]); g.p(13, 25, SORE[2]); g.r(8, 29, 14, 1, E[1]); return; }
   const s = sw(f), y = Math.abs(s), hit = mode === 'attack', run = mode === 'run', k = run ? 3 : 2;
   g.l(12, 22, 11 + s * k, 29, RAG[1]); g.l(13, 22, 12 + s * k, 29, RAG[2]); g.l(14, 22, 13 + s * k, 29, RAG[1]); g.l(17, 22, 17 - s * k, 29, RAG[0]); g.l(18, 22, 18 - s * k, 29, RAG[1]); g.r(11 + s * k, 30, 4, 1, SICK[2]); g.r(17 - s * k, 30, 4, 1, INK);
@@ -13,7 +14,7 @@ const ghoul = (f, mode) => sprite(32, 32, g => { // what is left of somebody who
   const hx = run || hit ? 21 : 19, hy = 8 + y + (mode === 'stand' ? 2 : 0); g.ball(hx, hy, 4.6, 5.2, SICK, 0.05); g.r(hx + 1, hy - 1, 3, 2, INK); g.p(hx + 2, hy - 1, A[2]); g.r(hx + 1, hy + 2, 4, hit ? 4 : 1, E[0]); g.p(hx + 2, hy + 2, A[1]); g.p(hx + 4, hy + 2, A[1]); if (hit) g.p(hx + 3, hy + 5, A[1]);
   g.r(hx - 3, hy - 5, 3, 1, B[1]); g.l(hx - 4, hy - 3, hx - 5, hy + 3, B[1]); g.l(hx - 1, hy - 5, hx + 3, hy - 4, SICK[2]); g.r(hx - 2, hy + 1, 2, 2, SORE[1]); g.p(hx - 2, hy + 1, SORE[2]);
   const arm = hit ? [[14, 14, 22, 15], [22, 15, 30, 12]] : run ? [[14, 14, 21, 18 + s], [21, 18 + s, 27, 15 + s]] : [[13, 14, 11, 20], [11, 20, 13 - s, 26]]; for (const [a, b, c, d] of arm) { g.l(a, b + y, c, d + y, SICK[2]); g.l(a, b + 1 + y, c, d + 1 + y, SICK[4]); } const e = arm[1]; for (const q of [-1, 0, 1]) g.p(Math.min(31, e[2] + 1), e[3] + y + q * 1.5 | 0, A[1]); g.r(10, 14 + y, 3, 3, RAG[3]);
-});
+};
 
 const brood = (f, mode) => sprite(66, 40, g => { // she has not been out of the tunnel for eleven years. She has not needed to
   const run = mode === 'run', s = sw(f) * (run ? 4 : 2), y = run ? -(f & 1) * 2 : 0, eat = mode === 'eat' ? 5 : 0; for (let i = 0; i < 15; i++) g.r(14 - i, 25 + y + Math.round(Math.sin(i / 3 + f) * 2.4) + (i >> 2), 2, i < 6 ? 3 : 2, i % 3 ? K[1] : K[0]);
@@ -45,6 +46,7 @@ const shade = f => sprite(24, 46, g => { // the outline of a man, and nothing in
 
 export const wildBeasts = set => ({
   ghoul: { walk: set(f => ghoul(f)), run: set(f => ghoul(f, 'run')), stand: set(() => ghoul(0, 'stand')), attack: set(f => ghoul(f, 'attack')), down: set(f => ghoul(f, 'down')) },
+  host: { walk: set(f => host(f)), run: set(f => host(f, 'run')), stand: set(() => host(0, 'stand')), attack: set(f => host(f, 'attack')), down: set(f => host(f, 'down')) },
   brood: { walk: set(f => brood(f)), run: set(f => brood(f, 'run')), eat: set(f => brood(f, 'eat')) },
   scav: { walk: set(f => scav(f)), eat: set(f => scav(f, 'eat')), attack: set(f => scav(f, 'attack')) },
   echo: { walk: set(f => echo(f)), attack: set(f => echo(f, 'attack')) }, shade: { walk: set(f => shade(f)) },

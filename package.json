@@ -4,6 +4,6 @@
   "name": "wormwood-station",
   "scripts": {
     "start": "python3 -m http.server 8000",
-    "test": "node test/smoke.mjs && node test/home.mjs && node test/roads.mjs && node test/places.mjs && node test/lore.mjs && node test/deep.mjs && node test/surface.mjs && node test/wild.mjs"
+    "test": "node test/smoke.mjs && node test/home.mjs && node test/roads.mjs && node test/places.mjs && node test/lore.mjs && node test/deep.mjs && node test/surface.mjs && node test/wild.mjs && node test/metro.mjs"
   }
 }
