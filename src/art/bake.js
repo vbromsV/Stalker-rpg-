@@ -121,6 +121,8 @@ export function bake(map) {
   const w = map.w * T, h = map.h * T, [cv, x] = canvas(w, h), im = x.createImageData(w, h), out = new Uint32Array(im.data.buffer);
   const solid = new Uint8Array(w * h), mats = new Uint8Array(w * h), sty = new Uint8Array(w * h);
   const lot = map.lot, city = map.city, scars = city && wear(map), bend = 26;
+  const arc = map.curves && new Uint8Array(w * h); // tunnels that bend: cut out smoothly, not tile by tile
+  if (arc) for (const c of map.curves) for (const [px, py] of c.pts) for (let j = -c.r | 0; j <= c.r; j++) { const half = Math.sqrt(c.r * c.r - j * j) | 0, yy = (py + j) | 0; if (yy >= 0 && yy < h) arc.fill(c.mat, yy * w + Math.max(0, (px - half) | 0), yy * w + Math.min(w, (px + half) | 0)); }
   const at = (a, tx, ty) => (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h ? -1 : a[ty * map.w + tx]);
   for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
     const i = y * w + xx, bx = xx >> 4, by = y >> 4, own = lot && lot[by * map.w + bx];
@@ -139,6 +141,7 @@ export function bake(map) {
     }
     if (xx < 2 || y < 2 || xx > w - 3 || y > h - 3) wl = wl || (map.open && map.open(bx, by) ? 0 : W.ROCK);
     if (scars && !wl && FREE(m)) { const q = scars[i]; if (q) m = q === 2 ? M.WATER : q === 1 ? M.DIRT : q === 3 ? M.DEBRIS : m; }
+    if (arc) { if (arc[i]) { if (wl) { wl = 0; m = arc[i]; } } else if (!wb && map.bent[by * map.w + bx]) wl = W.LINING; }
     solid[i] = wl ? 1 : 0; sty[i] = wl; mats[i] = m;
   }
   // Front faces: walk each column from the bottom up.
