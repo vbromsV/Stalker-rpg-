@@ -47,6 +47,8 @@ export const PROPS10 = { ...P,
 export const calm = x => { const c = x.canvas, im = x.getImageData(0, 0, c.width, c.height), d = im.data; for (let i = 0; i < d.length; i += 4) { const r = d[i], g = d[i + 1], b = d[i + 2]; if (r > g * 1.32 && r > b * 1.32) { const l = r * 0.34 + g * 0.5 + b * 0.16, k = 0.84; d[i] = r * (1 - k) + l * 1.02 * k; d[i + 1] = g * (1 - k) + l * k; d[i + 2] = b * (1 - k) + l * 0.98 * k; } } x.putImageData(im, 0, 0); };
 export const haz = (X, Y, w) => x => { for (let i = 0; i < w; i++) for (let j = 0; j < 4; j++) if (h2(i >> 1, j, 9) > 0.25) { x.fillStyle = (i + j) % 10 < 5 ? A[0] : INK; x.fillRect(X + i, Y + j, 1, 1); } };
 export const ICONS9 = {
+  rucksack: g => { g.r(6, 1, 4, 2, B[2]); g.box(3, 3, 10, 11, B[1], B[3], B[5]); g.r(3, 3, 10, 4, B[4]); g.r(3, 7, 10, 1, B[1]); g.r(5, 6, 1, 4, B[2]); g.r(10, 6, 1, 4, B[2]); g.r(5, 10, 6, 3, B[4]); g.r(5, 10, 6, 1, B[2]); },
+  framepack: g => { g.r(2, 1, 1, 14, S[5]); g.r(13, 1, 1, 14, S[4]); g.r(3, 1, 10, 3, B[4]); g.r(3, 2, 10, 1, B[2]); g.box(3, 4, 10, 10, G[1], G[2], G[4]); g.r(3, 7, 10, 1, G[1]); g.r(5, 6, 1, 3, A[1]); g.r(10, 6, 1, 3, A[1]); g.r(4, 10, 3, 3, G[3]); g.r(9, 10, 3, 3, G[3]); g.r(3, 14, 10, 1, S[3]); },
   bandD: g => { g.ball(8, 8, 6, 4, ['#8f9088', '#b9bab0', '#e2e4d4']); g.ball(8, 8, 3.4, 2, [INK, S[1]]); g.p(4, 6, E[2]); g.p(5, 7, E[2]); },
   bandF: g => { g.ball(8, 6, 6, 3, [E[0], E[1], E[2]]); g.ball(8, 6, 3, 1.4, [INK, E[0]]); g.r(9, 8, 3, 6, E[1]); g.r(6, 8, 3, 5, E[2]); g.p(10, 13, E[3]); },
   tagK: g => { g.l(4, 2, 8, 7, S[5]); g.l(12, 2, 8, 7, S[5]); g.box(5, 7, 7, 7, S[2], S[5], S[7]); g.r(7, 9, 3, 1, S[2]); g.r(7, 9, 1, 4, S[2]); g.r(9, 9, 1, 4, S[2]); g.p(8, 7, INK); },

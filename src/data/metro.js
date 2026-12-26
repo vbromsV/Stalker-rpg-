@@ -4,14 +4,14 @@ export const LINE = {
   rustrun: {
     quest: 'front', places: [
       ['range', 'The Shooting Range', 18, 31, 21, 8, 'The figures at the far end have been given names. Somebody has crossed them out again, one at a time.'],
-      ['toll', 'The Toll', 59, 11, 14, 14, 'A tin with a slit in the lid, and a machine gun, in case you do not feel charitable.'],
-      ['hall', 'Workshop 6', 78, 22, 17, 7, 'They used to mend trains here. Now they mend the holes in each other.'],
+      ['toll', 'The Toll', 57, 11, 16, 14, 'A tin with a slit in the lid, and a machine gun, in case you do not feel charitable.'],
+      ['hall', 'Workshop 6', 82, 22, 13, 7, 'They used to mend trains here. Now they mend the holes in each other.'],
       ['nest', "The Finders' Nest", 73, 34, 25, 11, 'Everything in here belonged to somebody. There is a shelf only for shoes.'],
-      ['noman', "No Man's Land", 109, 11, 15, 14, 'Fourteen steps wide. They have been fighting over it since the spring.'],
-      ['train', 'Zapasnaya', 103, 33, 31, 13, 'An armoured train with washing on it. It will never go anywhere, and that is the point.'],
-      ['depot', 'The Arms Depot', 137, 11, 14, 14, 'Every crate has a number, and every number is in a book, and the book is about you now.'],
-      ['staff', "The Colonel's Office", 141, 33, 18, 10, 'The cup is still warm. They refill it every morning. He has been dead for two years.'],
-      ['gate', 'The Iron Gate', 157, 11, 12, 14, 'Behind it somebody is hammering, and nobody is shooting. You had forgotten what that sounds like.'],
+      ['noman', "No Man's Land", 117, 12, 16, 12, 'Fourteen steps wide. They have been fighting over it since the spring.'],
+      ['train', 'Zapasnaya', 111, 33, 31, 13, 'An armoured train with washing on it. It will never go anywhere, and that is the point.'],
+      ['depot', 'The Arms Depot', 149, 11, 17, 18, 'Every crate has a number, and every number is in a book, and the book is about you now.'],
+      ['staff', "The Colonel's Office", 161, 33, 18, 10, 'The cup is still warm. They refill it every morning. He has been dead for two years.'],
+      ['gate', 'The Iron Gate', 188, 11, 13, 14, 'Behind it somebody is hammering, and nobody is shooting. You had forgotten what that sounds like.'],
       ['cable', 'The Cable Passage', 64, 4, 40, 3, 'You can hear them through the floor. One of them is singing. He has a nice voice.'],
     ],
     fixes: {

@@ -10,7 +10,7 @@ import * as ST from './state.js';
 export const DEV = true;
 const of = (...t) => Object.keys(ITEMS).filter(k => t.includes(ITEMS[k].t));
 const TABS = {
-  arms: ['Weapons', () => [...of('gun', 'melee', 'mod', 'throw', 'ammo')]], made: ['Shaft weapons', () => BASES.map(b => '*' + b[0])], gear: ['Gear', () => [...of('mask', 'filter', 'body', 'tool', 'rope', 'gear')]], cash: ['Money', () => ['$round', '$cap']],
+  arms: ['Weapons', () => [...of('gun', 'melee', 'mod', 'throw', 'ammo')]], made: ['Shaft weapons', () => BASES.map(b => '*' + b[0])], gear: ['Gear', () => [...of('mask', 'filter', 'body', 'tool', 'rope', 'gear', 'back')]], cash: ['Money', () => ['$round', '$cap']],
   mat: ['Materials', () => of('mat')], food: ['Food', () => of('food')], seed: ['Seeds', () => of('seed')], home: ['For home', () => of('place')], junk: ['Odds', () => of('junk')], story: ['Story', () => of('quest')],
 };
 const NOTE = { made: 'Made with random properties, new ones every time you take one. As if found at depth 10.', cash: 'Clean rounds come 100 at a time, caps 500 at a time.', story: 'These belong to people in the game. Taking one here can skip a piece of their story.' };

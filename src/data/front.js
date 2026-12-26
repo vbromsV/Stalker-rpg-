@@ -3,7 +3,7 @@ import { S, B, G, E, A } from '../palette.js';
 
 export const POSTS = ['toll', 'hall', 'noman', 'depot', 'gate'];
 export const POST = { // x = where the barrier stands, in tiles
-  toll: { n: 'The Toll', x: 64 }, hall: { n: 'The Hall Barrier', x: 98 }, noman: { n: "No Man's Land", x: 116 }, depot: { n: 'The Depot Barrier', x: 137 }, gate: { n: 'The Iron Gate', x: 160 },
+  toll: { n: 'The Toll', x: 64 }, hall: { n: 'The Hall Barrier', x: 98 }, noman: { n: "No Man's Land", x: 124 }, depot: { n: 'The Depot Barrier', x: 157 }, gate: { n: 'The Iron Gate', x: 192 },
 };
 export const START = { toll: 'fin', hall: 'fin', noman: null, depot: 'col', gate: 'col' };
 export const SIDE = {

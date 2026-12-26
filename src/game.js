@@ -168,7 +168,7 @@ function useHeld(first) {
     soil.crop = it.crop; soil.d = s.trait === 'garden' ? 1 : 0; ST.remove(s, h.id, 1); s.st.plant++; sfx.plant(); G.xp(1); if (CROPS[it.crop].lamp && !lampNear(tx, ty)) G.toast('This plant needs a powered Grow Lamp nearby', 'm_growlamp'); return;
   }
   if (it.t === 'food') { eat(s.hot); p.cd = 0.5; return; }
-  if (it.t === 'mask' || it.t === 'body') { equip(s.hot); return; }
+  if (it.t === 'mask' || it.t === 'body' || it.t === 'back') { equip(s.hot); return; }
   if (it.t === 'filter') { fitFilter(h.id); return; } if (it.t === 'throw') { DP.toss(h, it); return; } if (it.t === 'rope') { DP.rope(); return; }
   if (it.t === 'place') { placeItem(it, h, tx, ty); return; }
   if (it.t === 'quest') G.toast('Play it in a radio with a tape deck.');
@@ -208,8 +208,8 @@ export function eat(i) {
   const s = S(), h = s.inv[i], it = ITEMS[h.id], k = s.perks.stomach ? 1.4 : 1; s.hp = Math.min(ST.hpCap(s), s.hp + (it.heal || 0) * k); s.en = Math.min(100, s.en + (it.en || 0) * k); s.rad = clamp(s.rad + (it.rad || 0), 0, 100); if (it.buff) s.buffs[it.buff[0]] = it.buff[1];
   h.n--; if (!h.n) s.inv[i] = null; sfx.pop(); if (it.heal) float(G.p.x, G.p.y - 28, '+' + Math.round(it.heal * k), '#a9bc7c'); if (it.rad < 0) float(G.p.x, G.p.y - 36, it.rad + ' RAD', '#a4e6c4');
 }
-export function equip(i) { const s = S(), h = s.inv[i], sl = ITEMS[h.id].t; const old = s[sl]; s[sl] = h; s.inv[i] = old; if (sl === 'mask') G.toast('Press G to pull the mask on'); if (!s.mask) s.maskOn = 0; sfx.build(); }
-export function unequip(sl) { const s = S(); if (!s[sl]) return; const left = ST.add(s, s[sl].id, 1, s[sl]); if (left) { G.toast('Your pockets are full'); return; } s[sl] = null; if (sl === 'mask') s.maskOn = 0; }
+export function equip(i) { const s = S(), h = s.inv[i], sl = ITEMS[h.id].t; if (sl === 'back') { if (ST.carry(s, h, i)) sfx.build(); else G.toast('Everything you carry does not fit in that one'); return; } const old = s[sl]; s[sl] = h; s.inv[i] = old; if (sl === 'mask') G.toast('Press G to pull the mask on'); if (!s.mask) s.maskOn = 0; sfx.build(); }
+export function unequip(sl) { const s = S(); if (!s[sl]) return; if (sl === 'back') { if (ST.carry(s, null)) sfx.pop(); else G.toast('Empty some pockets first'); return; } const left = ST.add(s, s[sl].id, 1, s[sl]); if (left) { G.toast('Your pockets are full'); return; } s[sl] = null; if (sl === 'mask') s.maskOn = 0; }
 export function fitFilter(want) { const id = ITEMS[want]?.t === 'filter' ? want : G.count('filter') ? 'filter' : 'bigfilter'; const s = S(); if (!s.mask) { G.toast('You need a gas mask first'); sfx.no(); return false; } if (s.filter > 100) { G.toast('The filter is still good'); return false; } if (!ST.remove(s, id, 1)) return false; s.filter = (ITEMS[id].secs || 120) * (s.perks.breath ? 1.5 : 1); sfx.reload(); G.toast('New filter fitted', 'filter'); return true; }
 export function toggleMask() { const s = S(); if (!s.mask) { G.toast('You have no gas mask'); return; } if (!s.maskOn && s.filter <= 0 && !fitFilter()) { G.toast('No filter left', 'filter'); return; } s.maskOn = s.maskOn ? 0 : 1; sfx.click(); }
 

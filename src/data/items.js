@@ -31,6 +31,8 @@ export const ITEMS = {
   gasmask: { n: 'Gas Mask', t: 'mask', val: 220, d: 'Blocks most radiation while a filter lasts. Press G to pull it on.' },
   barkheart: { n: 'Heartwood Stock', t: 'mod', val: 320, mod: { spread: 0.5, reload: 0.85, dmg: 1.1 }, d: 'Wood that grew without light. Halves the spread, reloads quicker, 10% more damage. It is warm.' },
   wolfcoat: { n: 'Wolf Coat', t: 'body', val: 420, armor: 0.28, rad: 0.05, slow: 1.06, d: 'Takes 28% off every blow, and you walk a little faster in it. You try not to think about whose it was.' },
+  rucksack: { n: 'Canvas Rucksack', t: 'back', val: 150, room: 9, d: 'Worn on the back. Nine more pockets. Somebody has sewn a name into it, and somebody else has cut it out.' },
+  framepack: { n: 'Frame Pack', t: 'back', val: 430, room: 18, d: 'Army canvas on a steel frame. Eighteen more pockets. It creaks, but it has carried a stove.' },
   coat: { n: 'Padded Coat', t: 'body', val: 110, armor: 0.16, rad: 0.05, d: 'Quilted cotton, three layers. Takes 16% off every blow.' },
   rig: { n: 'Stalker Rig', t: 'body', val: 480, armor: 0.34, rad: 0.25, d: 'Rubberised, plated, mended a hundred times. 34% protection, 25% less radiation.' },
   plate: { n: 'Forge Plate', t: 'body', val: 720, armor: 0.48, rad: 0.05, slow: 0.93, d: 'Boiler steel on leather straps. 48% protection. You walk a little slower, and much more bravely.' },

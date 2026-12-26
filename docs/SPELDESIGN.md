@@ -136,6 +136,7 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - Rybachya är byggt på pålar: tätt runt ståndet, lugnare mot kanterna.
 
 **Rostlinjen (km 14, Kuznechnaya)** har samma grund, men här är det människorna som är faran:
+- Tunneln är sex steg bred och vidgas bara vid stationer och spärrar. Emellan finns nischer, ett gammalt sidorör, ett dubbelrör, ett stickspår och ett magasin. Tomma öppna ytor ska undvikas.
 - Fem spärrar längs samma tunnel: Tullen, Hallen, Ingenmansland, Depån och Järnporten. Tre grupper slåss om dem: Desertörerna, Upphittarna och Kolonnen. Fronten rör sig högst ett steg per natt, även när spelaren är borta. Ju mer någon håller, desto svagare står de, så ingen vinner för gott.
 - Vid varje spärr: betala (tull, böter eller mat), vara vän, smyga utan att synas, gå Kabelgången förbi allihop, eller skjuta. Går man förbi osedd händer inget. Blir man sedd skjuter hela gruppen resten av dagen.
 - Strålkastaren avslöjar, men går att skjuta sönder. Kulsprutan ser bara åt väster. Skölden stoppar skott framifrån. Taggtråden river, bromsar och skramlar. Sandsäckar stoppar kulor.
@@ -160,3 +161,5 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - `npm test` spelar igenom de viktigaste delarna i en webbläsare och säger till om något har gått sönder. Kräver Playwright.
 - All grafik, alla ljud och alla kartor ritas av koden i `src/`. Typsnittet är Jersey 15 (fri licens, se `fonts/OFL.txt`).
 - Föremål, recept, priser och perks ligger i `src/data/items.js`. Personer, samtal, butiker och uppdrag ligger i `src/data/people.js`. Rybachya och Kuznechnaya ligger i `src/places.js`, `src/maps2.js` och `src/data/places.js`, ryktet i `src/repute.js` och vapnens minne i `src/memory.js`, folktrons väsen i `src/lore.js`, `src/data/lore.js` och `src/maps3.js`, och minnets data i `src/data/memory.js`. De som flyttar in, rådets frågor och radion ligger i `src/data/residents.js`, och reglerna för livet hemma i `src/home.js`. Dressinen ligger i `src/car.js`. Karavanernas vägar, risker och resande ligger i `src/data/roads.js`, och reglerna för dem i `src/roads.js`. Kartorna ligger i `src/maps.js`.
+
+**Ryggsäckar:** bärs i en egen ruta (Pack) och köps hos Gleb på marknaden. Canvas Rucksack ger 9 fickor till, Frame Pack 18. Köper man en större tas den på direkt, även med fulla fickor. Man kan inte ta av den om innehållet inte får plats.

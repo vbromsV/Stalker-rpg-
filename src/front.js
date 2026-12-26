@@ -37,8 +37,8 @@ function garrison(p) {
   const own = F().own[p], x = POST[p].x; if (!own) return; if (own === 'me') { const m = F().me[p]; let i = 0; if (m.crew) man('me', (x - 1.6) * T, 18.8 * T, { who: m.crew, crew: m.crew, post: p, hp: 110, max: 110 }); for (; i < m.hired; i++) man('me', (x + (i ? 2.4 : 1.4)) * T, (i ? 21.6 : 17.6) * T, { hired: 1, post: p }); if (m.up.mg && (m.crew || m.hired)) { const g = G.foes.filter(f => f.side === 'me' && f.post === p).pop(); g.x = g.hx = (x - 2.9) * T; g.y = g.hy = 23.7 * T; g.still = 1; g.mg = 1; g.gun = 'shveika'; } return; }
   if (F().broken[p]) return; const n = size(p) - (F().fallen[p]?.n || 0); spots(x, p).slice(0, size(p)).filter(q => !(q[2].mg && p === 'toll')).concat(p === 'toll' ? [[x + 6, 20.6, {}]] : []).slice(0, n).forEach(([a, b, o]) => man(own, a * T, b * T, { ...o, post: p }));
 }
-const BASE = { des: [[114, 43.6], [119.6, 44.6], [128, 43.6], [109.6, 43], [121.6, 41.4]], fin: [[82, 42.4], [90, 40.4], [94, 41.6], [78, 42]], col: [[146, 39.6], [154, 40], [149.6, 42]] };
-const CHIEF = { des: ['stepan', 118.4, 41.6], fin: ['shilo', 86.6, 43], col: ['orlov', 150, 39.4] };
+const BASE = { des: [[122, 43.6], [127.6, 44.6], [136, 43.6], [117.6, 43], [129.6, 41.4]], fin: [[82, 42.4], [90, 40.4], [94, 41.6], [78, 42]], col: [[166, 39.6], [174, 40], [169.6, 42]] };
+const CHIEF = { des: ['stepan', 126.4, 41.6], fin: ['shilo', 86.6, 43], col: ['orlov', 170, 39.4] };
 export function arrive(id) {
   L.war = 0; L.siege = null; G.p.mg = null; if (id === 'kuzn') { if (!S().q.front) G.quest('front'); return; } if (!here()) return; const s = S(), f = F(); f.seen = 1;
   for (const p of POSTS) if (f.fallen[p] && s.day - f.fallen[p].day > 1 && !f.broken[p]) delete f.fallen[p]; for (const p of POSTS) garrison(p);
@@ -48,7 +48,7 @@ export function arrive(id) {
 }
 function skirmish() { // whoever wants the middle meets there. They do not wait for you to be ready
   const f = F(), k = S().day; if (L.war || f.own.noman || f.warday === k || f.siege?.day === k) return; if (Math.abs(G.p.x - X('noman')) > 330 || G.p.y > 25 * T || G.p.y < 11 * T) return; L.war = 1; f.warday = k; const near = p => { const o = f.own[p]; return o && o !== 'me' ? o : null; }, a = near('hall') === 'fin' && rng(k * 31)() < 0.5 ? 'fin' : 'des', b = near('depot') && near('depot') !== a ? near('depot') : a === 'col' ? 'fin' : 'col', x = X('noman');
-  for (let i = 0; i < 3; i++) { man(a, x - (6 + (i % 2)) * T, (17 + i * 2.6) * T, { dir: 2, gun: i ? 0 : 'nagan', patrol: 1 }); man(b, x + (6 + (i % 2)) * T, (16 + i * 2.6) * T, { patrol: 1, shield: i === 1 ? 1 : 0 }); } G.toast(`Shooting ahead. ${SIDE[a].n} and ${SIDE[b].n.replace('The', 'the')}`);
+  for (let i = 0; i < 3; i++) { man(a, x - (4.6 + (i % 2)) * T, (16.8 + i * 1.8) * T, { dir: 2, gun: i ? 0 : 'nagan', patrol: 1 }); man(b, x + (4.6 + (i % 2)) * T, (17 + i * 1.8) * T, { patrol: 1, shield: i === 1 ? 1 : 0 }); } G.toast(`Shooting ahead. ${SIDE[a].n} and ${SIDE[b].n.replace('The', 'the')}`);
 }
 
 // ---------- how they think ----------
@@ -164,7 +164,7 @@ function lose(p, to, lines) { const f = F(), m = f.me[p]; if (m.crew) { const w 
 // ---------- when they want it back ----------
 function siege(dt) {
   const f = F(), g = f.siege, p = G.p; if (!g || g.day !== S().day) return; const x = X(g.post); if (!L.siege) { if (Math.abs(p.x - x) > 260 || p.y > 26 * T || p.y < 11 * T) return; L.siege = { wave: 0, t: 5 }; G.toast(`They are coming from the ${fromEast(g.side, g.post) ? 'east' : 'west'}. Get behind something`); sfx.horn?.(); return; }
-  const q = L.siege; q.t -= dt; if (q.wave < 2 && (q.t <= 0 || (q.wave && !G.foes.some(o => o.siege)))) { q.wave++; q.t = 24; const e = fromEast(g.side, g.post) ? 1 : -1, n = 2 + q.wave + Math.min(2, (f.raids / 3) | 0); for (let i = 0; i < n; i++) man(g.side, x + e * (250 + (i >> 1) * 22), (14.4 + (i % 4) * 2.7) * T, { siege: g.post, dir: e > 0 ? 3 : 2, shield: q.wave === 2 && i < 2 ? 1 : 0 }); const o = G.foes.find(o => o.siege); if (o) bark(o, pick(SAY[g.side].fight), 3); if (friend('des') && g.side !== 'des' && q.wave === 1) { man('me', x + 20, 20 * T, { post: g.post, ally: 1 }).look = person(SIDE.des.looks[0]); G.toast('A Deserter has come to help. They forget nothing'); } }
+  const q = L.siege; q.t -= dt; if (q.wave < 2 && (q.t <= 0 || (q.wave && !G.foes.some(o => o.siege)))) { q.wave++; q.t = 24; const e = fromEast(g.side, g.post) ? 1 : -1, n = 2 + q.wave + Math.min(2, (f.raids / 3) | 0); for (let i = 0; i < n; i++) man(g.side, x + e * (250 + (i >> 1) * 22), (16.8 + (i % 4) * 1.4) * T, { siege: g.post, dir: e > 0 ? 3 : 2, shield: q.wave === 2 && i < 2 ? 1 : 0 }); const o = G.foes.find(o => o.siege); if (o) bark(o, pick(SAY[g.side].fight), 3); if (friend('des') && g.side !== 'des' && q.wave === 1) { man('me', x + 20, 20 * T, { post: g.post, ally: 1 }).look = person(SIDE.des.looks[0]); G.toast('A Deserter has come to help. They forget nothing'); } }
 }
 function held() { const f = F(), g = f.siege; if (!g) return; f.siege = null; f.raids++; f.calm = S().day + 3; f.pow[g.side] = Math.max(0.3, f.pow[g.side] - 0.2); L.siege = null; S().rounds += 6 + Math.min(6, f.raids); G.xp(90); sfx.quest(); G.toast(`${POST[g.post].n} holds. They left ${6 + Math.min(6, f.raids)} clean rounds behind`); G.ui.place(POST[g.post].n, 'It holds'); }
 
