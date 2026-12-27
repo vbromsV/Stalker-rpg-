@@ -20,3 +20,10 @@ Skisser som är ritade men inte byggda. Vi samlar flera och väljer sedan vad so
 Inga tomma salar med utspridda saker. Husen är hopbyggda i flera våningar utan mellanrum, av allt folk har hittat. Stationsväggen skymtar bara här och där. Det öppna är gångar och några få samlingsplatser. Det mesta är kuliss och behöver inte gå att gå in i. Ett fåtal ställen går att använda, och de ska synas på ljus och folk.
 
 **Färgregel:** väggar och byggen har materialets egen färg: grått trä, naken plåt, rost, betong, tyg som smutsats ner. Det är spikat, svetsat eller bara ställt ihop av sådant som hittats på stationen eller burits ner från ytan. Stark färg sparas till ljus: lampor, eld, neon, scenen och de ställen man kan använda. Färg betyder alltså att något händer där.
+
+**Tre delar som bryter av:**
+- **Stora byggen:** pelartornet, vagnen på högkant och husbron över Stora trappan. De ska synas på håll och hjälpa spelaren att hitta.
+- **Undersidan:** egen slinga längst ner. Låga, sneda hus, vatten på golvet, en gångväg av plank, läckande rör, svampodling och strålande tunnor.
+- **Rådets kvarter:** stationens gamla sal, det enda som aldrig byggts över. Rakt, helt och upplyst, men slitet. Grind och vakter.
+
+Skillnaden mellan rik och fattig syns på raka väggar, hela fönster och ljus, inte på starkare väggfärger.
