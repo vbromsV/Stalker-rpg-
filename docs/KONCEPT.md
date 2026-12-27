@@ -27,3 +27,13 @@ Inga tomma salar med utspridda saker. Husen är hopbyggda i flera våningar utan
 - **Rådets kvarter:** stationens gamla sal, det enda som aldrig byggts över. Rakt, helt och upplyst, men slitet. Grind och vakter.
 
 Skillnaden mellan rik och fattig syns på raka väggar, hela fönster och ljus, inte på starkare väggfärger.
+
+## Byggregeln på fler platser, med början hemma
+
+Ledningen vill ha Huvudstadens tänk (mer saker, mer variation, allt flyter ihop) på många av de andra områdena. Ordning: hemmet först, skiss innan bygge.
+
+**Hemmet (skiss, väntar på svar):** `utkast/hemmet-1` till `-3` och `utkast/hemmet.js`.
+- Tätheten växer med spelet: slitet och tomt vid start, fullt när tolv personer bor där.
+- Varje person som flyttar in bygger en egen stuga som visar vem det är och vad personen gör. Två våningar längs norra spåret, två vid vaktposten.
+- Pelarna blir möbler, tågvagnen får takodling och veranda, tunneln får vakttorn, jorden får plankkanter.
+- Mitten av perrongen och all odlingsjord hålls fri åt spelaren.
