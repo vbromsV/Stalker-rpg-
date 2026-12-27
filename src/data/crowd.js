@@ -50,4 +50,13 @@ export const CROWD = {
     k_drunk: { n: 'Man on leave', look: L(G, 1, 'hair', B, 2, { beard: B[1] }), at: [11.4, 24.9], dir: 3, night: 1, l: ['Tomorrow we shoot at each other again. Tonight he is paying.', 'I have a sister. Had. Have.'] },
     k_guard: { n: 'Sentry', look: L(R, 1, 'helmet', S, 1, { armor: 1 }), at: [56, 31.6], dir: 3, night: 1, l: ['Behind me there is nothing. I guard it.', 'If the wall knocks, I am supposed to write it down.'] },
   },
+  home: { // lodgers: they rent a hole to sleep in, and bring their own bread. from = how many have to live here before they come
+    h_salt: { n: 'Lodger', from: 1, look: L(B, 1, 'hood', B, 1, { pack: 1 }), way: [[20, 24.6], [33, 25.4], [47, 25.4]], l: ['Sixty centimetres wide. I have measured. I am sixty-two.', 'It is not a coffin. A coffin you do not pay for.'] },
+    h_night: { n: 'Night worker', from: 3, look: L(S, 1, 'cap', S, 1), at: [37.4, 21.6], dir: 0, night: 1, l: ['She has the hole by day and I have it by night. We have never met. She leaves it tidy.', 'I dream in there that I am a letter.'] },
+    h_mum: { n: 'Mother of two', from: 4, look: L(A, 1, 'kerchief', E, 1, { skirt: 1 }), at: [26.6, 24.8], dir: 0, l: ['Two in the bottom one, and me on top. When it rains upstairs we all hear it.', 'They sleep best with the lid on.'] },
+    h_kid: { n: 'Boy', from: 4, look: L(U.concat(U[3]), 1, 'hair', B, 1, { small: 1 }), way: [[27.4, 25.4], [21, 22.8], [28.4, 21.8]], l: ['I have a door! It is this big!', 'If you knock three times, that is me.'] },
+    h_old: { n: 'Old lodger', from: 6, look: L(G, 2, 'ushanka', G, 2, { beard: S[6] }), at: [20.6, 21.4], dir: 0, l: ['I had four rooms once, and I was never in three of them.', 'You get used to the ceiling. You get to know it.'] },
+    h_dig: { n: 'Digger', from: 7, look: L(B, 2, 'helmet', S, 0, { beard: B[1] }), way: [[46, 25.4], [46, 30], [40, 31.6], [46, 30]], l: ['In, sleep, out, dig. In, sleep, out, dig.', 'Somebody has written "home" on the inside of my lid. It was not me.'] },
+    h_pair: { n: 'Seamstress', from: 9, look: L(E, 2, 'bun', R, 1, { skirt: 1 }), at: [52.4, 23], dir: 3, l: ['We have two holes, side by side. We have made a small window between them.', 'Curtains. Everything is better with curtains.'] },
+  },
 };

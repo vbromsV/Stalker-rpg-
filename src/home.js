@@ -11,10 +11,13 @@ import { G, enter, mapState, free, noise, bark, drop, spawnFoe, hurtFoe, sleep, 
 import { sfx } from './audio.js';
 import { person } from './art/people.js';
 import * as ST from './state.js';
+import * as CB from './cabins.js';
+import { START } from './data/cabins.js';
+import { stage } from './maps8.js';
 
 const S = () => G.S, H = () => G.S.h, home = () => mapState('home'), bye = ['Leave', null], many = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`;
 export const NEED = { purifier: 2, fan: 2, growlamp: 1, flood: 1, fish: 1, press: 1 };
-export const homeKey = f => 'home' + ['west', 'dorm', 'cistern', 'sick', 'common'].map(k => (f[k] ? '+' + k[0] + k[1] : '')).join('');
+export const homeKey = f => 'home' + ['west', 'dorm', 'cistern', 'sick', 'common'].map(k => (f[k] ? '+' + k[0] + k[1] : '')).join('') + (S() ? stage(S()) : '');
 const log = t => { const l = S().log; if (!l.includes(t)) l.push(t); if (l.length > 40) l.shift(); };
 
 // ---------- who lives here ----------
@@ -38,7 +41,7 @@ export const foodNeed = () => { const l = H().law.bowls; let n = settled().lengt
 export function cosy() { const seen = {}; let n = 0; for (const m of home().placed) { const c = ITEMS['m_' + m.p]?.cosy; if (!c) continue; seen[m.p] = (seen[m.p] || 0) + 1; n += seen[m.p] === 1 ? c : seen[m.p] === 2 ? c / 2 : 0; } return Math.min(30, Math.round(n)); }
 export function moodWhy() { // [reason, amount]: shown on the Station page exactly as it is counted
   const s = S(), h = H(), l = h.law, st = G.station(), o = [['Being alive', 45]], add = (t, n) => n && o.push([t, n]);
-  add('A nicer home', cosy()); add('Music', work('music', 6, 10)); add('The Long Table', s.flags.common ? 10 : 0); add('Needs that were met', Math.min(8, h.folk.filter(f => f.need).length)); add('Marshal the pig', h.pig && s.day - h.pig <= 2 ? 3 : 0); add('The one in the wall', h.wall.met ? 4 : 0); add('Evenings together', s.day - h.sat <= 2 ? 4 : 0); add('A candle at the wall', s.day - h.candle <= 1 ? 2 : 0);
+  add('A nicer home', cosy()); add('Music', work('music', 6, 10)); add('The Long Table', s.flags.common ? 10 : 0); add('Needs that were met', Math.min(8, h.folk.filter(f => f.need).length)); add('Marshal the pig', h.pig && s.day - h.pig <= 2 ? 3 : 0); add('The one in the wall', h.wall.met ? 4 : 0); add('Evenings together', s.day - h.sat <= 2 ? 4 : 0); add('Cabins people are proud of', CB.pride()); add('A candle at the wall', s.day - h.candle <= 1 ? 2 : 0);
   add('Thin soup', l.bowls === 0 ? -6 : 0); add('Full bowls', l.bowls === 1 ? 8 : 0); add('The loudspeakers are quiet', l.three === 1 ? 5 : 0); add('Lessons', l.school === 0 ? 3 : 0); add('Children working', l.school === 1 ? -5 : 0); add('A gun by every bed', l.guns === 0 ? -4 : 0); add('No guns lying about', l.guns === 1 ? 4 : 0); add('Dry weekdays', l.spirit === 0 ? -4 : 0); add('A drink in the evening', l.spirit === 1 ? 6 : 0); add('Strangers get a name', l.wall === 0 ? 4 : 0);
   const no = people().length - beds(); add('People sleep on the floor', no > 0 ? -Math.min(15, no * 4) : 0); add('Stale air', st.airNeed > st.airCap ? -15 : 0); add('Empty bowls', h.hungry ? -25 : 0); add('We lost someone', s.day - (h.lost || -99) <= 5 ? -12 : 0); add('Something else is in the wall', h.wall.other ? -8 : 0); return o;
 }
@@ -47,7 +50,7 @@ export const moodWord = m => (m >= 85 ? 'People sing while they work' : m >= 70 
 export const mood = n => (H().mood = clamp(H().mood + n, 0, 100));
 
 // Put things in the crates at home. What does not fit lies by the wagon in the morning.
-export function stow(id, n) { const st = home().store; for (const k in st) { const c = st[k], m = ST.stackMax(id); for (let i = 0; i < c.length && n > 0; i++) if (c[i] && c[i].id === id && c[i].n < m) { const q = Math.min(n, m - c[i].n); c[i].n += q; n -= q; } for (let i = 0; i < c.length && n > 0; i++) if (!c[i]) { const q = Math.min(n, m); c[i] = { id, n: q }; n -= q; } } if (n > 0) (G.morning ||= []).push([id, n]); }
+export function stow(id, n) { const st = home().store; if (!st.hc1) { st.hc1 = Array(18).fill(null); START.forEach(([id, n], i) => (st.hc1[i] = { id, n })); } for (const k in st) { const c = st[k], m = ST.stackMax(id); for (let i = 0; i < c.length && n > 0; i++) if (c[i] && c[i].id === id && c[i].n < m) { const q = Math.min(n, m - c[i].n); c[i].n += q; n -= q; } for (let i = 0; i < c.length && n > 0; i++) if (!c[i]) { const q = Math.min(n, m); c[i] = { id, n: q }; n -= q; } } if (n > 0) (G.morning ||= []).push([id, n]); }
 
 // ---------- somebody at the gate ----------
 const pool = () => Object.keys(FOLK).filter(id => !H().used.includes(id));
@@ -70,7 +73,7 @@ function resident(id) {
   const f = who(id), d = FOLK[id], h = H(); if (h.gate && h.gate.id === id) return plea(id); if (!f) return { t: '...', o: [bye] };
   const o = [], n = d.need; if (!f.need && !f.asked) { f.asked = 1; return { t: `${d.lines[0]}\n\nThere is one thing, if it is not too much to ask.`, o: [['What is it?', () => ({ t: n.t, o: [["I'll see what I can do", null]] })], bye] }; }
   if (!f.need) { if (n.item && G.count(n.item) >= n.n) o.push([`Give ${n.n > 1 ? n.n + ' × ' : ''}${ITEMS[n.item].n}`, () => { G.takeItem(n.item, n.n); return content(f); }]); else if (n.prop && has(n.prop)) return content(f); else o.push(['What was it you needed?', () => ({ t: n.t + `\n\n(${n.item ? (n.n > 1 ? n.n + ' × ' : '') + ITEMS[n.item].n + ', from your pockets' : ITEMS['m_' + n.prop].n + ', placed anywhere at home'})`, o: [bye] })]); }
-  if (!d.kid) o.push([`About your work (${JOBS[jobOf(f)].n})`, () => duty(f)]); o.push(bye);
+  o.push([d.kid ? 'Show me your cabin' : 'About your cabin', () => { G.ui.close(); CB.open(f); return null; }]); if (!d.kid) o.push([`About your work (${JOBS[jobOf(f)].n})`, () => duty(f)]); o.push(bye);
   return { t: pick(d.lines), o };
 }
 function content(f) { f.need = S().day; mood(3); G.xp(25); sfx.quest(); G.toast(`${FOLK[f.id].n} feels at home and works better`); return { t: FOLK[f.id].need.y, o: [bye] }; }
@@ -179,7 +182,7 @@ export function dawn(lines, bad) {
   let wet = 0; const wet1 = q => { if (q.crop && !q.w && s.water >= 1) { q.w = 1; s.water--; wet++; } }; for (const m of hm.placed) if (m.p === 'drip') for (const k in hm.soil) { const [x, y] = k.split(',').map(Number); if (Math.abs(x * T + 8 - m.x) < 26 && Math.abs(y * T + 8 - (m.y - 5)) < 26) wet1(hm.soil[k]); }
   let can = Math.round(work('garden', 6, 9) * up); for (const q of Object.values(hm.soil)) if (can > 0 && q.crop && !q.w) { wet1(q); can--; } if (wet) lines.push(`${many(wet, 'bed')} had been watered before you got up.`);
   for (const w of workers('scav')) { const got = {}, k = Math.round((lvl(w) > 1 ? 4 : 2) * up); for (let i = 0; i < k; i++) { const [id, a, b] = pick([['scrap', 2, 4], ['wood', 1, 3], ['cloth', 1, 2], ['wire', 1, 2], ['glass', 1, 2], ['chem', 1, 1], ['elec', 1, 1], ['bottle', 1, 2]]); got[id] = (got[id] || 0) + irange(a, b); } for (const i in got) stow(i, got[i]); lines.push(`${first(w.id)} came home with ${Object.entries(got).map(([i, n]) => `${n} ${ITEMS[i].n}`).join(', ')}.`); }
-  for (const w of workers('tailor')) if (lvl(w) > 1 || s.day % 2) { stow('bandage', 1); stow('cloth', 2); lines.push(`${first(w.id)} left a bandage and 2 Cloth in the crate.`); }
+  CB.dawn(lines); for (const w of workers('tailor')) if (lvl(w) > 1 || s.day % 2) { stow('bandage', 1); stow('cloth', 2); lines.push(`${first(w.id)} left a bandage and 2 Cloth in the crate.`); }
   for (const w of workers('chem')) if (lvl(w) > 1 || s.day % 2) { const g = s.day % 4 < 2 ? ['powder', 5] : ['filter', 1]; stow(...g); lines.push(`${first(w.id)} left ${g[1]} ${ITEMS[g[0]].n} in the crate.`); }
   const c = Math.round(work('trade', 10, 18) * up * (h.done.paid ? 1.5 : 1)); if (c) { s.caps += c; lines.push(`${first(workers('trade')[0].id)} pays you ${c} caps.`); } const t = work('teach', 9, 16) + (h.law.school === 0 ? 7 : 0); if (t) G.xp(t); if (h.law.school === 1) { stow('scrap', 3); stow('wire', 1); } const med = work('medic', 15, 25) + (f.sick ? 10 : 0); if (med) s.rad = Math.max(0, s.rad - med);
   for (const m of hm.placed) { if (m.job === 1) { m.job = 2; lines.push(`${ITEMS['m_' + m.p].n}: ${PROC[m.p].out[1]} ${ITEMS[PROC[m.p].out[0]].n} ready.`); } if (m.p === 'pigpen' && m.fed >= 3) { m.fed = 0; stow('pork', 2); lines.push('One of the piglets has been traded. 2 Pork in the crate. Marshal has not been told.'); } }
@@ -262,6 +265,7 @@ export function walkTo(n, [x, y]) { // find a way round pillars and furniture
   const p = []; for (let i = end; i !== a; i = prev[i]) p.push([(i % W) * T + 8, ((i / W) | 0) * T + 10]); n.path = p.reverse(); n.ax = (end % W) * T + 8; n.ay = ((end / W) | 0) * T + 10; n.go = null;
 }
 export function tick(dt) { // every frame at home
+  CB.tick(dt); if (G.morning && !G.paused && !G.raid) { const m = G.morning; G.morning = null; for (const [id, n] of m) G.give(id, n); } // no room in the crates: into the pack, or on the floor
   const s = S(), h = H(); const st = (G.stT = (G.stT || 0) - dt) <= 0 ? ((G.stT = 0.5), G.station()) : null; if (st) for (const q of G.props) { if (q.placed) { q.on = st.run.has(q.id) || !(NEED[q.p] || q.p === 'dieselgen'); if (PROC[q.p]) { q.job = home().placed.find(m => m.id === q.id)?.job || 0; q.on = q.job === 1; } } if (q.p === 'plate') q.full = h.wall.on ? 1 : 0; }
   if (G.raid) { raid(dt); return; }
   if (tonight()) { if (s.min >= 1200 && h.rung !== s.day) { h.rung = s.day; sfx.bell(); G.toast('Yegor rings the bell. One hour.'); } if (s.min >= 1260) { begin(); return; } }

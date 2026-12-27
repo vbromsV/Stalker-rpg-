@@ -179,3 +179,13 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - *Kliniken, badet, pantbanken (nytt varje dag), Aunties disk (bara på natten).*
 - *Medborgarskap:* arbetspass, tolv leveranser, 25 i anseende och 15 skott. Då får man rösta i Rådet en gång i veckan, gå gratis på teater och betala halv hyra.
 - Kod för detta: `src/quarters.js`.
+
+## Hemmet växer ihop
+
+- Var och en som flyttar in får en egen stuga. Fem står längs norra spåret, två på plattformens östra kant och fem ovanpå de andra. Sparas i `folk[].slot`.
+- En tjänst per dag och stuga (kräver humör 25). Alla tolv yrken gör något eget. Siffrorna finns i `src/data/cabins.js`.
+- Stugan byggs ut två gånger med material (`folk[].cab` 1 till 3): bättre tjänst, finare stuga och lite bättre humör.
+- Sovkapslar går inte att använda. De är till för känslan: de flesta är stängda, några har gardin, lampa eller fötter som sticker ut. Ljud hörs då och då, mest på natten.
+- Stationen har tre steg (under 3, 3 till 7, minst 8 boende) och backar aldrig (`h.grown`). Inhyrda främlingar syns fler och fler.
+- Allt som bara är till för ögat flyttar på sig för spelarens egna saker, odlingar och gångvägar (`src/maps8.js`).
+- Test: `test/cabins.mjs`.

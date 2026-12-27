@@ -7,6 +7,8 @@ import { LOCALS } from './data/places.js';
 import { kuzn } from './maps2.js';
 import { rustrun } from './maps6.js';
 import { capital } from './maps7.js';
+import { settle } from './maps8.js';
+import { START } from './data/cabins.js';
 import { bluerun, rybachya } from './maps5.js';
 import { wood } from './maps3.js';
 import { FOLK as LORE } from './data/lore.js';
@@ -83,7 +85,7 @@ function home(state) {
   // life on the platform
   m.put('pantry', 45.3, 20.2).put('plate', 19.4, 19.1).put('names', 15.9, 22.4);
   m.put('stove', 42.4, 20.9).put('table', 45, 22.4).put('bench', 45, 24.1).put('samovar', 48.1, 21.6).put('fire', 34, 23.4).put('bench', 31.3, 23.3).put('bench', 36.7, 23.3).put('radio', 39, 19.6);
-  m.put('board', 51.8, 20.4).put('crate', 28.6, 19.2, { id: 'hc1', store: [['s_pale', 6], ['wood', 6], ['bandage', 1], ['tea', 2]] }); if (DEV) m.put('goldchest', 26, 19.2, { id: 'gold' });
+  m.put('board', 51.8, 20.4).put('crate', 28.6, 19.2, { id: 'hc1', store: START }); if (DEV) m.put('goldchest', 26, 19.2, { id: 'gold' });
   m.put('tent', 56, 21.6).put('tent', 57, 25.4).put('barrel', 53.4, 19.4).put('crate', 52.6, 26.8, { deco: 1 });
   m.put('workbench', 50.4, 6.7).put('pedalgen', 41, 7, { fixed: 1 }).put('purifier', 45.4, 6.6, { fixed: 1 }).put('locker', 53.6, 6.2, { id: 'hl1', loot: 'locker' }).put('tube', 50, 8, { flick: 1 }).put('tube', 42, 8);
   m.put('bulb', 23.5, 7.6).put('barrel', 30.7, 5.9).put('barrel', 31.6, 6.4).put('scrap', 17, 6.3, { id: 'hs1' }).put('puffs', 16.6, 9.6, { id: 'hp1' });
@@ -93,7 +95,7 @@ function home(state) {
   m.track = [[39 * T, 30.5 * T], [63.5 * T, 30.5 * T]]; m.carAt = { bed: 49, start: 49, east: 59.4 };
   m.exit(62, 28, 2, 5, 'line4', 'west', 'the tunnel');
   m.dec(sign(26, 14 * T, 'POLYNNAYA'), sign(48.5, 14 * T, 'POLYNNAYA'), mosaic(40 * T, 14 * T, 54), poster(38.7 * T, 14 * T, 0), poster(56 * T, 14 * T, 2), poster(20 * T, 4 * T, 1), poster(52 * T, 37 * T, 2), stain(47 * T, 24 * T, 18, B[1], 0.3), stain(29 * T, 26 * T, 22, S[0], 0.35, 3), cable(39.5 * T, 6.6 * T, 45 * T, 6.4 * T), cable(46 * T, 7 * T, 46 * T, 14 * T), scrawl(27 * T, 4 * T, 'SOIL IS LIFE', G[4]));
-  return m;
+  return settle(m, state);
 }
 
 function line4() {
