@@ -7,6 +7,7 @@ import { QUIRKS } from './data/memory.js';
 import { G, bark, burst, removeProp, spawnFoe, travel } from './game.js';
 import { hit, input } from './input.js';
 import { sfx } from './audio.js';
+import * as HB from './harbour.js';
 import * as MEM from './memory.js';
 import * as LO from './lore.js';
 import * as CAR from './car.js';
@@ -51,8 +52,8 @@ export function fishing(dt) { // true while the line is out
 }
 function again() { const f = G.fish; Object.assign(f, { st: 'wait', t: range(1.6, 5) * LO.calmWater(), n: 0, what: bites() }); S().en = Math.max(0, S().en - 1); if (S().en < 4) G.fish = null; }
 function land(f) {
-  const s = S(), r = R(); s.en = Math.max(0, s.en - 3); r.fish.n++; r.fish.all = (r.fish.all || 0) + 1; G.xp(4); sfx.pop(); if (r.fish.all === 10) REP.did('fish', { blue: 8 });
-  if (f.what === 'grandad') { r.grand = 1; G.fish = null; G.ui.ask('Something old', 'It is as long as your arm and has a beard. It has a hook in its lip already, a good one, from before the war. It looks straight at you, and it is not blind.', [['Put it back', () => { sfx.splash(); REP.add('blue', 12); G.xp(40); G.toast('It stays by the jetty for a while. Then it is gone.'); s.log.push('I caught something old at Rybachya and let it go. It nodded. I am quite sure that it nodded.'); }], ['Keep it', () => { G.give('grandad', 1); REP.add('blue', -4); }]]); return; }
+  const s = S(), r = R(); s.en = Math.max(0, s.en - 3); r.fish.n++; r.fish.all = (r.fish.all || 0) + 1; G.xp(4); sfx.pop(); if (f.what !== 'grandad') HB.landed(f.what); if (r.fish.all === 10) REP.did('fish', { blue: 8 });
+  if (f.what === 'grandad') { r.grand = 1; G.fish = null; G.ui.ask('Something old', 'It is as long as your arm and has a beard. It has a hook in its lip already, a good one, from before the war. It looks straight at you, and it is not blind.', [['Put it back', () => { sfx.splash(); REP.add('blue', 12); G.xp(40); G.toast('It stays by the jetty for a while. Then it is gone.'); s.log.push('I caught something old at Rybachya and let it go. It nodded. I am quite sure that it nodded.'); }], ['Keep it', () => { G.give('grandad', 1); HB.landed('grandad'); REP.add('blue', -4); }]]); return; }
   if (f.what === 'caps') { const n = irange(6, 20); s.caps += n; G.toast(`${n} caps in a tin`, 'cap'); sfx.coin(); } else G.give(f.what, 1); if (r.fish.n >= LO.fishMax()) { G.fish = null; G.toast('That was the last one for today.'); } else again();
 }
 
@@ -71,7 +72,7 @@ PEOPLE.arkady = { ...LOCALS.arkady, talk: () => {
 } };
 
 // ---------- Rybachya ----------
-SHOPS.nonna = { n: "Nonna's hooks", f: 'blue', cut: 0.6, cheap: { smoked: 0.62, carp: 0.8 }, likes: { wood: 1.6, cloth: 1.5, onion: 1.7, potato: 1.6, spirit: 1.5, pie: 1.4, wire: 1.4, beet: 1.4 }, sell: [['smoked', 3, 3], ['carp', 3, 2], ['rod', 1, 1], ['ukha', 1, 3], ['bottle', 5, 2], ['glass', 4, 2], ['filter', 1, 2], ['m_net', 1, 1, 12], ['m_fish', 1, 1, 12], ['chem', 4, 2, 12], ['m_bell', 1, 1, 40]] };
+SHOPS.nonna = { n: "Nonna's hooks", f: 'blue', cut: 0.6, cheap: { smoked: 0.62, carp: 0.8 }, likes: { wood: 1.6, cloth: 1.5, onion: 1.7, potato: 1.6, spirit: 1.5, pie: 1.4, wire: 1.4, beet: 1.4 }, sell: [['smoked', 3, 3], ['carp', 3, 2], ['rod', 1, 1], ['fpot', 1, 2], ['ukha', 1, 3], ['bottle', 5, 2], ['glass', 4, 2], ['filter', 1, 2], ['m_net', 1, 1, 12], ['m_fish', 1, 1, 12], ['chem', 4, 2, 12], ['m_bell', 1, 1, 40]] };
 PEOPLE.nonna = { ...LOCALS.nonna, shop: 'nonna', talk: g => { const f = S().flags; if (!f.nonna) { f.nonna = 1; return { ...say("A new face. Dry, too. Sit down before you fall in.\n\nHere, take a rod. Sit by one of the posts on the jetty, look at the float, and shut up. When it goes under, pull. That is the whole secret, and it took my husband thirty years.", ['Take the rod', () => { g.give('rod', 1); return null; }]), keep: 1 }; } return say(pick(['Smoked goes for half again as much at the market. Do not tell Gleb that I know.', 'Wood, cloth, onions. We have water, fish and opinions. Everything else we buy.', 'Eel! It is see-through. If you hold it up to the lamp you can see what it was thinking.']), ['Buy and sell', () => g.shop('nonna')]); } };
 PEOPLE.lavr = { ...LOCALS.lavr, talk: () => {
   const s = S(), r = R(), q = s.q, f = s.flags; if (!f.lavr) { f.lavr = 1; return { ...say("Polynnaya. I drove through there, before. You had a mosaic with an egg on it.\n\nHere we tie ourselves together at night. Everybody has a loop on the rope, and I hold the end. In the morning I count the loops. That is all I do, and it is the most important job on the Blue Line.", ['Why the rope?', () => say('Because some people get up in the night and walk out into the water. They do not wake up. They smile.\n\nSince we got the rope, only one. He had untied the knot himself.')]), keep: 1 }; }

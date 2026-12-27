@@ -198,3 +198,12 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - **Auktionen:** tre lådor varje kväll 18:00 till 21:40. Varje låda får kännas på en gång (lyfta, lukta, knacka). Stämpeln ljuger ibland. Tre budgivare med egna plånböcker, egen kunskap och egna tecken när de är nära sin gräns.
 - Övriga stånd går inte att handla i. De är till för känslan.
 - Test: `test/bazaar.mjs`.
+
+## Rybachya
+
+- Kartan ligger i `src/maps10.js`, reglerna i `src/harbour.js`, burplatser, fiskar, beten och folk i `src/data/harbour.js`, bilderna i `src/art/harbour.js`.
+- **Burarna:** fem platser med egna fiskar. Betet är av fyra slag (växt, kött, fisk, något som lyser). Högt och lågt vatten ändrar vad som finns. En natt räcker, efter tre dygn är buren tömd. Rutan minns vad varje slags bete har gett på platsen. Första buren är gratis.
+- **Vågen:** 19:00 till 21:40. Spelarens tyngsta ovägda fisk räknas, från spö, bur eller båt, och den tappar 10 % om dagen. Avgiften stiger från 2 till 5 patroner medan fler medtävlare visar sina fiskar. Potten är 12 plus avgiften. En bult i munnen ger 1,8 kg men upptäcks var tredje gång, och då är man avstängd i fem dagar.
+- **Nattbåten:** 22:00 till 01:00, en gång per natt, 3 patroner. Lampan räcker åtta årtag, hemvägen kostar hälften av utvägen. Texten och bilden visar ärligt hur nära det som följer efter är. Fångsten är ens egen först i land. Man kan förlora fångsten och hälsa men inte dö.
+- Nya fiskar: gädda, blind kräfta, blind mal. Nya rätter: kokta kräftor, malbiff.
+- Test: `test/harbour.mjs`.

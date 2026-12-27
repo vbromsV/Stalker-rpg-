@@ -1,4 +1,4 @@
-// The Blue Line: a flooded tunnel, a drowned station nobody printed on the map, and Rybachya on its piles. The water rises and falls every other day.
+// The Blue Line: a flooded tunnel, and a drowned station nobody printed on the map. The water rises and falls every other day.
 import { T, rng } from './util.js';
 import { M, W, sign, poster, mosaic, stain, scrawl, cable } from './art/bake.js';
 import { S, B, R, U, E, C } from './palette.js';
@@ -51,27 +51,5 @@ export function bluerun(state) {
   m.exit(0, 14, 1.2, 12, 'market', 'east', 'Rynochnaya').exit(w - 1.2, 14, 1.2, 12, 'rybachya', 'west', 'Rybachya').exit(w - 1.2, 46, 1.2, 3, 'rybachya', 'south', 'the back jetty');
   m.dec(sign(54, 10 * T, 'SADOVAYA', S[1]), scrawl(51 * T, 10 * T, 'SLEEPING', S[5]), scrawl(30 * T, 14 * T, 'KEEP TO THE BOARDS'), scrawl(64 * T, 14 * T, 'IT COMES BACK', S[6]), sign(75, 14 * T, 'KOLODEZNAYA', U[0]), sign(94, 14 * T, 'KOLODEZNAYA', U[0]), mosaic(85 * T, 14 * T, 40), sign(136, 14 * T, 'RYBACHYA', U[0]), poster(91 * T, 14 * T, 1), poster(17 * T, 14 * T, 2), poster(63 * T, 10 * T, 1), scrawl(18 * T, 44 * T, 'TWO DAYS DRY. TWO DAYS NOT.', S[6]), scrawl(110 * T, 43 * T, 'TURN IT GENTLY', S[6]), scrawl(80 * T, 3 * T, 'ONLY BY BOAT', S[5]),
     stain(56 * T, 14 * T, 18, B[0], 0.4, 3), stain(117 * T, 48 * T, 22, B[0], 0.5, 6), stain(133 * T, 7 * T, 16, R[0], 0.4, 7), stain(30 * T, 8 * T, 16, B[0], 0.4), stain(48 * T, 48 * T, 24, C[0], 0.5, 4), stain(92 * T, 5.6 * T, 14, E[0], 0.4, 2), cable(5 * T, 14.2 * T, 21 * T, 14.3 * T), cable(64 * T, 14.2 * T, 74 * T, 14.4 * T), cable(106 * T, 14.2 * T, 126 * T, 14.3 * T));
-  return m;
-}
-
-export function rybachya(state) { // the fishing station, on piles
-  const m = new Map0('rybachya', 78, 48, 707), D = (...a) => deck(m, ...a), back = state?.metro?.bluerun?.open?.cave2;
-  Object.assign(m, { name: 'Rybachya', sub: 'Blue Line. The fishing station.', safe: 1, sea: 1, amb: [0.188, 0.196, 0.224], tone: 'quay', decks: [], spawn: { west: [4, 16.6], south: [66, 32.8] } });
-  m.floor(0, 13, 72, 5, M.WATER).floor(5, 18, 67, 7, M.MARB).floor(4, 25, 69, 17, M.WATER); for (const [x, w] of [[20, 3], [37, 4.0], [56, 3]]) m.floor(x, 18, w, 7, M.WATER);
-  m.floor(22, 3, 16, 7, M.WOOD).floor(28, 9, 4, 4, M.CONC); m.style(0, 0, 78, 48, W.ROCK).style(0, 8, 78, 5, W.TEAL).style(2, 42, 76, 4, W.TEAL).style(0, 18, 5, 4, W.LINING).style(20, 0, 20, 3, W.TEAL).style(20, 9, 8, 4, W.TEAL).style(32, 9, 8, 4, W.TEAL); m.open = (a, b) => a < 2 && b >= 13 && b < 18; m.deep = [[0, 13, 76, 30]];
-  D(0, 14, 62, 3); D(28, 12.8, 4, 1.6); for (const [x, w] of [[7, 3], [28.6, 2.4], [46.8, 2]]) D(x, 16.7, w, 1.8); // the trestle, and the ways off it
-  D(19.6, 20.6, 3.8, 1.7); D(36.6, 21.6, 4.8, 2.1); D(55.6, 20.4, 3.8, 1.5); // over the canals
-  D(12, 24.7, 2, 4.8); D(8, 29, 11, 6); D(30, 24.7, 2, 5.8); D(25, 30, 13, 6); D(49, 24.7, 2, 5.8); D(45, 30, 12, 7); D(18.7, 32, 6.6, 1.5); D(37.7, 33, 7.6, 1.8); D(64, 24.7, 1.6, 5.8); D(61, 30, 8, 5); D(56.7, 33.4, 4.6, 1.2); D(40.4, 34.6, 2, 3.8); D(37.6, 38, 7, 2.6);
-  m.rails.push({ y: 15.4 * T, x0: 0, x1: 58 * T, worn: 0.1 }); m.track = [[0, 15.4 * T], [55 * T, 15.4 * T]]; m.carAt = { west: 3.2 };
-  for (const x of [11, 18, 26, 34, 43, 52, 62, 69]) m.put('column', x, 20); m.put('turnstile', 8, 20.4).put('sboard', 33, 21.4).put('collapse', 70, 23.6).put('collapse', 69.4, 21.6);
-  for (const x of [15, 31, 48.6, 64]) m.put('bulb', x, 22); m.put('fire', 27.4, 23.4).put('bench', 24.6, 23.4).put('table', 14.6, 20.8).put('bales', 61.6, 23.4).put('stall', 45, 22.4).put('bell', 34.6, 24.4, { id: 'bigbell' }).put('hutB', 53.6, 22.6).put('net', 16, 24.4).put('net', 43.6, 24.6).put('gauge9', 41.7, 20.4, { id: 'gaugeR' });
-  m.put('hutA', 10.8, 32.4).put('hutC', 53.6, 33.4).put('hutB', 35.6, 33).put('hutA', 63.6, 32.6).put('smoker', 47.4, 33.2).put('fishrack', 27.4, 32.4).put('fishrack', 39.6, 39.4).put('stove', 50, 32.4).put('crate', 16.6, 30.6, { deco: 1 }).put('barrel', 17.8, 33.8).put('barrel', 56.2, 35.4).put('barrel', 55.8, 32).put('crate', 67.6, 31.4, { deco: 1 });
-  m.put('lampline', 31, 30.6).put('lampline', 49.4, 30.4).put('wash', 15, 34.6).put('wash', 41.2, 40.2).put('wash', 67, 34.4); for (const [x, y] of [[8.6, 34.6], [18.6, 31.4], [25.4, 35.6], [45.4, 36.6], [56.6, 36.4], [61.4, 34.6], [5.4, 14.6], [24, 14.6], [44, 14.6], [60.6, 14.6], [44.2, 40]]) m.put('lantern', x, y);
-  m.put('punt', 22, 28.4).put('punt', 41.6, 29.6).put('punt', 58, 39).put('boat', 58.6, 27.8).put('raft', 26, 39.6).put('raft', 71, 28.6).put('boat', 10, 39).put('raft', 38.4, 27.2);
-  m.put('spot', 12, 34.8, { id: 'f1', cast: [-10, 30] }).put('spot', 29, 35.8, { id: 'f2', cast: [-8, 28] }).put('spot', 50, 36.8, { id: 'f3', cast: [6, 30] }).put('spot', 44.4, 39.2, { id: 'f4', cast: [30, 10] });
-  for (const x of [24, 27.2, 33, 36]) m.put('bunk', x, 5.4); m.put('rope', 30, 8.2).put('tube', 30, 5.6).put('fern', 37, 9.4, { deco: 1 }); if (back) m.put('hatch', 66.4, 31.4, { id: 'backway', to: 'bluerun', at: 'south', label: 'the sluice, on the Blue Line' });
-  m.npc('lavr', 31.4, 22.8, { dir: 0 }).npc('nonna', 48.6, 35, { dir: 0 }).npc('glasha', 36, 23.6).npc('vadim', 16, 32.6, { dir: 0 }).npc('fish1', 33, 35, { dir: 0 }).npc('fish2', 27.6, 35, { dir: 0 });
-  m.exit(0, 13, 1.2, 5, 'bluerun', 'east', 'the tunnel');
-  m.dec(sign(12, 13 * T, 'RYBACHYA', U[0]), sign(45, 13 * T, 'RYBACHYA', U[0]), mosaic(35 * T, 13 * T, 40), poster(21 * T, 13 * T, 1), poster(54 * T, 13 * T, 0), scrawl(24 * T, 3 * T, 'COUNT THE LOOPS', S[6]), stain(28 * T, 22.6 * T, 22, B[0], 0.4), stain(47 * T, 23 * T, 20, B[0], 0.4, 2), stain(65 * T, 22 * T, 18, B[0], 0.4, 3), cable(8 * T, 13.2 * T, 16 * T, 13.4 * T));
   return m;
 }

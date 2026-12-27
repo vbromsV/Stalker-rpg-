@@ -5,6 +5,7 @@ import { CROPART } from './props.js';
 import { ICONS2, PROPS2 } from './props2.js';
 import { ICONS3 } from './props3.js';
 import { ICONS4 } from './props4.js';
+import { ICONS14 } from './harbour.js';
 import { ICONS5 } from './props5.js';
 import { ICONS6 } from './props6.js';
 import { ICONS7 } from './props7.js';
@@ -71,7 +72,7 @@ const D = {
   tape: g => { g.box(2, 4, 12, 8, S[0], S[2], S[4]); g.r(4, 5, 8, 3, A[2]); g.ball(5.5, 9.5, 1.6, 1.6, [S[6]]); g.ball(10.5, 9.5, 1.6, 1.6, [S[6]]); g.r(5, 6, 6, 1, E[2]); },
 };
 function packet(g, a, b) { g.r(4, 3, 8, 11, A[1]); g.r(4, 3, 8, 1, A[2]); g.r(11, 3, 1, 11, A[0]); g.r(4, 5, 8, 1, A[0]); g.ball(8, 9.5, 2.6, 2.6, [a, a, b]); }
-Object.assign(D, ICONS2, ICONS3, ICONS4, ICONS5, ICONS6, ICONS7, ICONS8, ICONS9, { s_onion: g => packet(g, R[4], G[5]), s_beet: g => packet(g, '#93325a', G[4]) });
+Object.assign(D, ICONS2, ICONS3, ICONS4, ICONS5, ICONS6, ICONS7, ICONS8, ICONS9, ICONS14, { s_onion: g => packet(g, R[4], G[5]), s_beet: g => packet(g, '#93325a', G[4]) });
 const M = { bunk: 'bunk', table: 'table', bench: 'bench', ...Object.fromEntries(['still', 'press', 'rack', 'drip', 'pigpen', 'bags', 'flood', 'trap', 'lights', 'fern', 'books', 'gramo', 'tree', 'banner', 'chess', 'fish', 'pclock', 'drawing', 'bluerug', 'net', 'loco', 'orchid'].map(k => [k, k])), crate: 'crate', lamp: 'lamp', growlamp: 'growlamp', pedalgen: 'pedalgen', dieselgen: 'dieselgen', purifier: 'purifier', fan: 'fan', samovar: 'samovar', rug: 'rug', workbench: 'workbench' };
 import { PROPS } from './props.js';
 export function icons() {
