@@ -44,3 +44,9 @@ Ledningen vill ha Huvudstadens tänk (mer saker, mer variation, allt flyter ihop
 - **Egna burar:** du sätter ut burar med bete från din odling. Plats, bete och vattenstånd avgör vad som sitter i när du kommer tillbaka.
 - **Nattbåten:** du ror ut från ljuset. Ju längre ut, desto bättre fångst, men lampoljan tar slut och något följer efter.
 - **Vågen:** varje kväll vägs dagens största fisk. Störst tar potten, och rekordet står på tavlan.
+
+**Ytan (skiss, väntar på svar):** `utkast/ytan-1` till `-4`, ritad av `utkast/ytan.js`. Rutnätet av breda gator ersätts av ett tätt stadskvarter där ras, spärrar och gårdar styr vägen. Husen har avskurna rum, spikade fönster och lampor hos någon som bor kvar. Platser: metron, torget med de lämnade resväskorna, sista spärren, höghuset som ligger ner, passagen, gårdarna, parken med pariserhjulet, kyrkan, den brutna bron.
+- **Gömslen:** man tar över ett rum, spikar igen, eldar, lagrar och sover där. Därifrån når man längre och kan vänta ut svarta vinden. Det slits och behöver ses till.
+- **Takvägen:** egna plankor och repbroar mellan taken. Förbi hundar och dimma, men synlig för fågeln. Svarta vinden kan ta en bro.
+- **Reviren:** varje kvarter har någon som äger det, och det flyttar sig. Man läser spår (rivna träd, ben, tystnad) och flyttar djuren med bete, eld eller varandra.
+- Ska vara kvar: vägen upp hemifrån, de öppna husen med fynd, vädret, svarta vinden, dagens ledtrådar, brunnslocken och väskan man tappar. Djuren lär sig inte av spelaren.
