@@ -27,7 +27,7 @@ export const deepState = () => ({ best: 0, runs: 0, ups: 0, stop: 0, bag: null, 
 // The city above: today's number, the ways in you have opened, and the bag you left there.
 export const metroState = () => ({});
 // The capital: your papers, the porter's work, and how the city is doing.
-export const capState = () => ({ pass: 0, work: 0, jobs: 0, done: 0, job: null, last: '', need: { power: 46, water: 58, food: 38 }, day: 1, gave: 0, races: 0, win: 0, read: 0, books: 0, heard: 0 });
+export const capState = () => ({ pass: 0, work: 0, jobs: 0, done: 0, job: null, last: '', need: { power: 46, water: 58, food: 38 }, day: 1, gave: 0, races: 0, win: 0, read: 0, books: 0, heard: 0, citizen: 0, stall: { until: 0, items: Array(12).fill(null), till: 0, log: [] }, shift: 0, struck: 0, show: 0, bath: 0, smug: null, runs: 0, trust: 0, policy: { k: '', until: 0 }, zone: 0 });
 export const surfState = () => ({ day: 0, seed: 0, trips: 0, backs: 0, best: 0, covers: {}, bag: null });
 // The Rust Line: who holds which barrier, what they think of you, and the ones that are yours.
 export const frontState = () => ({ own: { ...START }, me: {}, broken: {}, fallen: {}, paid: {}, mad: {}, rep: { des: 0, fin: 0, col: -6 }, pow: { des: SIDE.des.pow, fin: SIDE.fin.pow, col: SIDE.col.pow }, lamp: {}, belt: {}, rest: {}, met: {}, siege: null, deal: null, shove: null, raids: 0, calm: 0, seen: 0, warday: 0 });

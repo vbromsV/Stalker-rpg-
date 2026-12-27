@@ -166,9 +166,16 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 
 **Linjernas form (gäller alla linjer):** en linje ska inte vara en lång rak gång. Kurvor, vägskäl, ringar, sidorum och genvägar, så att man väljer väg och sällan går tillbaka samma väg. Mjuka tunnelkurvor ritas med `map.curves` och `map.bent` i `src/art/bake.js`. Skisser för Violetta linjen: `docs/utkast/violetta-linjen-*.png` (inte godkända ännu).
 
-**Huvudstaden, första delen (`capital`):** nås med saltvagnen från marknaden (Yegorka, till höger om Marfas hörn): åka kostar 2 skott och 40 minuter, gå kostar tid och ork. Byggda: Vagngatan med två bakgränder, Stora trappan, Väntsalen med ringgränder. Stängda med port eller kedja: Trängseln, Myntverket, Undersidan. Ej byggda: Spårgatan, Teatern, Rådet.
+**Huvudstaden (`capital`):** nås med saltvagnen från marknaden (Yegorka, till höger om Marfas hörn): åka kostar 2 skott och 40 minuter, gå kostar tid och ork. Byggda: Vagngatan med två bakgränder, Stora trappan, Väntsalen med ringgränder. Därtill Trängseln, Spårgatan, Teatern, maskingränden med badet, Undersidan, Myntverket och Rådet. Alla kvarter sitter ihop i ringar.
 - *Papper:* gatan är öppen för alla, trappan kräver dagspass (2 skott) eller arbetspass (fyra bärarjobb och 5 skott). Den som bär något släpps upp ändå.
 - *Bärarjobb:* fyra om dagen hos Foma, mer betalt om man är snabb.
 - *Stadens behov:* ström, vatten och mat sjunker lite varje natt. Tavlan i Väntsalen köper det som saknas, dyrare ju mindre det finns. Siffrorna styr också matpriser, växelkursen för kapsyler och om lamporna blinkar.
 - *Kvällsliv:* kackerlacksrace (fem om dagen, man förlorar lite i längden om man inte har bjudit på en runda i baren och fått tipset), läsning en gång om dagen, säng för natten.
 - Kod: `src/capital.js` (regler), `src/maps7.js` (kartan), `src/data/capital.js` (folk, texter, siffror), `src/art/capital.js` och `src/art/carriages.js` (bilder). Var man kan gå räknas ut från husen, så nya hus täpper aldrig till något osynligt. Test: `test/capital.mjs`.
+- *Eget stånd (Trängseln):* 6 skott i veckan. Det som ligger på hyllan säljs på natten, bäst det staden saknar. Ungefär tio till sexton saker per natt.
+- *Myntverket:* kräver arbetspass. Ett skift om dagen, åtta slag i rätt ögonblick, högst 10 skott.
+- *Teatern:* fyra pjäser som går runt, 18.00 till sent. En biljett ger värme, styrka eller mörkerseende.
+- *Tysta ärenden (Vorona, Undersidan):* två om dagen, bra betalt, men patrullerna tar paketet och tre skott om de ser det. Ger tillgång till repstegen förbi vakten.
+- *Kliniken, badet, pantbanken (nytt varje dag), Aunties disk (bara på natten).*
+- *Medborgarskap:* arbetspass, tolv leveranser, 25 i anseende och 15 skott. Då får man rösta i Rådet en gång i veckan, gå gratis på teater och betala halv hyra.
+- Kod för detta: `src/quarters.js`.
