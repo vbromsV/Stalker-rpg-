@@ -1,0 +1,95 @@
+// The market: what people say, what lies in the pit, what stands in the auction crates, and what there is never enough of.
+export const SHOPS_HERE = ['gleb', 'faina', 'seed', 'osip'];
+// [item, why]
+export const SHORT = [['potato', 'The potato cart lost a wheel at Khlebnaya.'], ['onion', 'Somebody has said that onions help against the cough.'], ['beet', 'A wedding in the capital. They want the soup red.'], ['stew', 'The big pot has cracked.'], ['bakedpot', 'Forty soldiers came through, and they were hungry.'], ['borscht', 'The cook has fallen in love, and burns everything.'], ['glowcap', 'The lamps in the back lane are out.'], ['wire', 'Somebody has stolen the wire that held up the wire.'], ['elec', 'The loudspeakers are being mended. Again.'], ['glass', 'A fight. All the lamps.'], ['cloth', 'It is getting colder at Vesovaya.'], ['wood', 'The bridges at Sadovaya are rotting.'], ['scrap', 'Kuznechnaya buys everything with rust on it.'], ['chem', 'The water at Rybachya has turned green.'], ['bandage', 'Do not ask. It was a long night.'], ['filter', 'Bad air on the ring. Everybody has remembered it at once.'], ['powder', 'The colonel has sent a man with a very large bag.'], ['dried', 'Three caravans leave tomorrow.'], ['spirit', 'It is a name day. It is everybody\'s name day.'], ['tushonka', 'They have opened a crate, and it was full of stones.'], ['pelt', 'The hatter has hands again.'], ['gunpart', 'Faina has blessed eleven guns, and nine of them do not work.'], ['wormwood', 'The old women are afraid of something. They will not say of what.'], ['smoked', 'The fish cart never came.'], ['skewer', 'The grill is hot, and there is nothing to put on it.']];
+// ---- the pit. [what it is, what the seller says it is, for real, worth looking for]
+export const PIT = {
+  good: [['icon', 'A painted board. Somebody drew a sad lady on it.'], ['medal', 'A round button with no holes. Shiny.'], ['camera', 'A black box with an eye. It does not open.'], ['matryoshka', 'A wooden doll. There is something inside it. Another doll, I think.'], ['comb', 'A comb. It is always cold, and I do not like it.'], ['record', 'A plate. You cannot eat from it, it has a hole.'], ['silencer', 'A piece of pipe. Good pipe!'], ['grip', 'A handle. From a saw, maybe.'], ['m_chess', 'A board with squares, and a bag of little men.'], ['m_pclock', 'A clock. It is only right twice a day.'], ['elec', 'Green cards with silver roads on them. Four of them.', 4], ['bigfilter', 'A fat tin. It smells of nothing at all.'], ['medkit', 'A box with a red plus on it. I am bad at numbers.'], ['nagan', 'A heavy thing in a sock. I have not looked in the sock.']],
+  fair: [['oldradio', 'A radio. It is asleep.'], ['toy', 'A tin car. It was my brother\'s.'], ['bandage', 'Clean rags. Nearly clean.'], ['rev', 'Little brass things. They rattle nicely.', 8], ['tushonka', 'A tin without a paper. Dinner, or paint.'], ['cloth', 'My other coat. In pieces.', 5], ['wire', 'String, but of metal.', 5], ['s_worm', 'Seeds. Or mice did it.', 2], ['clock', 'A wristwatch without a wrist.'], ['tea', 'Leaves. From before.', 2]],
+  bad: [['scrap', 'A golden cup! Real gold! Do not scratch it.', 2], ['button', 'The Tsar\'s own cufflink.'], ['wood', 'A piece of a holy ship.'], ['bottle', 'Perfume. French. It has evaporated a little.'], ['scrap', 'A part for a helicopter. Rare!', 1], ['oldcoat', 'The jacket of a general. The moths were generals too.'], ['samobroke', 'A silver samovar. It works, if you do not put water in it.'], ['wetboot', 'A pair of boots. One of them is at home.']],
+};
+export const LOOKS_LIKE = {
+  good: ['It is much heavier than it ought to be.', 'Under the dirt there is a stamp, and the stamp is real.', 'Somebody has wrapped this in three layers of paper. You do not do that with rubbish.', 'The seller has clearly no idea. A man behind you has stopped, and is looking at it too.'],
+  fair: ['It is what it is. Old, whole, and a little sticky.', 'You turn it over. The other side looks the same.', 'It works, more or less. Like everything else.'],
+  bad: ['The gold comes off on your thumb.', 'It is glued. The glue is still wet.', 'The seller talks faster when you pick it up.', 'You have seen four of these today. They cannot all have been the Tsar\'s.'],
+};
+// ---- the auction. stamp, smell, and what may be in it: [item, count, how likely]
+export const CRATE = {
+  hospital: { stamp: 'a cross', smell: 'It smells of pine and iron. A hospital.', in: [['bandage', 3, 9], ['medkit', 1, 5], ['chem', 4, 7], ['spirit', 2, 5], ['filter', 2, 5], ['bigfilter', 1, 2], ['gasmask', 1, 2]] },
+  army: { stamp: 'a star', smell: 'Gun oil. Old, but good.', in: [['rev', 20, 8], ['long', 10, 6], ['shell', 10, 6], ['powder', 8, 6], ['gunpart', 3, 5], ['firebottle', 2, 5], ['obrez', 1, 2], ['nagan', 1, 3], ['barrel_long', 1, 2], ['plate', 1, 1], ['tushonka', 3, 5]] },
+  kitchen: { stamp: 'a fork', smell: 'Smoke, salt, and something that has been dead for exactly long enough.', in: [['tushonka', 3, 8], ['smoked', 3, 6], ['coffee', 2, 4], ['lecho', 2, 4], ['tea', 4, 6], ['s_tomato', 3, 4], ['s_beet', 6, 5], ['pork', 2, 4]] },
+  workshop: { stamp: 'a cogwheel', smell: 'Dust and burnt rubber. Somebody\'s workshop.', in: [['elec', 5, 7], ['wire', 8, 7], ['scrap', 12, 6], ['fuel', 2, 6], ['glass', 6, 4], ['gunpart', 3, 4], ['m_growlamp', 1, 2], ['core', 2, 3], ['m_flood', 1, 1]] },
+  flat: { stamp: 'a street and a house number', smell: 'Soap. A cupboard. Somebody\'s grandmother.', in: [['record', 1, 5], ['camera', 1, 4], ['medal', 1, 4], ['matryoshka', 1, 4], ['icon', 1, 2], ['clock', 2, 6], ['oldphoto', 1, 5], ['m_gramo', 1, 2], ['m_rug', 1, 3], ['m_books', 1, 2], ['cloth', 6, 6]] },
+  sand: { stamp: 'nothing at all', smell: 'It smells of tunnel.', in: [['scrap', 4, 8], ['wood', 4, 8], ['bottle', 3, 6], ['wetboot', 2, 5], ['button', 2, 4]] },
+};
+export const RIVAL = [
+  { n: 'Widow Arkhipova', know: 0.12, lo: 0.5, hi: 0.82, purse: [26, 44], bid: 'Widow Arkhipova lifts one finger.', slow: 'Widow Arkhipova takes off her glasses, wipes them, and lifts one finger.', out: 'Widow Arkhipova shuts her handbag.', own: 'She nods, as if she had known it the whole time. She probably had.' },
+  { n: 'Fat Petya', know: 0.6, lo: 0.4, hi: 0.95, purse: [18, 40], bid: '"MORE!" shouts Fat Petya, before anybody has finished speaking.', slow: 'Fat Petya counts on his fingers. Then on somebody else\'s. "More," he says.', out: 'Fat Petya sits down so hard that the bench complains.', own: 'Fat Petya looks into the crate for a long time.' },
+  { n: 'The man with gloves', know: 0.25, lo: 0.35, hi: 0.75, purse: [30, 60], likes: ['flat', 'army'], bid: 'The man with gloves moves his chin a little.', slow: 'The man with gloves looks at his watch. Then he moves his chin.', out: 'The man with gloves studies the ceiling.', own: 'He does not even look inside. He has people for that.' },
+];
+// ---- everybody else. [id, name, where or way, facing, lines, hours]
+const SELL = 0, UP = 1;
+export const FOLK = [
+  ['boots', 'Boot seller', [21.7, 29.2], SELL, ['All sizes. Not all pairs.', 'The dead do not need them. They told me so, by not saying anything.']],
+  ['lamp', 'Lamp seller', [41.7, 29.2], SELL, ['Light. I sell light. It is a very old profession.', 'Buy one before you go. Everybody wishes that they had, afterwards.']],
+  ['mask', 'Mask seller', [14.7, 34.4], SELL, ['Breathe in. Now imagine that you could not. Twelve rounds.', 'This one has only been worn once. It was a short walk.']],
+  ['rag', 'Rag seller', [21.9, 33.4], SELL, ['Curtains, flags, shirts. In the end it is all cloth.', 'Feel it! Real wool. Real holes.']],
+  ['spirit', 'Spirit seller', [42.1, 34.2], SELL, ['The green one is for drinking. The clear one is for engines. Or it is the other way round.', 'I do not drink. I have seen how it is made.']],
+  ['pot', 'Pot seller', [48.9, 33.4], SELL, ['Hit it! Go on, hit it! Hear that? That is a pot.', 'I had a kitchen once with a window in it.']],
+  ['cook', 'Grill cook', [36.6, 35.4], SELL, ['Do not ask what it is. Ask how it is. It is good.', 'It had a name yesterday.']],
+  ['tea', 'Baba Nyura', [28.6, 8.2], SELL, ['Sit. Nobody has ever got anywhere by standing.']],
+  ['ham', 'The Hammer', [48.8, 9.3], SELL, ['Lots.']],
+  ['butcher', 'Butcher', [11.4, 12.4], 3, ['It is cold in here because I like it cold.', 'I never ask what it was called. That is the first thing you learn.']],
+  ['hang', 'Man in an apron', [9.8, 10.4], 2, ['Doctor on the left, butcher on the right. Read the sign first.', 'They used to be passengers here. Now they are pigs. I mean the hooks.']],
+  ['pit0', 'Old man on a blanket', [8, 24.5], SELL, ['I do not know what it is. That is why it is cheap.']],
+  ['pit1', 'Widow on a blanket', [16.3, 24.1], SELL, ['It was his. He is not coming back for it.']],
+  ['pit2', 'Digger on a blanket', [28.2, 24], SELL, ['I found it. I found all of it. Nobody was wearing it.']],
+  ['pit3', 'Talkative man', [32.9, 24.5], SELL, ['For you! Only for you! And for the lady behind you.']],
+  ['pit4', 'Silent woman', [35.2, 23.9], SELL, ['...']],
+  ['pit5', 'Boy on a blanket', [51.5, 24.5], SELL, ['My uncle says that I may sell it. My uncle is asleep.']],
+  ['pit6', 'Traveller', [54, 24.1], SELL, ['I came from the end of the line. It is not far enough.']],
+  ['pit7', 'Man with one shoe', [38.6, 24.7], SELL, ['The other shoe is also for sale.']],
+  ['egg', 'Woman with a sack', [[11.13, 31.13], [16.38, 31.63], [16.38, 32.63], [17.13, 32.88], [16.63, 36.63], [16.63, 37.13], [17.63, 37.63], [28.13, 37.63]], 0, ['Is that the price for one, or for all of them?', 'I only came for thread. That was on Tuesday.']],
+  ['kid', 'Pickpocket, retired', [[30.13, 34.13], [34.63, 34.13], [34.63, 31.13], [29.63, 31.13]], 0, ['I am nine. I have retired.', 'You should button that pocket. Professional advice.']],
+  ['play', 'Accordion player', [30.2, 34.2], 0, ['It has eleven notes left. You would be surprised what you can do with eleven.', 'Any requests? No, not that one.']],
+  ['old', 'Old soldier', [33.8, 33.4], 1, ['One of those on the pillar is mine. I come here to look at it.', 'I have been in three wars that were called a truce.']],
+  ['wife', 'Wife', [34.6, 35.2], 3, ['He said he would be back before the soup was cold. I keep it on the stove.', 'If you hear anybody whistle in the east tunnel, ask his name.']],
+  ['port', 'Porter', [[10.13, 41.88], [40.13, 41.88], [54.13, 41.63]], 0, ['Mind your back.', 'Salt goes east, screws go west. I go both ways and own neither.']],
+  ['bat', 'Battery man', [28.8, 31.6], 0, ['Batteries. Nearly all of them have been licked, so you know they work.', 'Three rounds. For you, three rounds.']],
+  ['hag', 'Haggler', [20.6, 31.6], UP, ['Four! No? Three! He says five, and I say THREE!', 'I do not want the boots. I want to win.']],
+  ['cust1', 'Man with a list', [47.2, 31.4], UP, ['Salt, lamp oil, one shoe. She has underlined the shoe.', 'Everything has gone up. Except me.']],
+  ['cust2', 'Miner', [40.4, 31.6], UP, ['I need one that burns longer than I do.', 'It is not the dark. It is that it gets used to you.']],
+  ['cust3', 'Girl with a basket', [[53.38, 32.63], [52.88, 32.88], [50.88, 32.88], [50.63, 32.13], [50.88, 33.13], [50.88, 37.38], [43.13, 37.63]], 0, ['Mother says potatoes. Mother always says potatoes.', 'There is a rat in the cage back there that knows my name.']],
+  ['cust4', 'Traveller', [15.8, 36.8], UP, ['If I buy the mask I cannot pay for the bed. If I buy the bed I shall not wake up.', 'Is it far to Rybachya? In feet, I mean. Wet ones.']],
+  ['drunk', 'Man leaning on a stall', [43.4, 36.6], UP, ['I am holding it up. If I go, it falls.', 'It was the clear one. It was for engines.'], 'n'],
+  ['tail', 'Tailor', [23.4, 35.6], UP, ['Grey, grey, brown. I shall call it the spring collection.', 'Somebody has died in this one. You can let it out at the back.']],
+  ['whis', 'Whisperer', [21, 17], 0, ['Psst. Nothing. I am only practising.', 'What I sell I do not have with me. What I have with me I do not sell.'], 'n'],
+  ['bed', 'Woman with a key', [28.6, 16.8], 0, ['Number nineteen is free. He does not need it any more.', 'Two caps a night. Three with the lid.'], 'n'],
+  ['smoke', 'Man in the back lane', [40.4, 16.6], 3, ['You came the back way. Good. People who come the front way buy boots.', 'I have never been to the platform. Too much light.'], 'n'],
+  ['run', 'Runner', [[12.13, 17.13], [30.13, 17.13], [43.13, 16.63], [46.88, 15.13], [52.63, 16.38], [52.63, 18.63]], 0, ['Out of the way! It is melting!', 'From the cold to the auction and back. I have legs like a horse.']],
+  ['tea1', 'Woman with cold tea', [26, 9.4], 0, ['I am not waiting for anybody. I am only sitting so that I can see the door.', 'She knows tomorrow. She sees it in the leaves. Or the porters tell her.'], 'n'],
+  ['tea2', 'Card player', [34, 9.4], 0, ['We play for buttons. He has lost his trousers.', 'Do not sit there. That is where the last one sat.'], 'n'],
+  ['tea3', 'Another card player', [36.2, 10.6], 3, ['He cheats. I know because I do too.', 'Quiet. I am bluffing.'], 'n'],
+  ['auc1', 'Widow Arkhipova', [48.8, 10.9], UP, ['One learns to smell a crate, young person.', 'I have never opened one of them in front of people. It is vulgar.'], 'e'],
+  ['auc2', 'Fat Petya', [52.2, 10.9], UP, ['Last week I bought sand! SAND! Tonight I feel lucky!', 'My wife does not know. DO NOT TELL MY WIFE!'], 'e'],
+  ['auc3', 'The man with gloves', [56.4, 11], UP, ['I represent somebody.', 'No.'], 'e'],
+  ['auc4', 'Bidder', [50.6, 12.6], UP, ['I never bid. I come for the faces.', 'Look at the widow when he lifts the hammer. She stops breathing.'], 'e'],
+  ['auc5', 'Bidder', [54, 12.6], UP, ['He bought a crate last year with a whole piano in it. In parts.', 'Shh.'], 'e'],
+  ['auc6', 'Bidder', [47.4, 13.8], UP, ['If it rattles, it is teeth. It is always teeth.', 'I have two rounds. I shall wait for a small one.'], 'e'],
+  ['yard1', 'Loader', [22.6, 51.6], 0, ['It weighs what it weighs. Then Gleb weighs it, and it weighs less.', 'One, two, and THREE. It is always three that hurts.']],
+  ['yard2', 'Loader', [29.4, 51.6], 3, ['Marfa says that it goes to the Blue Line. Marfa does not carry it to the Blue Line.', 'I have been to every station. I have seen the floor of all of them.']],
+  ['yard3', 'Boy on the bales', [[31.13, 49.63], [26.13, 52.88], [22.13, 52.38], [19.63, 52.38]], 0, ['When I am big I am going to be a road.', 'I can count the wheels in the dark.']],
+  ['w1', 'Trader', [[14.13, 31.38], [19.63, 31.63], [19.38, 34.63], [19.63, 37.63], [30.13, 37.63]], 0, ['I have been here for nine days. I came to sell one lamp.', 'Hold your bag in front of you. Like a baby.']],
+  ['w2', 'Woman from Vesovaya', [[38.63, 37.63], [38.88, 33.63], [38.88, 32.88], [39.63, 32.38], [39.63, 31.13], [38.88, 29.88], [38.88, 29.63]], 0, ['There used to be a clock up there. People still look.', 'Nobody says good morning here. They say how much.']],
+  ['w3', 'Soldier on leave', [[52.13, 37.63], [40.13, 37.63], [39.88, 37.88], [26.13, 37.63]], 0, ['They have my rifle at the gate. My arm does not know what to do.', 'I am looking for something for my sister. She is a big girl. She likes knives.']],
+  ['w4', 'Old man with a cane', [27, 30.4], 1, ['I read the notes. I do not want anything. I like the handwriting.', 'It is short of everything, always. They only write one of them down.']],
+  ['w5', 'Mother', [[33.13, 27.63], [37.63, 28.13], [37.63, 25.13]], 0, ['Put that down. Put that down. You do not know where it has been.', 'He has grown again. It is the light at Khlebnaya.']],
+  ['w6', 'Digger', [30.4, 24.8], 0, ['There was a medal here last week. For five caps. FIVE.', 'You look at it, you put it back, and you walk away slowly. That is how you do it.']],
+  ['w7', 'Man who is counting', [33.8, 27.6], UP, ['If it is heavy it is good. If it is shiny it is not.', 'Do not disturb me. I am being cheated.']],
+  ['w8', 'Trader', [55.6, 32.2], 2, ['She says that the potatoes are from Botanicheskaya. Then why do they glow?', 'I am waiting for the price to get tired.']],
+  ['w9', 'Woman with a pram', [[47.13, 37.88], [54.13, 37.88], [54.13, 39.63], [40.13, 39.63]], 0, ['There is no child in it. There are eleven cabbages in it.', 'Excuse me. Wide load.']],
+  ['wa', 'Hungry man', [34.6, 37.6], 1, ['I only smell it. Smelling is free. For now.', 'When you have eaten that, may I have the stick?']],
+  ['wb', 'Man at the pillar', [32.6, 34], UP, ['Third from the top. That was my father\'s. He did not mean it.', 'You light one for the gun. Not for the man. That is another pillar.']],
+  ['wc', 'Water seller', [[19.63, 44.63], [19.63, 42.88], [26.13, 40.13], [36.13, 39.63]], 0, ['Water! From above! Boiled twice and prayed over once!', 'It is heavy, water. People forget that.']],
+  ['gate1', 'Newcomer', [9.6, 41.4], 2, ['So many people. I had forgotten that there were so many.', 'They took my knife. They gave me a number. It is a good number.']],
+];

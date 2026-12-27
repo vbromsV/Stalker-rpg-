@@ -189,3 +189,12 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - Stationen har tre steg (under 3, 3 till 7, minst 8 boende) och backar aldrig (`h.grown`). Inhyrda främlingar syns fler och fler.
 - Allt som bara är till för ögat flyttar på sig för spelarens egna saker, odlingar och gångvägar (`src/maps8.js`).
 - Test: `test/cabins.mjs`.
+
+## Marknaden (Rynochnaya)
+
+- Kartan ligger i `src/maps9.js`, reglerna i `src/bazaar.js`, folk, fynd, lådor och bristvaror i `src/data/bazaar.js`, bilderna i `src/art/bazaar.js`.
+- **Bristvaran:** en vara per dag, alla kommer en gång innan någon kommer tillbaka. Gleb, Faina, Tamara och Osip betalar 1,8 gånger så mycket upp till ett visst antal, och ingen av dem säljer den. Står på tavlan vid torget. Baba Nyura i tehuset berättar om de två nästa dagarna för 5 kapsyler.
+- **Gropen:** åtta filtar med ett fynd var per dag. 30 % är värt mer än priset, 30 % är rimligt, 40 % är skräp. Att titta närmare kostar 10 minuter och ger en ärlig ledtråd. Man kan pruta en gång, men säljaren kan bli sur.
+- **Auktionen:** tre lådor varje kväll 18:00 till 21:40. Varje låda får kännas på en gång (lyfta, lukta, knacka). Stämpeln ljuger ibland. Tre budgivare med egna plånböcker, egen kunskap och egna tecken när de är nära sin gräns.
+- Övriga stånd går inte att handla i. De är till för känslan.
+- Test: `test/bazaar.mjs`.

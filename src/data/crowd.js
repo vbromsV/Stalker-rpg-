@@ -1,5 +1,7 @@
 // Everybody else: the people who live at the stations and have no errand for you.
 import { S, B, R, G, U, E, A } from '../palette.js';
+import { hash2 } from '../util.js';
+import { FOLK } from './bazaar.js';
 const L = (coat, ci, hat, hatc, skin, o) => ({ coat, ci, hat, hatc, skin, ...o });
 // at = [x, y] standing or strolling about, way = a route walked back and forth, dir = facing, night = still up after ten
 export const CROWD = {
@@ -21,16 +23,6 @@ export const CROWD = {
     b_carry: { n: 'Water carrier', look: L(G, 2, 'hood', G, 1, { pack: 1 }), way: [[64.8, 30.4], [64.8, 22.8], [58, 21.2], [51, 21.4]], l: ['Water everywhere, and I carry water. I have heard that joke.', 'Boiled twice. Three times for the children.'] },
     b_hut: { n: 'Man on his doorstep', look: L(R, 1, 'hair', B, 1), at: [13.8, 33.4], dir: 0, l: ['The house goes up and down with me. I sleep like a baby.', 'Mind the washing.'] },
     b_guard: { n: 'Watchman', look: L(S, 2, 'helmet', S, 1, { armor: 1 }), at: [6.6, 19.8], dir: 3, night: 1, l: ['Weapons down. Boots off if you sleep here.', 'If the marker goes over the red line you hear the bell. If you do not hear the bell, run anyway.'] },
-  },
-  market: {
-    m_egg: { n: 'Woman with a sack', look: L(B, 3, 'kerchief', E, 1, { skirt: 1 }), way: [[11, 23.8], [27, 24.6], [27, 27.4], [42, 27.4]], l: ['Is that the price for one, or for all of them?', 'I only came for thread. That was on Tuesday.'] },
-    m_man: { n: 'Trader', look: L(R, 2, 'ushanka', B, 2, { beard: B[2] }), at: [39.2, 22.6], dir: 0, l: ['Batteries. Nearly all of them have been licked, so you know they work.', 'Three rounds. For you, three rounds.'] },
-    m_kid: { n: 'Pickpocket, retired', look: L(S, 3, 'cap', U, 0, { small: 1 }), way: [[24, 25.4], [36, 25.2], [36, 21.8], [24, 22]], l: ['I am nine. I have retired.', 'You should button that pocket. Professional advice.'] },
-    m_play: { n: 'Accordion player', look: L(E, 1, 'cap', S, 1), at: [44.8, 25.2], dir: 0, l: ['It has eleven notes left. You would be surprised what you can do with eleven.', 'Any requests? No, not that one.'] },
-    m_old: { n: 'Old soldier', look: L(G, 1, 'cap', G, 2, { beard: S[6] }), at: [29.4, 27.2], dir: 0, l: ['Truce, they say. I have been in three wars that were called that.', 'The left boot was a good boot.'] },
-    m_two: { n: 'Wife', look: L(U.concat(U[3]), 1, 'bun', B, 1, { skirt: 1 }), at: [51.8, 22.4], dir: 3, l: ['He said he would be back before the soup was cold. I keep it on the stove.', 'If you hear anybody whistle in the east tunnel, ask his name.'] },
-    m_porter: { n: 'Porter', look: L(B, 2, 'hood', B, 1, { pack: 1 }), way: [[10, 31.8], [40, 31.8], [54, 31.6]], l: ['Mind your back.', 'Salt goes east, screws go west. I go both ways and own neither.'] },
-    m_monk: { n: 'Lamp seller', look: L(S, 1, 'hood', S, 2), at: [11.4, 23.4], dir: 0, l: ['Light. I sell light. It is a very old profession.', 'Buy one before you go. Everybody wishes that they had, afterwards.'] },
   },
   kuzn: {
     k_boy: { n: 'Apprentice', look: L(B, 2, 'cap', S, 0, { small: 1, apron: 1 }), way: [[24.6, 23.4], [31.4, 24.6], [44, 24.6]], l: ['I carry the hot ones. The others carry the heavy ones.', 'WHAT? Oh. I thought you said something.'] },
@@ -60,3 +52,7 @@ export const CROWD = {
     h_pair: { n: 'Seamstress', from: 9, look: L(E, 2, 'bun', R, 1, { skirt: 1 }), at: [52.4, 23], dir: 3, l: ['We have two holes, side by side. We have made a small window between them.', 'Curtains. Everything is better with curtains.'] },
   },
 };
+// the market is full of people: each gets a coat and a hat out of the same big heap
+CROWD.market = Object.fromEntries(FOLK.map(([id, n, at, dir, l, h], i) => { const r = k => hash2(i, k, 5), she = /oman|idow|ife|irl|Nyura/.test(n), kid = /Boy|Girl|Pickpocket/.test(n), hat = she ? ['kerchief', 'bun', 'hood'][r(1) * 3 | 0] : ['cap', 'hood', 'ushanka', 'hair', 'helmet', 'cap'][r(1) * 6 | 0], o = { hours: h };
+  if (she) o.skirt = 1; else if (!kid && r(2) < 0.45) o.beard = [S[5], B[1], B[2]][i % 3]; const look = L([B, S, G, U.concat(U[3]), E, A][r(3) * 5.5 | 0], 1, hat, [S, B, G, R][r(4) * 3.3 | 0], r(5) * 3 | 0, { skirt: o.skirt, beard: o.beard, ...(kid ? { small: 1 } : {}), ...(/Loader|Porter|Travel|Newc/.test(n) ? { pack: 1 } : {}), ...(/cook|Butcher|apron/.test(n) ? { apron: 1 } : {}) });
+  return ['mk_' + id, { n, look, ...(Array.isArray(at[0]) ? { way: at } : { at, dir }), l, eve: h === 'e', night: h === 'n' || id === 'tea', stays: dir === 0 && !h && !Array.isArray(at[0]) }]; }));
