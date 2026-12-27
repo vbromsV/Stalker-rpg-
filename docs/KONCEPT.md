@@ -39,3 +39,8 @@ Ledningen vill ha Huvudstadens tänk (mer saker, mer variation, allt flyter ihop
 - Mitten av perrongen och all odlingsjord hålls fri åt spelaren.
 
 **Marknaden (godkänd och byggd, se `utkast/marknaden-5-byggd.png`):** `utkast/marknaden-1` till `-4` och `utkast/marknaden.js`. En stad av varor: gränder mellan stånd, varugrop på gamla spåret, vapenpelare, kylrum, tehus, auktion och lastgård, med en bakgata så att man går runt i stället för rakt fram. Förslag på loopar: varugrop med nya fynd varje dag, kvällsauktion på oöppnade lådor, dagens bristvara.
+
+**Rybachya (skiss, väntar på svar):** `utkast/rybachya-1` till `-4`, ritad av `utkast/rybachya.js`. En by på pålar runt en liten hamn, i två våningar, med gamla båtar som tak, flytande hus, hus på väggen och sovplatser i tunnor och skrov. Delar: nätlofterna i väster, rökeriet och rensborden i söder, båtvarvet i öster, vågen på en flotte i mitten, repens rum i berget. Lavr, Nonna, Glasha, Vadim, klockan, fiskeplatserna och bakvägen från slussen ska vara kvar.
+- **Egna burar:** du sätter ut burar med bete från din odling. Plats, bete och vattenstånd avgör vad som sitter i när du kommer tillbaka.
+- **Nattbåten:** du ror ut från ljuset. Ju längre ut, desto bättre fångst, men lampoljan tar slut och något följer efter.
+- **Vågen:** varje kväll vägs dagens största fisk. Störst tar potten, och rekordet står på tavlan.
