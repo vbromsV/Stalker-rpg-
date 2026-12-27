@@ -17,7 +17,7 @@ export const STATIONS = [
   { id: 'g4', n: 'Pechatnaya', l: 'grey', x: 146, y: 104, k: 1, ring: 1 },
   { id: 'a1', n: 'Vesovaya', l: 'amber', x: 98, y: 86, k: 1 },
   { id: 'a2', n: 'Khlebnaya', l: 'amber', x: 116, y: 56, k: 1 },
-  { id: 'a3', n: 'Monetny Dvor', l: 'amber', x: 116, y: 26, k: 1 },
+  { id: 'capital', n: 'Monetny Dvor', l: 'amber', x: 116, y: 26, k: 1, real: 1 },
   { id: 'a4', n: 'Sadovaya', l: 'amber', x: 122, y: 142, k: 1 },
   { id: 'rybachya', n: 'Rybachya', l: 'blue', x: 160, y: 166, k: 1, real: 1 },
   { id: 'b2', n: 'Nizhnyaya', l: 'blue', x: 192, y: 158, k: 1 },

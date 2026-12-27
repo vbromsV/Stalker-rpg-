@@ -6,6 +6,7 @@ import { ROUTES, WALKERS, CREW } from './data/roads.js';
 import { LOCALS } from './data/places.js';
 import { kuzn } from './maps2.js';
 import { rustrun } from './maps6.js';
+import { capital } from './maps7.js';
 import { bluerun, rybachya } from './maps5.js';
 import { wood } from './maps3.js';
 import { FOLK as LORE } from './data/lore.js';
@@ -150,6 +151,7 @@ function market() {
   // Marfa's corner: where the caravans load
   m.put('chalk', 17.6, 33.05).put('cart', 22.4, 33).put('bales', 26.6, 33).put('bales', 13.4, 33.02).put('lamp', 15.4, 33);
   m.npc('marfa', 17.4, 29.3, { dir: 0 }).npc('porter1', 24.6, 32.4, { dir: 3 }).npc('porter2', 20, 32.6, { dir: 2 });
+  m.put('cart', 35.4, 33).put('lamp', 38.8, 33).npc('cap_wagoner', 33, 32.5, { dir: 0 }); // the salt wagon to the capital
   m.npc('arkady', 56, 29.8, { dir: 0 }); m.exits.push({ x: 62.8 * T, y: 28 * T, w: 1.2 * T, h: 5 * T, fork: 1 });
   m.track = [[0, 30.5 * T], [64 * T, 30.5 * T]]; m.carAt = { west: 3.2, east: 59.6 };
   m.exit(0, 28, 1.2, 5, 'line4', 'east', 'the tunnel');
@@ -212,7 +214,7 @@ function road(state) {
   m.dec(sign(w - 14, 10 * T, r.via[r.via.length - 1].toUpperCase()), poster(18 * T, 10 * T, tr.seed));
   m.exit(0, 10, 1.2, 9, r.back, r.back === 'home' ? 'east' : 'marfa', 'back').exit(w - 1.2, 10, 1.2, 9, r.back, r.back === 'home' ? 'east' : 'marfa', 'on'); return m;
 }
-export const MAPS = { surface, home, line4, market, ducts, tikhaya, road, bluerun, rybachya, rustrun, kuzn, wood, deep, greenrun };
+export const MAPS = { surface, home, line4, market, ducts, tikhaya, road, bluerun, rybachya, rustrun, kuzn, wood, deep, greenrun, capital };
 
 // How everyone looks.
 export const LOOKS = {
