@@ -37,3 +37,5 @@ Ledningen vill ha Huvudstadens tänk (mer saker, mer variation, allt flyter ihop
 - Varje person som flyttar in bygger en egen stuga som visar vem det är och vad personen gör. Två våningar längs norra spåret, två vid vaktposten.
 - Pelarna blir möbler, tågvagnen får takodling och veranda, tunneln får vakttorn, jorden får plankkanter.
 - Mitten av perrongen och all odlingsjord hålls fri åt spelaren.
+
+**Marknaden (skiss, väntar på svar):** `utkast/marknaden-1` till `-4` och `utkast/marknaden.js`. En stad av varor: gränder mellan stånd, varugrop på gamla spåret, vapenpelare, kylrum, tehus, auktion och lastgård, med en bakgata så att man går runt i stället för rakt fram. Förslag på loopar: varugrop med nya fynd varje dag, kvällsauktion på oöppnade lådor, dagens bristvara.
