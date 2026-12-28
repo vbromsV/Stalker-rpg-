@@ -207,3 +207,12 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - **Nattbåten:** 22:00 till 01:00, en gång per natt, 3 patroner. Lampan räcker åtta årtag, hemvägen kostar hälften av utvägen. Texten och bilden visar ärligt hur nära det som följer efter är. Fångsten är ens egen först i land. Man kan förlora fångsten och hälsa men inte dö.
 - Nya fiskar: gädda, blind kräfta, blind mal. Nya rätter: kokta kräftor, malbiff.
 - Test: `test/harbour.mjs`.
+
+## Ytan
+Gatorna svänger och husen följer dem. De flesta hus är hela, några är öppna så att man ser in, några har rasat. Övergivna bilar står i klungor: vid spärren, metron, bron och varuhuset.
+- **Gömslen:** fyra små hus kan spikas igen och bli egna. Säng, spis, kista och regntunna byggs var för sig. Där kan man sova till morgonen och behålla resans fynd, även om klockan blir två. Varje svart vind sliter på plankorna. Kistans innehåll försvinner aldrig.
+- **Takvägen:** sex stegar leder upp till sex tak. Broar läggs mellan taken och ligger kvar, men vinden sliter på dem. Uppe finns inga hundar och ingen dimma, men fågeln.
+- **Reviren:** nio kvarter har en ägare som skiftar lite varje dag. Spåren berättar vem, och då står det på kartan. Kött på en krok lockar bort djuren, och två ägare vid samma krok slåss. Eld i en tunna håller djuren borta i fyra minuter.
+- **Strålning:** damm stoppas till 88–90 % av masken. Sex platser har het mark, där hälften går rakt igenom masken: 15 sekunder i mitten ger 15–27 %, med skyddsdräkt under en tredjedel av det. Där ligger bättre fynd. Lösa dammdrivor flyttar sig efter varje svart vind. Att vada i vattnet på ytan ger också strålning.
+- Kod: `src/citymap.js` (kartan), `src/roofmap.js` (taken), `src/claims.js` (reglerna), `src/surface.js` (väder och djur), `src/data/surface.js` (alla siffror), `src/art/ruins.js` (bilderna).
+- Test: `test/surface.mjs` och `test/claims.mjs`.

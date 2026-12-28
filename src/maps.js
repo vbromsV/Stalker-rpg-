@@ -19,6 +19,7 @@ import { deep } from './deepmap.js';
 import { greenrun } from './maps4.js';
 import { DEV } from './dev.js';
 import { surface } from './citymap.js';
+import { roofs } from './roofmap.js';
 
 export class Map0 {
   constructor(id, w, h, seed) {
@@ -192,7 +193,7 @@ function road(state) {
   m.dec(sign(w - 14, 10 * T, r.via[r.via.length - 1].toUpperCase()), poster(18 * T, 10 * T, tr.seed));
   m.exit(0, 10, 1.2, 9, r.back, r.back === 'home' ? 'east' : 'marfa', 'back').exit(w - 1.2, 10, 1.2, 9, r.back, r.back === 'home' ? 'east' : 'marfa', 'on'); return m;
 }
-export const MAPS = { surface, home, line4, market: () => bazaar(), ducts, tikhaya, road, bluerun, rybachya, rustrun, kuzn, wood, deep, greenrun, capital };
+export const MAPS = { surface, roofs, home, line4, market: () => bazaar(), ducts, tikhaya, road, bluerun, rybachya, rustrun, kuzn, wood, deep, greenrun, capital };
 
 // How everyone looks.
 export const LOOKS = {
