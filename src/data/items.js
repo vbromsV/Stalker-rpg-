@@ -11,6 +11,10 @@ export const ITEMS = {
   spike: { n: 'Spike Club', t: 'melee', val: 70, dmg: 26, reach: 24, rate: 0.48, d: 'A chair leg and nine railway spikes.' },
   kosar: { n: 'Kosar', t: 'melee', val: 210, dmg: 35, reach: 25, rate: 0.42, d: 'Forged from a leaf spring. Takes mushrooms, cables and arms in the same movement.' },
   // Guns
+  tesak: { n: 'Tesak', t: 'melee', val: 90, dmg: 29, reach: 23, rate: 0.3, d: 'A short blade from your own fire. You know where every dent comes from.' },
+  rogatina: { n: 'Rogatina', t: 'melee', val: 105, dmg: 33, reach: 34, rate: 0.5, d: 'A boar spear from your own fire. It keeps most conversations at a distance.' },
+  kuvalda: { n: 'Kuvalda', t: 'melee', val: 120, dmg: 56, reach: 24, rate: 0.74, d: 'A sledgehammer from your own fire. It asks one question.' },
+  samopal: { n: 'Samopal', t: 'gun', val: 140, dmg: 64, mag: 1, ammo: 'long', rate: 0.3, reload: 1.4, spread: 0.035, noise: 330, pel: 1, d: 'You made a pistol for a rifle cartridge. It kicks like an opinion.' },
   nagan: { n: 'Nagan', t: 'gun', val: 160, dmg: 24, mag: 7, ammo: 'rev', rate: 0.36, reload: 1.5, spread: 0.05, noise: 230, pel: 1, d: 'Revolver, 1895. Older than the tunnels and still in better shape.' },
   truba: { n: 'Truba', t: 'gun', val: 150, dmg: 10, mag: 1, ammo: 'shell', rate: 0.3, reload: 0.95, spread: 0.2, noise: 290, pel: 8, d: 'A water pipe, a nail and a prayer. One shell, close range.' },
   tarakan: { n: 'Tarakan', t: 'gun', val: 340, dmg: 12, mag: 22, ammo: 'rev', rate: 0.095, reload: 1.9, spread: 0.13, noise: 240, pel: 1, auto: 1, d: 'Workshop machine pistol. Named for the cockroach: ugly, everywhere, hard to kill.' },
@@ -94,6 +98,7 @@ export const ITEMS = {
   s_onion: { n: 'Onion Sets', t: 'seed', crop: 'onion', val: 6, st: 60, d: 'Ready in 3 days. Needs only water.' },
   s_beet: { n: 'Beet Seed', t: 'seed', crop: 'beet', val: 7, st: 60, d: 'Ready in 3 days. Must stand near a powered Grow Lamp.' },
   // Materials
+  bloom: { n: 'Old Steel', t: 'mat', val: 20, st: 40, d: 'A lump out of the slag at Kuznechnaya, still a little warm. In a fire of your own it becomes something good.' },
   scrap: { n: 'Scrap Metal', t: 'mat', val: 4, st: 99, d: 'Everything is made of this now.' },
   wood: { n: 'Planks', t: 'mat', val: 4, st: 99, d: 'Old benches, old sleepers, old doors.' },
   cloth: { n: 'Cloth', t: 'mat', val: 4, st: 99, d: 'Rags, if you are being honest.' },

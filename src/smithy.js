@@ -1,0 +1,124 @@
+// Life at Kuznechnaya: a fire of your own, the wagon that goes to one of three armies, and the slag.
+import { clamp, rng } from './util.js';
+import { ITEMS } from './data/items.js';
+import { PEOPLE } from './data/people.js';
+import { TRAITS, QUALITY } from './data/deep.js';
+import { SIDE } from './data/front.js';
+import { ASKS, BEAT, DEPTH, FIT, FORMS, GRADE, HEATS, HOTNESS, LIKE, METAL, PAYS, PER_DAY, RENT, SLAG, STROKES, TOOK, WANTS, WORDS } from './data/forge.js';
+import { G } from './game.js';
+import { ICON } from './draw.js';
+import { sfx } from './audio.js';
+import * as FR from './front.js';
+import * as REP from './repute.js';
+
+const S = () => G.S, many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, low = id => ITEMS[id].n.toLowerCase(), the = k => SIDE[k].n.replace('The', 'the'), ARMS = ['des', 'fin', 'col'];
+const Z = () => { const s = S(), b = s.frg; if (b.day !== s.day) { if (b.slag?.hold.length && !b.slag.over) b.kept = (b.kept || []).concat(b.slag.hold); b.day = s.day; b.made = 0; b.slag = { open: {}, hold: [], heat: 0, over: 0 }; } return b; };
+const has = c => Object.entries(c).every(([id, n]) => G.count(id) >= n), pay = c => { for (const id in c) G.takeItem(id, c[id]); }, sum = (a, b) => { const o = { ...a }; for (const k in b) o[k] = (o[k] || 0) + b[k]; return o; };
+const list = c => Object.entries(c).map(([id, n]) => `${n} ${low(id)}`).join(', '), wake = n => { const s = S(); s.min = Math.min(1550, s.min + n); };
+
+// ---------- a fire of your own ----------
+export function hearth() {
+  const s = S(), b = Z(); if (b.work) { if (b.work.n >= STROKES) quench(); else bench(); return; }
+  if (b.rent !== s.day) { G.ui.ask('A fire for hire', `A small forge between two bigger ones, an anvil, and a pair of tongs that somebody has bitten.\n\n${many(RENT, 'round')} a day. You bring your own iron and make your own weapon. Everybody here strikes when Matushka strikes, because nobody can hear anything else anyway.`, [...(s.rounds >= RENT ? [[`Rent the fire until tonight, ${RENT} rounds`, () => { s.rounds -= RENT; b.rent = s.day; sfx.coin(); hearth(); }]] : []), ['Step back', null]]); return; }
+  if (b.made >= PER_DAY) { G.ui.ask('Your fire', 'Your arm has stopped answering. Two pieces a day is what a person can do. Prokhor does one, and lies down.', [['Tomorrow', null]]); return; }
+  G.ui.list('Your fire', 'What is it going to be?', Object.entries(FORMS).map(([id, f]) => ({ icon: id, n: ITEMS[id].n, s: f.w, parts: Object.entries(f.need).map(([i, n]) => [i, Math.min(n, G.count(i)), n]), b: 'Choose', off: !has(f.need) || s.en < 12, f: () => metal(id) })), s.en < 12 ? 'You are too tired to lift the hammer.' : 'How well it turns out depends on the iron, the heat and the beat. A bad one can still be sold, or sent off with the wagon.');
+}
+function metal(id) { G.ui.list(ITEMS[id].n, 'What goes into the fire with it?', Object.entries(METAL).map(([k, m]) => { const c = sum(FORMS[id].need, m.add), ids = Object.keys(m.add); return { icon: ids[0] || 'scrap', n: m.n, s: `${m.d} At best: ${QUALITY[m.top].toLowerCase()}, and one step more if you dare to use water.`, parts: ids.length ? ids.map(i => [i, Math.min(m.add[i], G.count(i)), m.add[i]]) : null, b: 'Into the fire', off: !has(c), f: () => { pay(c); start(id, k); } }; }), '', { foot: 'Something else', f: hearth }); }
+export const piece = (form, m) => ({ form, metal: m, n: 0, sum: 0, heat: 5, fires: HEATS, cold: 0 });
+export function start(form, m) { const b = Z(); b.work = piece(form, m); b.made++; S().en = Math.max(0, S().en - 12); wake(40); sfx.build(); G.ui.close(); bench(1); }
+// off = how far from the blow of the big hammer, in seconds
+export function stroke(w, off) { const o = Math.abs(off), t = o < 0.11 ? 1 : o < 0.21 ? 0.72 : o < 0.34 ? 0.36 : 0.05, h = HOTNESS[w.heat]; w.n++; w.sum += t * h; if (w.heat < 2) w.cold++; return [t, h]; }
+export const broken = w => w.cold > 2;
+export const grade = (w, k = 0) => { const m = METAL[w.metal], v = w.sum / STROKES + m.up; let q = 0; for (const g of GRADE) if (v >= g) q++; return clamp(Math.min(q, m.top) + k, 0, 4); };
+export function make(form, q, r = Math.random) { // it gets as many gifts as it deserves, and the first one suits it
+  const it = { id: form, n: 1, own: 1 }; if (!q) return it; it.q = q; it.tr = []; const gun = ITEMS[form].t === 'gun', all = Object.keys(TRAITS).filter(k => !(TRAITS[k].gun && !gun) && !(TRAITS[k].melee && gun) && !['deep', 'hush'].includes(k));
+  for (let i = 0; i < q; i++) { const l = (i ? all : FIT[form]).filter(k => !it.tr.some(t => t[0] === k)), k = l[r() * l.length | 0], t = TRAITS[k], v = clamp(r() * 0.5 + q * 0.12, 0, 1); it.tr.push([k, Math.round((t.lo + (t.hi - t.lo) * v) * 1000) / 1000]); } return it;
+}
+const HUE = ['#4c4a4a', '#5d4038', '#a33a20', '#dc6a28', '#f3b04e', '#fff0b8'], HOW = [[1, 'Together with her.'], [0.7, 'Close.'], [0.3, 'Beside the beat.'], [0, 'It only bounces.']];
+let F = null;
+function bench(fresh) { // the panel you strike in
+  const w = Z().work, box = G.ui.pane(`Your ${low(w.form)}`, `<canvas class="race" width="260" height="104"></canvas><p class="linetext" data-t></p><p class="dim" data-n></p><div class="acts"><button class="main" data-k="hit">Strike</button><button data-k="fire"></button>${fresh ? '<button data-k="boy">Let the apprentice do it, 2 rounds</button>' : ''}</div>`, 'Step back for a moment', 'close'), cv = box.querySelector('canvas'), q = k => box.querySelector(`[data-k=${k}]`), mine = F = { t: 0, last: performance.now(), beat: -1, half: -1, hit: -1, busy: 0, arm: 0, spark: 0, tip: 'Watch the ring. When it closes, she lands, and so do you.' };
+  const show = () => { box.querySelector('[data-t]').textContent = F.tip; box.querySelector('[data-n]').textContent = `Stroke ${Math.min(STROKES, w.n + 1)} of ${STROKES}. ${['Cold', 'Nearly cold', 'Dark red', 'Red', 'Yellow', 'White hot'][w.heat]}.${w.cold ? ` ${w.cold === 1 ? 'A small crack.' : 'It is about to break.'}` : ''}`; q('fire').textContent = `Back in the fire (${w.fires} left)`; q('fire').disabled = !w.fires || !!F.busy; if (w.n && q('boy')) q('boy').remove(); };
+  const over = () => { F = null; if (broken(w)) { const b = Z(), back = Math.ceil(FORMS[w.form].need.scrap / 2); b.work = null; sfx.crash(); G.ui.close(); G.give('scrap', back, true); G.ui.ask('It breaks', `It was too cold, and you struck anyway. It breaks into two pieces, and both of them are looking at you.\n\nYou get ${back} scrap back. Prokhor says nothing. He has a special way of saying nothing.`, [['Sweep it up', null]]); } else quench(); };
+  const hit = () => { if (F !== mine || F.busy) return; const k = Math.round(F.t / BEAT), off = F.t - k * BEAT; if (k < 1 || k === F.hit) return; F.hit = k; F.arm = 0.22; const [t, h] = stroke(w, off); F.spark = t * h; sfx.clang(); F.tip = w.heat < 2 ? 'It is too cold. You heard that.' : HOW.find(q => t >= q[0])[1] + (t < 1 && t > 0.1 ? (off < 0 ? ' A little early.' : ' A little late.') : ''); if (w.n >= STROKES || broken(w)) { F.busy = 99; show(); setTimeout(() => { if (F === mine) over(); }, 500); } else show(); };
+  const fire = () => { if (F !== mine || F.busy || !w.fires) return; w.fires--; F.busy = 2; F.tip = 'Into the coals. Two of her blows, and it is white again.'; sfx.drip?.(); show(); }, boy = () => { const s = S(); if (w.n || s.rounds < 2) { G.toast('He wants two clean rounds'); return; } s.rounds -= 2; w.n = STROKES; w.sum = STROKES * 0.5; sfx.coin(); over(); };
+  mine.hit_ = hit; box.firstElementChild.addEventListener('pointerdown', e => { const k = e.target.closest('[data-k]')?.dataset.k; if (k === 'hit' || e.target === cv) { e.preventDefault(); hit(); } else if (k === 'fire') fire(); else if (k === 'boy') boy(); });
+  box.firstElementChild.addEventListener('keydown', e => { const k = e.target.closest('[data-k]')?.dataset.k, go = e.code === 'Space' || e.code === 'Enter'; if (e.code === 'KeyE' || e.code === 'KeyF') { e.stopPropagation(); if (e.code === 'KeyF') fire(); else if (!e.repeat) hit(); } else if (go && k) { e.preventDefault(); if (e.repeat) return; if (k === 'hit') hit(); else if (k === 'fire') fire(); else boy(); } });
+  box.firstElementChild.addEventListener('keyup', e => { if (e.code === 'Space' && e.target.dataset.k) e.preventDefault(); }); q('hit').focus({ preventScroll: true }); show();
+  const step = () => { if (F !== mine || !cv.isConnected) return; const n = performance.now(); run(w, Math.min(0.2, (n - F.last) / 1000), show); F.last = n; paint(cv.getContext('2d'), w); setTimeout(step, 20); }; step();
+}
+export function run(w, dt, show = () => {}) { // her clock: she lands every BEAT, and halfway between two blows the iron loses some of its heat
+  F.t += dt; F.arm -= dt; F.spark = Math.max(0, F.spark - dt * 2); const k = Math.floor(F.t / BEAT), h = Math.floor(F.t / BEAT - 0.5);
+  if (k !== F.beat) { F.beat = k; if (k > 0) { sfx.hammer(0.7); if (F.busy && F.busy < 9 && !--F.busy) { w.heat = 5; F.tip = 'White. Now.'; F.half = h + 1; show(); } } } if (h > F.half) { F.half = h; if (h > 0 && !F.busy && w.heat) { w.heat--; show(); } }
+}
+function paint(x, w) {
+  const R = (a, b, c, d, col) => { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), Math.round(c), Math.round(d)); }, f = (F.t / BEAT) % 1, y = f < 0.1 ? 34 : f < 0.85 ? 34 - (f - 0.1) * 34 : 8 + (f - 0.85) * 170, in_ = F.busy && F.busy < 9, hot = HUE[w.heat]; R(0, 0, 260, 104, '#0d0b0b'); for (let j = 0; j < 14; j++) for (let i = -1; i < 17; i++) R(i * 17 + (j & 1) * 8, j * 8, 16, 7, (i * 7 + j * 5) % 4 ? '#17100e' : '#1d1411');
+  // Matushka, in the background
+  R(14, 0, 7, 88, '#23282c'); R(73, 0, 7, 88, '#1b1f22'); R(14, 0, 2, 88, '#39424a'); R(43, 0, 8, y + 6, '#525e6b'); R(43, 0, 2, y + 6, '#8b969c'); R(27, y, 40, 26, '#2c3237'); R(27, y, 40, 2, '#525e6b'); R(29, y + 24, 36, 3, '#6b2414'); R(26, 64, 42, 5, '#e08030'); R(26, 64, 42, 1, '#fff0b8'); R(20, 69, 54, 20, '#20252a'); R(20, 69, 54, 2, '#525e6b'); if (f < 0.12) for (let i = 0; i < 12; i++) R(47 + Math.cos(i * 2.4) * (24 + f * 260 * (i % 3)), 62 - (i % 5) * 4 - f * 90, 2, 2, i % 2 ? '#f7c862' : '#e08030');
+  // the coals on the right
+  R(208, 40, 52, 50, '#2a1c17'); R(212, 50, 48, 14, '#0a0807'); for (let i = 0; i < 46; i++) { const v = (Math.sin(i * 7 + F.t * 5) + 1) / 2; R(213 + i, 60 - v * 4, 1, 6 + v * 4, v > 0.7 ? '#f7c862' : v > 0.35 ? '#e08030' : '#b4441c'); }
+  // your anvil, and what is on it
+  const ax = 142; R(ax - 16, 78, 32, 14, '#3a2a20'); R(ax - 24, 66, 48, 6, '#525e6b'); R(ax - 24, 66, 48, 1, '#9da89f'); R(ax - 32, 67, 9, 2, '#525e6b'); R(ax - 11, 72, 22, 7, '#2c3237'); if (in_) shape(R, 214, 55, w, '#fff0b8'); else { shape(R, ax - 20, 62, w, hot); if (w.heat > 2) R(ax - 22, 60, 46, 1, 'rgba(240,150,60,.25)'); }
+  const up = F.arm > 0 ? 0 : 20; x.save(); x.translate(ax + 34, 62); x.rotate(-0.1 - up * 0.035); R(-34, -4, 36, 3, '#6b4c37'); R(-36, -9, 9, 13, '#707c84'); R(-36, -9, 9, 2, '#b3bbb0'); x.restore(); if (F.spark > 0.05) for (let i = 0; i < 16 * F.spark; i++) R(ax + Math.cos(i * 1.9) * (1 - F.spark) * 50, 60 - Math.abs(Math.sin(i * 1.3)) * (1 - F.spark) * 44, 2, 2, i % 3 ? '#f7c862' : '#fff0b8');
+  // the ring that closes when she lands
+  if (!F.busy) { const g = 1 - f, near = Math.min(f, g) < 0.13, r = 9 + g * 32; x.strokeStyle = near ? '#fff0b8' : '#d48536'; x.lineWidth = 2; x.beginPath(); x.arc(ax, 62, f < 0.12 ? 9 : r, 0, 7); x.stroke(); x.strokeStyle = 'rgba(239,184,90,.5)'; x.lineWidth = 1; x.beginPath(); x.arc(ax, 62, 9, 0, 7); x.stroke(); }
+  for (let i = 0; i < STROKES; i++) R(94 + i * 10, 97, 8, 4, i < w.n ? '#efb85a' : '#2a2f36'); for (let i = 0; i < 5; i++) R(6 + i * 4, 97, 3, 4, i < w.heat ? HUE[Math.max(2, i + 1)] : '#2a2f36');
+}
+function shape(R, x, y, w, c) { const k = w.n / STROKES, L = 20 + k * 22, m = w.form; if (m === 'kuvalda') { R(x + 8, y - 6 + k * 2, 24, 10 - k * 2, c); R(x + 18, y - 3, 4, 3, k > 0.6 ? '#1a1412' : c); return; } for (let i = 0; i < L; i++) { const t = i / L, h = m === 'rogatina' ? (t < 0.4 ? 3 : (1 - Math.abs(t - 0.62) * 2.4) * 6 * k + 1.5) : m === 'samopal' ? 4 : 6 - k * 3 + (t > 0.8 ? -(t - 0.8) * 10 * k : 0); if (h > 0) R(x + i, y + 4 - h, 1, h, c); } if (m === 'samopal' && k > 0.5) R(x + 2, y - 1, L - 4, 1, '#1a1412'); }
+function quench() {
+  const w = Z().work, q = grade(w); G.ui.close(); G.ui.ask('Oil or water', `${WORDS[q]}\n\nNow it has to go into something cold. Oil forgives, and it will be what it is: ${q ? QUALITY[q].toLowerCase() : 'crooked'}. Water makes it harder than it should be, about two times out of three. The third time you hear it.`, [['Oil', () => done(q, 0)], ['Water', () => { const ok = Math.random() < 0.65; done(grade(w, ok ? 1 : -1), ok ? 1 : -1); }]]);
+}
+function done(q, wet) {
+  const s = S(), b = Z(), w = b.work, it = make(w.form, q), n = ITEMS[w.form].n; b.work = null; const best = q > b.best; b.best = Math.max(b.best, q); sfx.splash(); if (wet < 0) sfx.crash(); else sfx.build(); G.give(w.form, 1, true, it); G.xp(8 + q * 7); if (q > 2 && best) REP.add('rust', 3); if (q === 4) s.log.push(`I made a ${n.toLowerCase()} at Kuznechnaya, and it rings. Ignat asked who had made it. I said: me. Day ${s.day}.`);
+  G.ui.ask(wet < 0 ? 'A sound like a small bell' : q ? `${QUALITY[q]}: your ${n.toLowerCase()}` : `Your ${n.toLowerCase()}`, `${wet < 0 ? 'There is a hair-thin line across it. It holds, but it is a step worse than it was.\n\n' : wet > 0 ? 'It hisses, it screams, and then it is quiet. You have been lucky.\n\n' : ''}${q ? it.tr.map(([k, v]) => `${TRAITS[k].n}. ${TRAITS[k].d(v)}.`).join('\n\n') : 'It is a weapon. It has an end that you hold, and another end.'}`, [...(b.made < PER_DAY ? [['Make another', hearth]] : []), ['Put it in your pack', null]]);
+}
+
+// ---------- who gets them? ----------
+export function wants(day = S().day) { return Object.fromEntries(ARMS.map((k, i) => { const r = rng(day * 131 + i * 17 + 3); r(); const l = WANTS[k], [what, n, q] = l[(day + i * 2) % l.length]; return [k, { what, n, q, text: ASKS[k][r() * ASKS[k].length | 0] }]; })); }
+const fits = (it, o) => it && FORMS[it.id] && (it.q || 0) >= o.q, goods = o => (o.what === 'arm' ? S().inv.filter(it => fits(it, o)).sort((a, b) => (a.q || 0) - (b.q || 0)) : null);
+export const enough = o => (o.what === 'arm' ? goods(o).length >= o.n : G.count(o.what) >= o.n);
+export const fee = (k, o, it) => Math.max(2, Math.round((o.what === 'arm' ? ITEMS[it?.id || 'tesak'].val * (1 + (it?.q || o.q) * 0.34) : ITEMS[o.what].val * o.n) * PAYS[k] / 10));
+const named = o => (o.what === 'arm' ? `one weapon from your own fire${o.q ? `, at least ${QUALITY[o.q].toLowerCase()}` : ''}` : `${o.n} × ${ITEMS[o.what].n}`);
+export function orders() {
+  const s = S(), b = Z(), l = wants(), f = s.front, mine = FR.mine(), sent = b.sent === s.day, rows = ARMS.map(k => { const o = l[k], it = goods(o)?.[0]; return { icon: o.what === 'arm' ? it?.id || 'tesak' : o.what, n: `${SIDE[k].n}: ${named(o)}`, s: `${o.text}${FR.mad(k) ? ' They shoot at you out there. In here they queue behind you.' : ''}`, parts: o.what === 'arm' ? null : [[o.what, Math.min(o.n, G.count(o.what)), o.n]], b: sent ? (b.last === k ? 'Sent' : 'Too late') : `Send, get ${fee(k, o, it)}`, off: sent || !enough(o), f: () => send(k) }; });
+  if (mine.length) rows.push({ icon: 'rev', n: `Your own ${mine.length > 1 ? 'barriers' : 'barrier'}: 20 × ${ITEMS.rev.n}`, s: `Nobody pays you for it. But for three days they hold much better without you.${f.guard > s.day ? ` They have enough for ${many(f.guard - s.day, 'day')} more.` : ''}`, parts: [['rev', Math.min(20, G.count('rev')), 20]], b: sent ? (b.last === 'me' ? 'Sent' : 'Too late') : 'Send', off: sent || G.count('rev') < 20, f: () => { G.takeItem('rev', 20); f.guard = s.day + 4; b.sent = s.day; b.last = 'me'; sfx.build(); G.xp(12); G.toast('The wagon goes to your own people today', 'rev'); orders(); } });
+  G.ui.list('Who gets them?', 'One wagon leaves Kuznechnaya every day, and it only goes to one place. Whoever gets it stands stronger tonight, and the front moves.', rows, sent ? 'The wagon has gone. Look at the front board tomorrow.' : `The front today: ${FR.summary()}`);
+}
+export function send(k) {
+  const s = S(), b = Z(), o = wants()[k]; if (b.sent === s.day || !enough(o)) return; let it = null, v; if (o.what === 'arm') { it = goods(o)[0]; const i = s.inv.indexOf(it); v = fee(k, o, it); if (it.a) G.give(ITEMS[it.id].ammo, it.a, true); for (const m of it.mods || []) G.give(m, 1, true); s.inv[i] = null; } else { v = fee(k, o); G.takeItem(o.what, o.n); }
+  s.rounds += v; b.sent = s.day; b.last = k; const f = s.front; f.arms = { side: k, day: s.day }; f.pow[k] = Math.min(1.7, f.pow[k] + 0.12); FR.like(k, LIKE[k]); for (const e of ARMS) if (e !== k) FR.like(e, -3); REP.add('rust', 2); G.xp(16); sfx.coin();
+  G.ui.close(); G.ui.ask('The wagon leaves', `${TOOK[k]}\n\nYou get ${many(v, 'clean round')}. The other two look at you, and then at the wagon.`, [['Watch it go', null]]);
+}
+
+// ---------- the slag ----------
+const W = SLAG.w, H = SLAG.h, N = W * H, around = i => { const x = i % W, y = i / W | 0, l = []; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) if ((a || b) && x + a >= 0 && x + a < W && y + b >= 0 && y + b < H) l.push(i + b * W + a); return l; };
+const loot = (l, r) => { let t = r() * l.reduce((a, q) => a + q[1], 0); for (const q of l) if ((t -= q[1]) < 0) return q[0] ? [q[0], q[2] + (r() * (q[3] - q[2] + 1) | 0)] : null; return null; };
+export function heap(day = S().day) { const r = rng(day * 61 + 29), l = []; r(); for (let i = 0; i < N; i++) { const y = i / W | 0; l.push({ heat: 1 + (y > 0 && r() < 0.5 ? 1 : 0) + (y > 2 ? 1 : 0), dud: 0, loot: loot(DEPTH[y], r) }); } for (let n = 0; n < SLAG.duds;) { const i = W + (r() * (N - W) | 0); if (!l[i].dud) { l[i].dud = 1; n++; } } return l; }
+export const ticks = (l, i) => around(i).filter(k => l[k].dud).length;
+export const open = (g, i) => !g.open[i] && (i < W || [i - W, i + W, i % W ? i - 1 : -1, i % W < W - 1 ? i + 1 : -1].some(k => g.open[k]));
+let slow = 0;
+export function slag(said) {
+  const b = Z(), g = b.slag; if (b.kept?.length) { const k = b.kept; b.kept = null; land(k); G.ui.ask('Your heap from yesterday', `She has put it aside for you, in a sack with a knot on it: ${count(k)}.`, [['Thank you', () => slag()]]); return; }
+  if (g.over) { G.ui.ask('The slag', g.over === 2 ? 'There is a hole where you stood. Some children are looking down into it.\n\nThey tip a new heap tomorrow.' : 'Others have taken your place. There are elbows everywhere.\n\nThey tip a new heap tomorrow.', [['Tomorrow, then', null]]); return; }
+  const l = heap(), cell = i => { const o = g.open[i], c = l[i]; if (o === 3) return `<span class="sl gone"></span>`; if (o) { const n = ticks(l, i); return `<span class="sl dug">${o === 2 ? `<img class="i" src="${pic('powder')}" alt="">` : c.loot && ITEMS[c.loot[0]] ? `<img class="i" src="${pic(c.loot[0])}" alt="">` : ''}${n ? `<b class="t${Math.min(3, n)}">${n}</b>` : ''}</span>`; } const can = open(g, i); return `<button class="sl h${c.heat} ${can ? '' : 'deep'}" data-c="${i}" ${can ? '' : 'disabled'} aria-label="Row ${(i / W | 0) + 1}, place ${i % W + 1}"></button>`; };
+  const box = G.ui.pane('The slag', `<p>${said || 'Everything the furnaces did not want is tipped here, every morning. The good things sink. So do the shells that nobody dared to melt.'}</p><p class="dim">A number tells you how many of the lumps around it are ticking.</p><div class="slag">${Array.from({ length: N }, (_, i) => cell(i)).join('')}</div><div class="warm"><i style="width:${Math.min(100, g.heat / SLAG.max * 100)}%"></i><span>${g.heat >= SLAG.max ? 'Your hands are burning' : 'Your hands'}</span></div><p class="dim">On your sheet: ${g.hold.length ? count(g.hold) : 'nothing yet'}.</p><div class="acts"><button data-k="slow" class="${slow ? 'main' : ''}">${slow ? 'Use your hands again' : 'Use the tongs: slower, but safe'}</button><button data-k="cool" ${g.heat ? '' : 'disabled'}>Cool your hands, half an hour</button><button data-k="take" class="main">Take it and go</button></div>`, 'Step back for a moment', 'close');
+  box.firstElementChild.addEventListener('click', e => { const q = e.target.closest('[data-c],[data-k]'); if (!q || q.disabled) return; e.stopPropagation(); if (q.dataset.c) dig(+q.dataset.c); else if (q.dataset.k === 'slow') { slow ^= 1; sfx.ui(); slag(slow ? 'Slowly, with the tongs. It takes longer and your hands get hotter, but what ticks goes on ticking, and nothing more.' : 'With your hands, then.'); focus('[data-k=slow]'); } else if (q.dataset.k === 'cool') { cool(); } else leave(); });
+  box.firstElementChild.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -W, ArrowDown: W }[e.code]; if (!d || !e.target.dataset.c) return; e.preventDefault(); let i = +e.target.dataset.c + d; while (i >= 0 && i < N) { const n = box.querySelector(`[data-c="${i}"]:not([disabled])`); if (n) { n.focus(); return; } i += d; } if (d === W) focus('[data-k=slow]'); }); const n = box.querySelector('[data-c]:not([disabled])'); n?.focus({ preventScroll: true });
+}
+const focus = q => document.querySelector('#panel ' + q)?.focus({ preventScroll: true }), urls = {}, pic = id => (urls[id] ||= (ICON[id] || ICON.scrap).toDataURL()), count = l => Object.entries(l.reduce((o, [id, n]) => ({ ...o, [id]: (o[id] || 0) + n }), {})).map(([id, n]) => (id === 'caps' ? many(n, 'cap') : `${n} ${low(id)}`)).join(', ');
+const land = l => { for (const [id, n] of l) if (id === 'caps') S().caps += n; else G.give(id, n, true); };
+export function dig(i) {
+  const s = S(), b = Z(), g = b.slag, l = heap(), c = l[i]; if (g.over || !open(g, i)) return; if (s.en < 1) { slag('You cannot lift your arms any more.'); return; } s.en = Math.max(0, s.en - 1.5); wake(slow ? 9 : 4); g.heat += c.heat + (slow ? 3 : 0); let t = '';
+  if (c.dud && !slow) { g.over = 2; const keep = g.hold.filter((_, k) => k % 2); g.hold = []; s.hp = Math.max(8, s.hp - 34); sfx.boom(); G.shake = 8; G.ui.close(); land(keep); G.ui.ask('It was a shell', `You hear a small, tidy click, and you have time to think: that was not me.\n\nThen you are sitting some way off, and everybody is looking at you. ${keep.length ? `Half of what you had found has gone back into the slag. You still have ${count(keep)}.` : 'You have nothing in your hands. But you have both hands.'}`, [['Count your fingers again', null]]); return; }
+  if (g.heat > SLAG.max) { const n = (c.heat + (slow ? 2 : 0)) * 3; s.hp = Math.max(8, s.hp - n); sfx.no?.(); t = 'You burn yourself. '; } g.open[i] = c.dud ? 2 : 1; if (c.dud) { g.hold.push(['powder', 5], ['gunpart', 1]); t += 'It is ticking. You carry it over to the sand as if it were asleep, and take it apart: 5 gunpowder and a gun part.'; sfx.click(); G.xp(6); } else if (c.loot) { g.hold.push(c.loot); t += `${count([c.loot])}.`; sfx.pop?.(); G.xp(1); } else { t += 'Slag.'; sfx.pop?.(); }
+  slag(t); const n = i + W < N ? i + W : i - 1; if (open(g, n)) focus(`[data-c="${n}"]`);
+}
+function cool() { const g = Z().slag, l = heap(), free = [...Array(N).keys()].filter(i => !l[i].dud && open(g, i)); wake(30); g.heat = Math.max(0, g.heat - SLAG.cool); sfx.splash(); for (let k = 0; k < 2 && free.length; k++) g.open[free.splice(Math.random() * free.length | 0, 1)[0]] = 3; slag('You hold your hands in the bucket. Meanwhile somebody else has been digging in your place.'); focus('[data-k=cool]:not([disabled])'); }
+export function leave() { const g = Z().slag, l = g.hold; G.ui.close(); if (!l.length && !Object.keys(g.open).length) return; g.over = 1; g.hold = []; land(l); if (l.length) { sfx.pick(); G.toast(`From the slag: ${count(l)}`, l.find(q => ITEMS[q[0]])?.[0]); } }
+
+// ---------- at Kuznechnaya ----------
+export function arrive(id) { if (id !== 'kuzn') return; people(); slow = 0; const s = S(), b = Z(); if (!s.flags.forge16) { s.flags.forge16 = 1; G.toast('There is a fire for hire up in the north-west, and a board that says WHO GETS THEM?'); } else if (b.work) G.toast('Something of yours still lies on the anvil', b.work.form); }
+export const label = u => (u === 'hearth16' ? (S().frg.work ? 'Back to your anvil' : S().frg.rent === S().day ? 'Your fire' : 'A fire for hire') : u === 'order16' ? 'Who gets them?' : u === 'slag16' ? 'The slag' : '');
+export function use(u) { if (u === 'hearth16') hearth(); else if (u === 'order16') orders(); else if (u === 'slag16') slag(); else return false; return true; }
+let wired = 0; function people() { if (wired++) return; const go = (id, w, f) => { const p = PEOPLE['k_' + id], old = p.talk; p.talk = g => ({ t: old(g).t, o: [[w, () => { G.ui.close(); f(); return null; }], ['Leave', null]] }); }; go('hearth', 'I want to use a fire', hearth); go('order', 'Show me the orders', orders); go('slag', 'I want to dig', () => slag()); }
+export const test = { get F() { return F; }, bench };

@@ -3,27 +3,10 @@ import { S, B, R, G, U, E, A } from '../palette.js';
 import { hash2 } from '../util.js';
 import { FOLK } from './bazaar.js';
 import { FOLK as HARBOUR } from './harbour.js';
+import { FOLK as SMITHS, HANDS, GRUNTS } from './forge.js';
 const L = (coat, ci, hat, hatc, skin, o) => ({ coat, ci, hat, hatc, skin, ...o });
 // at = [x, y] standing or strolling about, way = a route walked back and forth, dir = facing, night = still up after ten
 export const CROWD = {
-  kuzn: {
-    k_boy: { n: 'Apprentice', look: L(B, 2, 'cap', S, 0, { small: 1, apron: 1 }), way: [[24.6, 23.4], [31.4, 24.6], [44, 24.6]], l: ['I carry the hot ones. The others carry the heavy ones.', 'WHAT? Oh. I thought you said something.'] },
-    k_grind: { n: 'Grinder', look: L(S, 2, 'balaclava', S, 1, { armor: 1 }), at: [16, 22.4], dir: 2, l: ['Everything has an edge. You only have to take the rest away.', 'Do not stand in the sparks. Or do. It is a free station.'] },
-    k_cook: { n: 'Cook', look: L(A, 1, 'kerchief', R, 1, { apron: 1 }), at: [54, 24], dir: 0, l: ['Soup. There is iron in it. That is not a joke, I found a nut.', 'They eat with their gloves on.'] },
-    k_old: { n: 'Deserter', look: L(G, 1, 'ushanka', G, 2, { beard: S[4] }), at: [12.6, 25.4], dir: 0, l: ['I was on the other side. It looked just like this one.', 'Nobody asks here. That is the whole point of here.'] },
-    k_shift: { n: 'Night shift', look: L(U.concat(U[3]), 0, 'helmet', S, 1), way: [[49.6, 22.4], [36, 24.9], [21, 24.9]], night: 1, l: ['My shift ended. I do not know what to do with my hands.', 'Count the strokes on the way out. It gets you to the door.'] },
-    k_wife: { n: 'Rivet sorter', look: L(R, 1, 'bun', B, 1, { skirt: 1, apron: 1 }), at: [26.4, 26.6], dir: 0, l: ['Long ones. Short ones. Ones that somebody has bitten.', 'I had a piano. Now I have rivets. It is the same fingers.'] },
-    k_des: { n: 'Man with a white armband', look: L(G, 2, 'ushanka', G, 1, { beard: B[2] }), at: [50.6, 21.6], dir: 1, l: ['The one next to me shot at me on Tuesday. He says it was Wednesday.', 'I am only here for a spring.'] },
-    k_fin: { n: 'Man with a red scarf', look: L(B, 2, 'cap', S, 0, { scarf: R[3] }), at: [55.4, 21.8], dir: 1, l: ['I found some money. It is good money. Do not ask.', 'Nice boots. I am only saying.'] },
-    k_col: { n: 'Soldier in a mask', look: L(S, 1, 'helmet', S, 1, { mask: 1, armor: 1 }), at: [13.4, 20.8], dir: 1, l: ['Two hundred. Sign here. No. HERE.', 'I am not talking to those people. I am standing next to them.'] },
-    k_sell: { n: 'Gun seller', look: L(U.concat(U[3]), 1, 'cap', S, 2, { beard: S[5], apron: 1 }), at: [15.4, 18], dir: 0, l: ['Used once. By somebody who missed.', 'It does not come with a story. Stories cost extra.'] },
-    k_sell2: { n: 'Gun seller', look: L(E.concat(E[3]), 1, 'kerchief', A.concat(A), 0, { apron: 1, skirt: 1 }), at: [53.8, 18.6], dir: 0, l: ['Hold it. Heavy? That is how you know.', 'I sell to all three. That is what I call peace.'] },
-    k_turn: { n: 'Turner', look: L(S, 3, 'hair', B, 1, { apron: 1, glasses: 1 }), at: [33.8, 25.4], dir: 3, l: ['Bring me parts. I do not ask who they are from.', 'A hundredth of a millimetre. That is how close I like people.'] },
-    k_cart: { n: 'Porter', look: L(B, 1, 'hood', S, 1, { pack: 1 }), way: [[14, 26.8], [20, 24.9], [33.4, 23.2], [48.6, 22.6]], l: ['Three tolls. I paid three tolls to carry one barrel.', 'Mind your knees!'] },
-    k_kid: { n: 'Cartridge girl', look: L(R, 2, 'bun', B, 0, { small: 1, skirt: 1 }), way: [[36.6, 22.4], [29.6, 23.2], [22, 25.4]], l: ['Forty-one. Forty-two. You made me lose count.', 'The one in the mask gave me a button.'] },
-    k_drunk: { n: 'Man on leave', look: L(G, 1, 'hair', B, 2, { beard: B[1] }), at: [11.4, 24.9], dir: 3, night: 1, l: ['Tomorrow we shoot at each other again. Tonight he is paying.', 'I have a sister. Had. Have.'] },
-    k_guard: { n: 'Sentry', look: L(R, 1, 'helmet', S, 1, { armor: 1 }), at: [56, 31.6], dir: 3, night: 1, l: ['Behind me there is nothing. I guard it.', 'If the wall knocks, I am supposed to write it down.'] },
-  },
   home: { // lodgers: they rent a hole to sleep in, and bring their own bread. from = how many have to live here before they come
     h_salt: { n: 'Lodger', from: 1, look: L(B, 1, 'hood', B, 1, { pack: 1 }), way: [[20, 24.6], [33, 25.4], [47, 25.4]], l: ['Sixty centimetres wide. I have measured. I am sixty-two.', 'It is not a coffin. A coffin you do not pay for.'] },
     h_night: { n: 'Night worker', from: 3, look: L(S, 1, 'cap', S, 1), at: [37.4, 21.6], dir: 0, night: 1, l: ['She has the hole by day and I have it by night. We have never met. She leaves it tidy.', 'I dream in there that I am a letter.'] },
@@ -41,3 +24,7 @@ CROWD.market = Object.fromEntries(FOLK.map(([id, n, at, dir, l, h], i) => { cons
 // Rybachya: the same heap of clothes, only wetter
 CROWD.rybachya = Object.fromEntries(HARBOUR.map(([id, n, at, dir, l, h], i) => { const r = k => hash2(i + 70, k, 5), she = /oman|idow|ife|irl|Matryona/.test(n), kid = /Boy|Girl/.test(n), way = Array.isArray(at[0]), hat = she ? ['kerchief', 'bun', 'hood'][r(1) * 3 | 0] : ['cap', 'hood', 'ushanka', 'hair', 'balaclava', 'cap'][r(1) * 6 | 0];
   return ['b_' + id, { n, look: L([U.concat(U[3]), S, B, G, B, E][r(3) * 5.4 | 0], 1, hat, [S, B, G, R][r(4) * 3.3 | 0], r(5) * 3 | 0, { ...(she ? { skirt: 1 } : !kid && hat !== 'balaclava' && r(2) < 0.5 ? { beard: [S[5], B[1], B[2]][i % 3] } : {}), ...(kid ? { small: 1 } : {}), ...(/orter|Loader|Carpenter|Newc/.test(n) ? { pack: 1 } : {}), ...(/cook|apron|Smoker/.test(n) ? { apron: 1 } : {}) }), ...(way ? { way: at } : { at, dir }), l, eve: h === 'e', night: h === 'n', stays: ['scale', 'ferry', 'gut'].includes(id) }]; }));
+// Kuznechnaya: soot, aprons and few words
+const smith = (n, i, at, dir, l, h, stays) => { const r = k => hash2(i + 140, k, 5), she = /oman|idow|ife|irl|other/.test(n), kid = /Boy|irl$|Apprentice/.test(n), way = Array.isArray(at[0]), hat = /armband/.test(n) ? 'ushanka' : /mask|Sentry/.test(n) ? 'helmet' : she ? ['kerchief', 'bun', 'hood'][r(1) * 3 | 0] : ['cap', 'ushanka', 'hair', 'balaclava', 'cap', 'helmet'][r(1) * 6 | 0];
+  return { n, look: L([S, B, S, B, G, U.concat(U[3])][r(3) * 6 | 0], 1 + (r(6) * 1.4 | 0), hat, [S, B, G][r(4) * 3 | 0], r(5) * 4 | 0, { ...(she ? { skirt: 1 } : !kid && hat !== 'balaclava' && r(2) < 0.55 ? { beard: [S[5], B[1], B[2]][i % 3] } : {}), ...(kid ? { small: 1 } : {}), ...(/scarf/.test(n) ? { scarf: R[3] } : {}), ...(/mask/.test(n) ? { mask: 1, armor: 1, beard: 0 } : {}), ...(/orter|Loader|Newc/.test(n) ? { pack: 1 } : {}), ...(!kid && r(7) < 0.6 && !/armband|scarf|mask|leave|Newc/.test(n) ? { apron: 1 } : {}) }), ...(way ? { way: at } : { at, dir }), l, night: h === 'n', stays }; };
+CROWD.kuzn = Object.fromEntries([...SMITHS.map(([id, n, at, dir, l, h], i) => ['k_' + id, smith(n, i, at, dir, l, h, ['hearth', 'order', 'slag'].includes(id))]), ...HANDS.map((at, i) => ['kh_' + i, smith(['Smith', 'Smith', 'Loader', 'Stoker', 'Riveter'][i % 5], i + 50, at, (hash2(i, 9, 2) * 4) | 0, [GRUNTS[i % GRUNTS.length], GRUNTS[(i * 7 + 3) % GRUNTS.length]], i % 3 ? '' : 'n')])]);

@@ -4,7 +4,7 @@ import { M, W, sign, poster, mosaic, stain, scrawl, cable } from './art/bake.js'
 import { S, B, R, G, U, E, K, A, C, X } from './palette.js';
 import { ROUTES, WALKERS, CREW } from './data/roads.js';
 import { LOCALS } from './data/places.js';
-import { kuzn } from './maps2.js';
+import { kuzn } from './maps11.js';
 import { rustrun } from './maps6.js';
 import { capital } from './maps7.js';
 import { settle } from './maps8.js';

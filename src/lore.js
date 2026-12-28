@@ -36,7 +36,7 @@ export function arrive(id) {
   if (id === 'wood' && l.end.lesh !== 'dead') spawnFoe('lesh', 32 * T, 7.9 * T, { st: l.end.lesh ? 'calm' : 'watch' });
   if (id === 'bluerun' && !l.end.rus && l.hush !== s.day) { const f = spawnFoe('rus', 37 * T, 30.4 * T, { st: 'quiet' }); f.hidden = 1; f.t = 3; }
   if (id === 'rustrun' && !l.end.wolf) { if (night() || l.stuck) prowl(); else person('radimir', 51, 34.6); }
-  if (id === 'kuzn' && l.end.wolf === 'peace') person('radimir', 51.4, 9);
+  if (id === 'kuzn' && l.end.wolf === 'peace') person('radimir', 44.6, 16.4);
 }
 function prowl() { const f = spawnFoe('wolf', 50 * T, 34 * T, { st: 'far' }); f.hidden = 1; f.t = 2.5; f.o = 1; return f; }
 
