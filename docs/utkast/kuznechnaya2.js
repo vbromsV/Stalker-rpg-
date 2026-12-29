@@ -110,3 +110,4 @@ function truce() {
   m.exit(0, 28, 1.2, 6, 'rustrun', 'east', 'the tunnel').exit(0, 44, 1.2, 3, 'rustrun', 'south', 'the back door'); return m;
 }
 export function install() { for (const k in CROWD.kuzn) delete CROWD.kuzn[k]; MAPS.kuzn = truce; }
+export { P, S, B, R, G, A, K, E, INK, T, M, W, h2, dim, RAG, HOT, tin, door, cardoor, wheel, bags, bed, lean, tarp, lamp, plank, folk, mattress, ZINC, STEEL, RUST, WD, BITS, Map0, MAPS, CROWD, sprite, dirt, text, sign, stain, scrawl, paintLine };
