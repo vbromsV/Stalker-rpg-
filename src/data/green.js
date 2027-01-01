@@ -24,6 +24,8 @@ export const CREW = {
   v_four: P('One of the Pale', L(S, 2, 'hood', G, 0), { at: [77.6, 12], dir: 3, l: ['Somebody is coming. Two boots. One has a nail in it.'] }),
   v_kid: P('A pale child', L(S, 2, 'hair', S, 0, { small: 1 }), { way: [[78, 11.5], [74, 11.7], [70, 11.2]], l: ['I have seen the sun. It was on a tin.', 'You are it. Nobody can see that you are it.'] }),
   v_door: P('One of the Pale', L(S, 3, 'hood', S, 0), { at: [61.4, 18.4], dir: 0, l: ['Lamp down before the bend.'] }),
+  v_old: P('The oldest of the Pale', L(G, 2, 'hood', S, 0, { beard: S[6] }), { at: [80.6, 11.6], dir: 0, l: ['I put mine out first. Then it was quiet, so we stayed.', 'You can count people by their breathing. We are short of one.'] }),
+  v_batt: P('One of the Pale', L(S, 2, 'hair', S, 0), { way: [[73.4, 17.6], [83.6, 17.6]], l: ['They still hum, some of them. I keep them company.'] }),
   v_cable: P('One of the Pale', L(B, 2, 'hood', S, 0), { way: [[52, 41], [64, 41.5]], l: ['The cables are warm at four. Nobody knows why four.'] }),
   v_track: P('Savva, trackman', L(U, 1, 'cap', B, 1, { beard: S[5] }), { at: [45, 25.5], dir: 0, l: ['Forty years on this kilometre. It has moved more than I have.', 'Mind the third sleeper.'] }),
   v_guard: P('Rimma, night guard', L(G, 2, 'ushanka', B, 1), { at: [20.4, 64.9], dir: 0, l: ['Nobody has relieved me. So I am still on.', 'Who goes there. I have to ask.'] }),
