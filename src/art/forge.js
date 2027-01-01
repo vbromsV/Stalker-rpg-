@@ -58,7 +58,7 @@ P.qRag = { f: dim(46, 40, g => { g.r(1, 3, 44, 2, S[4]); for (let i = 0; i < 42;
 
 // ---- what can be used
 P.qSos.use = 'stove'; P.qFire.use = 'hearth16'; P.qTip2.use = 'slag16'; P.qPed.use = 'lathe11'; for (const k of ['qN0', 'qN1', 'qN2']) P[k].use = 'order16';
-export const PROPS16 = P;
+export const PROPS16 = P, KIT = { dim, RAG, tin }; // the next workshop borrows these
 export const ICONS16 = {
   tesak: g => { g.l(5, 10, 12, 3, S[7]); g.l(5, 11, 13, 3, S[5]); g.l(6, 11, 13, 4, S[4]); g.p(13, 2, S[8]); g.l(1, 14, 4, 11, B[4]); g.l(2, 14, 5, 11, B[2]); g.l(3, 9, 6, 12, S[3]); },
   rogatina: g => { g.l(0, 15, 9, 6, B[4]); g.l(1, 15, 10, 6, B[2]); g.l(9, 6, 14, 1, S[7]); g.l(10, 6, 15, 1, S[5]); g.l(9, 5, 13, 1, S[5]); g.l(11, 7, 15, 3, S[4]); g.l(7, 5, 11, 9, S[3]); },

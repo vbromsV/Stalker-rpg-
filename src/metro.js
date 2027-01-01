@@ -10,7 +10,10 @@ import * as ST from './state.js';
 
 const S = () => G.S, SPORE = ['#e6dcc0', '#c8bb9c', '#a0937a', '#756b5a'], me = id => (S().metro[id] ||= { open: {}, seen: {}, camp: {}, per: -1 }), L = { clouds: [], t: 0, c: 0 };
 const here = () => LINE[G.map?.id];
-export function fresh(id) { if (!LINE[id]) return; const g = me(id), per = period(S().day); if (g.per !== per) { g.per = per; const m = mapState(id); m.dead = {}; for (const o of [m.looted, m.gone]) for (const k in o) if (/_\d+$/.test(k) && !k.endsWith('_' + per)) delete o[k]; } } // somebody else has moved in
+export function fresh(id) { if (!LINE[id]) return; const g = me(id), per = period(S().day); moved(id, g); if (g.per !== per) { g.per = per; const m = mapState(id); m.dead = {}; for (const o of [m.looted, m.gone]) for (const k in o) if (/_\d+$/.test(k) && !k.endsWith('_' + per)) delete o[k]; } } // somebody else has moved in
+function moved(id, g) { // the tunnels were laid out anew once: old drawings of them are worth nothing, and nobody may be left standing in a wall
+  const plan = LINE[id].plan; if (!plan || g.plan === plan) return; g.plan = plan; delete g.stand; const s = S(), m = mapState(id); m.fog = ''; m.gone = {}; m.looted = {}; m.dead = {}; if (s.map === id) { s.x = 3.5 * T; s.y = 22 * T; }
+}
 export function arrive(id) {
   L.clouds = []; L.t = 0; const s = S(); if (id === 'rybachya' && !s.q.tide) G.quest('tide'); if (id === 'market' && s.day >= 4 && !s.q.green && s.flags.marfa) G.quest('green'); if (!LINE[id]) return; const g = me(id); for (const q of G.props) if (q.on && q.p === 'pump9') q.art = propArt('pump9o');
   if (id === 'bluerun') { const up = high(s); if (g.up != null && g.up !== up) G.toast(up ? 'The water has come up since last time.' : 'The water has gone down. There is a floor where there was none.'); g.up = up; }
@@ -56,5 +59,6 @@ export function tick(dt) {
 }
 function found() {
   const g = me(G.map.id), D = here(), x = G.p.x / T, y = G.p.y / T, l = D.places; for (const [id, n, a, b, w, h, d] of l) if (!g.seen[id] && x > a && x < a + w && y > b && y < b + h) { g.seen[id] = S().day; const k = Object.keys(g.seen).length; G.ui.place(n, `${k} of ${l.length} places found`); G.toast(d); G.xp(15); sfx.quest(); if (D.flag?.[id]) S().flags[D.flag[id]] = 1; if (k === l.length && S().q[D.quest] === 1) G.finish(D.quest); }
+  for (const [id, n, a, b, w, h, d] of D.nooks || []) if (!(g.nook ||= {})[id] && x > a && x < a + w && y > b && y < b + h) { g.nook[id] = S().day; const k = Object.keys(g.nook).length; G.ui.place(n, `${k} of ${D.nooks.length} small rooms`); G.toast(d); G.xp(8); sfx.pick(); if (k === D.nooks.length) { S().pts++; sfx.level(); G.toast('You know what is behind every wall on this line. One perk point.'); } }
 }
 export const tally = id => (LINE[id] ? [Object.keys(me(id).seen).length, LINE[id].places.length] : null);

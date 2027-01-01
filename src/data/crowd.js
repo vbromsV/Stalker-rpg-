@@ -5,9 +5,11 @@ import { FOLK } from './bazaar.js';
 import { FOLK as HARBOUR } from './harbour.js';
 import { FOLK as SMITHS, HANDS, GRUNTS } from './forge.js';
 import { SIDE } from './front.js';
+import { CREW } from './green.js';
 const L = (coat, ci, hat, hatc, skin, o) => ({ coat, ci, hat, hatc, skin, ...o });
 // at = [x, y] standing or strolling about, way = a route walked back and forth, dir = facing, night = still up after ten
 export const CROWD = {
+  greenrun: CREW,
   home: { // lodgers: they rent a hole to sleep in, and bring their own bread. from = how many have to live here before they come
     h_salt: { n: 'Lodger', from: 1, look: L(B, 1, 'hood', B, 1, { pack: 1 }), way: [[20, 24.6], [33, 25.4], [47, 25.4]], l: ['Sixty centimetres wide. I have measured. I am sixty-two.', 'It is not a coffin. A coffin you do not pay for.'] },
     h_night: { n: 'Night worker', from: 3, look: L(S, 1, 'cap', S, 1), at: [37.4, 21.6], dir: 0, night: 1, l: ['She has the hole by day and I have it by night. We have never met. She leaves it tidy.', 'I dream in there that I am a letter.'] },

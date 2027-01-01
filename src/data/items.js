@@ -42,6 +42,7 @@ export const ITEMS = {
   plate: { n: 'Forge Plate', t: 'body', val: 720, armor: 0.48, rad: 0.05, slow: 0.93, d: 'Boiler steel on leather straps. 48% protection. You walk a little slower, and much more bravely.' },
   filter: { n: 'Mask Filter', t: 'filter', val: 45, st: 10, d: 'Two minutes of clean air.' },
   bigfilter: { n: 'Army Filter', t: 'filter', val: 110, st: 5, secs: 240, d: 'Four minutes of clean air. Made for people who were expected to come back.' },
+  shroud: { n: 'Pale Shroud', t: 'body', val: 520, armor: 0.22, rad: 0.2, slow: 1.08, d: 'Grey wool and algae, woven by people who have never seen it. 22% protection, 20% less radiation, and you walk quicker in it.' },
   hazmat: { n: 'Chemical Suit', t: 'body', val: 640, armor: 0.12, rad: 0.7, d: 'Yellow, hot and loud. Takes only 12% off a blow, but 70% less radiation. For the places where the counter screams.' },
   furcoat: { n: 'Fur Coat', t: 'body', val: 380, armor: 0.3, rad: 0.12, d: 'Four dogs, badly sewn together. 30% protection, and nobody sits close to you.' },
   // For the trip down
@@ -72,6 +73,7 @@ export const ITEMS = {
   bakedpot: { n: 'Baked Potato', t: 'food', val: 28, st: 20, meal: 3, heal: 30, en: 45, buff: ['warm', 150], d: 'Smells like before. Energy returns slowly for a while.' },
   stew: { n: 'Platform Stew', t: 'food', val: 48, st: 20, meal: 7, heal: 70, en: 60, buff: ['strong', 150], d: 'Zoya will not say what the meat is. +25% damage for a while.' },
   broth: { n: 'Glowcap Broth', t: 'food', val: 40, st: 20, meal: 3, heal: 10, en: 25, buff: ['eyes', 180], d: 'Your eyes open to the dark for a few minutes.' },
+  drops: { n: 'Dark Drops', t: 'food', val: 22, st: 20, buff: ['eyes', 420], d: 'The Pale put them in their eyes, or you can drink them. The dark opens like a door, for seven minutes.' },
   tea: { n: 'Mushroom Tea', t: 'food', val: 15, st: 20, heal: 5, en: 45, d: 'Black, hot, tastes of cellar.' },
   loaf: { n: 'Bread and Salt', t: 'food', val: 26, st: 10, meal: 3, heal: 18, en: 30, d: 'Potato bread with a pinch of real salt. You eat it with guests. Or you leave it for somebody.' },
   wtea: { n: 'Wormwood Tea', t: 'food', val: 45, st: 20, rad: -45, en: 5, d: 'Unbearably bitter. Removes radiation.' },

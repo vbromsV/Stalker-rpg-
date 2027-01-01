@@ -120,6 +120,13 @@ Storlek: **L** liten, **M** mellan, **S** stor.
 - Volkolak (Rostlinjen, km 14) är Rodion på dagen och varg efter klockan sex. Han anfaller när du tittar bort. Hans syster Zhanna har en visselpipa till honom. Dra ut kniven på dagen så blir han människa, på natten så förblir han varg.
 - Lukerya på Rynochnaya berättar hur de fungerar. När alla fyra är avgjorda ger hon en röd tråd som räddar livet en gång om dagen.
 
+**Bakom väggarna på Gröna linjen.** Kartan (`maps4.js`) är böjda metrotunnlar med smala service-gångar i tegel mellan dem. Siffror och texter ligger i `data/green.js`, reglerna i `pale.js`, bilderna i `art/green.js`, testerna i `test/green.mjs`.
+- *Vägar:* 8 ståldörrar med regeln på en sida (öppna för gott när man kommit dit), 3 lösa plåtar som röjs av lite damm, 2 av 4 gångar förspikade och 2 av 6 igenvuxna av rötter, olika var tredje dag.
+- *Rötter:* att kapa dem tar en halvtimme och 10 ork och väcker allt som sover i närheten. Banvakten Savva betalar 3 patroner per styck. Telefonen i signalrummet läser upp vad som är stängt just nu.
+- *De bleka:* byter bara varor, bara när lampan är släckt. Efter 4 byten vaktar de hyllorna, efter 8 får man en mantel. Lyser man länge på dem minns de det.
+- *Egna hyllor:* 6 fuktiga platser. 3 sporer, ingen vattning, klart efter 3 eller 4 dagar. Utan de blekas vakt äter råttor ibland hälften.
+- *Små rum:* 13 stycken. Alla funna ger en perkpoäng. Nattvakten Rimma byter 3 bleka hattar mot frön en gång om dagen.
+
 **Linjerna lär man sig, schaktet chansar man med.** Gröna linjen (km 7, Mokhovaya) är först med grunden som de andra linjerna ska få:
 - *Stommen flyttar sig aldrig.* Tunnlar, station och rum ligger alltid på samma plats. Tio platser att hitta, och uppdraget "The Low Door" räknar dem.
 - *Innehållet skiftar var tredje dag.* Vilka som flyttat in, vad som ligger kvar och vilka två av fyra sidorum som är igenspikade.
