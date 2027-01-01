@@ -115,6 +115,7 @@ export const sfx = {
   squeal: () => { tn({ dur: 0.55, f: 1450, f2: 1180, type: 'sawtooth', g: 0.022, wet: 0.8 }); nz({ dur: 0.5, f: 2900, g: 0.05, q: 5 }); },
   crash: () => { nz({ dur: 0.4, f: 700, f2: 120, type: 'lowpass', g: 0.8, q: 0.4, wet: 0.7 }); for (let i = 0; i < 4; i++) nz({ t: 0.06 + i * 0.07, dur: 0.06, f: 900 + Math.random() * 900, g: 0.2, wet: 0.4 }); sfx.clang(); },
   creak: () => tn({ dur: 0.2, f: 300 + Math.random() * 80, f2: 240, type: 'sawtooth', g: 0.008, wet: 0.5 }),
+  rail: k => { nz({ dur: 0.05, f: 2400, g: 0.16 * k, wet: 0.5 }); for (const [f, g, d] of [[392, 0.1, 1.1], [1063, 0.07, 0.8], [2071, 0.035, 0.4]]) tn({ dur: d, f, type: 'sine', g: g * k, wet: 0.9 }); },
   hammer: k => { nz({ dur: 0.16, f: 260, f2: 70, type: 'lowpass', g: 0.7 * k, q: 0.6, wet: 0.7 }); tn({ dur: 0.2, f: 92, f2: 40, type: 'sine', g: 0.5 * k }); for (const f of [610, 1240]) tn({ dur: 0.3, f, type: 'triangle', g: 0.03 * k, wet: 0.8 }); },
   meow: () => tn({ dur: 0.28, f: 620, f2: 440, type: 'triangle', g: 0.07 }),
 };

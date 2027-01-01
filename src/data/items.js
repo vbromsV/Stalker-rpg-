@@ -98,7 +98,7 @@ export const ITEMS = {
   s_onion: { n: 'Onion Sets', t: 'seed', crop: 'onion', val: 6, st: 60, d: 'Ready in 3 days. Needs only water.' },
   s_beet: { n: 'Beet Seed', t: 'seed', crop: 'beet', val: 7, st: 60, d: 'Ready in 3 days. Must stand near a powered Grow Lamp.' },
   // Materials
-  bloom: { n: 'Old Steel', t: 'mat', val: 20, st: 40, d: 'A lump out of the slag at Kuznechnaya, still a little warm. In a fire of your own it becomes something good.' },
+  bloom: { n: 'Old Steel', t: 'mat', val: 20, st: 40, d: 'A lump of something good, dug out of the fall at Kuznechnaya, still a little warm. In a fire of your own it becomes something good.' },
   scrap: { n: 'Scrap Metal', t: 'mat', val: 4, st: 99, d: 'Everything is made of this now.' },
   wood: { n: 'Planks', t: 'mat', val: 4, st: 99, d: 'Old benches, old sleepers, old doors.' },
   cloth: { n: 'Cloth', t: 'mat', val: 4, st: 99, d: 'Rags, if you are being honest.' },

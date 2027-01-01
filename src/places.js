@@ -60,7 +60,7 @@ function land(f) {
 // ---------- every frame ----------
 let beat = 0;
 export function tick(dt) {
-  MEM.tick(dt); const s = S(), id = G.map.id; if (id === 'kuzn') { const q = G.props.find(q => q.id === 'bighammer'), f = ((G.time * 5) | 0) % 8; if (q && f === 7 && beat !== 7) { const d = Math.hypot(q.x - G.p.x, q.y - G.p.y); sfx.hammer(clamp(1 - d / 520, 0.12, 1)); if (d < 90) G.shake = Math.max(G.shake, 1); burst(q.x, q.y, q.def.hit || 18, q.def.hit ? 9 : 5, ['#ffe7a6', '#efb85a', '#d48536'], 70); } beat = f; }
+  MEM.tick(dt); const s = S(), id = G.map.id; if (id === 'kuzn') { const q = G.props.find(q => q.id === 'bighammer'), f = ((G.time * 5) | 0) % 8; if (q && f === 7 && beat !== 7) { const d = Math.hypot(q.x - G.p.x, q.y - G.p.y); sfx.rail(clamp(1 - d / 560, 0.08, 1)); burst(q.x - 2, q.y, q.def.hit || 18, 3, ['#ffe7a6', '#efb85a', '#d48536'], 70); } beat = f; }
   if (id === 'rybachya' && s.min >= 1320 && R().rang !== s.day) { R().rang = s.day; if (R().sold) G.toast('Ten in the evening. Nobody rings anything.'); else { sfx.bell(); G.toast('Glasha rings the bell. Everybody stops and listens to the water.'); } }
 }
 

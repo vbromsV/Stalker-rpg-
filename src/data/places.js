@@ -45,7 +45,7 @@ export const GREET = { // the first thing they say when nothing special has happ
 export const WANTED = {
   amber: [['tail', 4, 'Rat tails. CLEAN ones. Do not ask.'], ['cloth', 8, 'Cloth for lamp wicks and for the poor. Mostly wicks.'], ['stew', 2, 'Two bowls of hot stew for the gate, before the gate gets ideas.'], ['bandage', 3, 'Bandages. Doctor Osip is using his shirt.'], ['smoked', 3, 'Smoked fish for a wedding. The bride insists. The groom has not been told.'], ['pale', 10, 'Mushrooms for the soup line.'], ['rev', 20, 'Cartridges for the west gate.', 'rust'], ['clock', 1, 'A clock. Any clock. Ours disagree.']],
   blue: [['wood', 8, 'Planks. The second boat has become a sieve.'], ['cloth', 6, 'Cloth for sails. Yes, sails. Leave us alone.'], ['onion', 5, 'Onions. We have forgotten what is not fish.'], ['wire', 5, 'Wire for hooks.'], ['spirit', 2, 'Spirit. For the lamps. (Somebody has drawn a face here.)'], ['potato', 5, 'Potatoes. Real ones, with dirt on.'], ['pie', 1, 'One mushroom pie. Glasha turns ten.'], ['filter', 2, 'Filters for the divers.']],
-  rust: [['scrap', 15, 'Scrap. All of it. Any of it.'], ['powder', 8, 'Powder, dry.', 'amber'], ['stew', 2, 'Hot food. The night shift has eaten the soap.'], ['potato', 6, 'Potatoes for the forge crew.'], ['elec', 2, 'Electronics for the big hammer. It has begun to stutter.'], ['shell', 10, 'Shells.', 'amber'], ['tushonka', 2, 'Tushonka. Unopened this time.'], ['bandage', 3, 'Bandages. The hammer again.']],
+  rust: [['scrap', 15, 'Scrap. All of it. Any of it.'], ['powder', 8, 'Powder, dry.', 'amber'], ['stew', 2, 'Hot food. The night shift has eaten the soap.'], ['potato', 6, 'Potatoes for the forge crew.'], ['elec', 2, 'Electronics for the lamps on the platform. They have begun to stutter.'], ['shell', 10, 'Shells.', 'amber'], ['tushonka', 2, 'Tushonka. Unopened this time.'], ['bandage', 3, 'Bandages. The hammer again.']],
 };
 
 // Everyone who lives out there, or stands in the way.
@@ -64,7 +64,7 @@ export const LOCALS = {
   ignat: { n: 'Ignat', r: 'Gunsmith. Talks to them, not to you', look: { coat: B, ci: 2, hair: S[5], beard: S[5], glasses: 1, apron: 1, skin: 2 } },
   zhanna: { n: 'Zhanna', r: 'Counts what goes out', look: { coat: G, ci: 2, hair: R[3], hat: 'bun', armor: 1, skin: 3 } },
   kolun: { n: 'Sergeant Kolun', r: 'Has nailed the roadblock together himself', look: { coat: S, ci: 2, hat: 'helmet', armor: 1, beard: R[2], scarf: E[2], skin: 1 } },
-  rust1: { n: 'Hammer hand', r: '', look: { coat: B, ci: 1, hat: 'cap', hatc: B, apron: 1, beard: B[1], skin: 1 } },
+  rust1: { n: 'Smith', r: '', look: { coat: B, ci: 1, hat: 'cap', hatc: B, apron: 1, beard: B[1], skin: 1 } },
   rust2: { n: 'Stoker', r: '', look: { coat: R, ci: 1, hat: 'balaclava', hatc: S, skin: 0 } },
   rust3: { n: 'Town guard', r: 'Looks past you', look: { coat: S, ci: 2, hat: 'helmet', armor: 1, scarf: E[2] } },
   lyova: { n: 'Lyova', r: 'Eight. Counts cartridges', look: { coat: S, ci: 3, hat: 'cap', hatc: E, small: 1, skin: 3 } },
@@ -73,7 +73,7 @@ export const LOCALS = {
 export const CHAT = {
   fish1: ['Every knot is a fish that did not get away.', 'I mend it in the morning. Something opens it in the night. We have an arrangement.', 'The water is a hand higher than last year. We moved the beds. We did not discuss it.'],
   fish2: ['Before, this was the station for the Fisheries Ministry. Now it is one.', 'Never say how many you have caught. It listens.', 'A blind fish turns towards you all the same. I respect that.'],
-  rust1: ['WHAT?', 'It has struck once every other second since the doors closed. When it stops, everybody wakes up.', 'They say somebody hammers here at night. After the shift. We have counted ourselves. We are all in bed.'],
+  rust1: ['WHAT?', 'He has hit that rail every other second since the doors closed. When it stops, everybody wakes up.', 'They say somebody hammers here at night. After the shift. We have counted ourselves. We are all in bed.'],
   rust2: ['Warmest place in the Metro. You can have my job.', 'We burn sleepers from the lines nobody uses. Some of them scream. It is only the tar.', 'Do not look into it too long. It starts to look like a window.'],
   rust3: ['Move along.', 'The Colonel says peace. The Colonel said that last week as well, the other Colonel.', 'Good boots. No, I am only saying.'],
   lyova: ['Four thousand and eleven. You made me lose count. No, you did not. Four thousand and twelve.', 'I am not allowed to touch the ones with red on. There are nine hundred and six with red on.', 'My brother is on the wall. He has thirty. I gave him thirty-one.'],

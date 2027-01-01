@@ -17,7 +17,7 @@ export const LINE = {
     fixes: {
       cable: { n: 'A choked passage', d: 'Cable, silt and somebody\'s barricade from the other side. Behind it the passage goes on, right over the heads of the Column, and comes down behind the Iron Gate.', b: 'Shore it up and dig', cost: { wood: 6, scrap: 4 }, done: 'You are through. Now there is a way past all of them.' },
       cave: { n: 'A cave-in', d: 'The Deserters brought down the roof here on the day they left. On the other side is the office they left.', b: 'Shore it up and dig', cost: { wood: 8, scrap: 4 }, done: 'The stones give way. The train and the staff have not been neighbours for a long time.' },
-      cave2: { n: 'A cave-in', d: 'It is warm, and it shakes, twice a second. That is the big hammer at Kuznechnaya.', b: 'Shore it up and dig', cost: { wood: 8, scrap: 4 }, done: 'You are through. This comes out behind the slag heaps at Kuznechnaya.' },
+      cave2: { n: 'A cave-in', d: 'Something rings on the other side, slowly, as if somebody were hitting a rail. That is Kuznechnaya.', b: 'Shore it up and dig', cost: { wood: 8, scrap: 4 }, done: 'You are through. This comes out on the south track at Kuznechnaya.' },
     },
     camp: { cost: { wood: 5, cloth: 2, scrap: 3 } },
     guests: { range: [['ghouls', 3], ['none', 3], ['blind', 2], ['rats', 2]], wire: [['none', 4], ['moths', 2], ['rats', 2], ['shade', 1]], wireE: [['none', 3], ['ghouls', 2], ['blind', 2], ['echo', 1]], back: [['none', 4], ['scav', 2], ['rats', 3]] },
